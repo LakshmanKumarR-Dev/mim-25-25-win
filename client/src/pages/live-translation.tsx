@@ -348,7 +348,7 @@ const WORD_DICTIONARY: Record<string, Record<string, string>> = {
     "city": "நகரம்", "village": "கிராமம்", "place": "இடம்", "market": "சந்தை", "hospital": "மருத்துவமனை", "station": "நிலையம்", "office": "அலுவலகம்", "park": "பூங்கா", "shop": "கடை",
     "delhi": "புது டெல்லி", "new delhi": "புது டெல்லி", "mumbai": "மும்பை", "chennai": "சென்னை", "kolkata": "கொல்கத்தா", "bangalore": "பெங்களூர்", "hyderabad": "ஹைதராபாத்", "london": "லண்டன்", "paris": "பாரிஸ்", "new york": "நியூயார்க்",
     "car": "கார்", "bus": "பேருந்து", "train": "ரயில்", "phone": "தொலைபேசி", "computer": "கணினி", "pen": "பேனா", "paper": "காகிதம்",
-    "from": "லிருந்து", "in": "இல்", "to": "க்கு", "for": "க்காக", "on": "மேல்", "at": "இல்", "by": "மூலம்", "with": "உடன்", "about": "பற்றி",
+    "from": "இருந்து", "in": "இல்", "to": "க்கு", "for": "க்காக", "on": "மேல்", "at": "இல்", "by": "மூலம்", "with": "உடன்", "about": "பற்றி",
     "want": "வேண்டும்", "need": "தேவை", "like": "விருப்பம்",
     "india": "இந்தியா", "usa": "அமெரிக்கா", "uk": "இங்கிலாந்து", "china": "சீனா", "japan": "ஜப்பான்", "russia": "ரஷ்யா", "germany": "ஜெர்மனி", "france": "பிரான்ஸ்", "italy": "இத்தாலி", "spain": "ஸ்பெயின்", "australia": "ஆஸ்திரேலியா", "canada": "கனடா", "brazil": "பிரேசில்",
     "airport": "விமான நிலையம்", "hotel": "ஹோட்டல்", "restaurant": "உணவகம்", "beach": "கடற்கரை", "mountain": "மலை", "river": "நதி", "temple": "கோவில்", "church": "சர்ச்", "mosque": "மசூதி",
@@ -990,10 +990,6 @@ export default function LiveTranslation() {
                   <SelectItem value="es">Spanish (Español)</SelectItem>
                 </SelectContent>
               </Select>
-            </div>
-            <div className="flex items-center gap-2 bg-purple-50 px-4 py-2 rounded-lg border border-purple-100">
-               <BrainCircuit className="w-4 h-4 text-purple-600" />
-               <span className="text-xs font-bold text-purple-700">Deep Neural Engine (Simulated)</span>
             </div>
           </div>
 
