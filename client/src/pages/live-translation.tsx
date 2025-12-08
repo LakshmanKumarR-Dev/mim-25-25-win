@@ -501,6 +501,33 @@ const QUESTION_PATTERNS: Record<string, string> = {
   "when": "எப்போது"
 };
 
+// Context Disambiguation
+const CONTEXT_MAPPINGS: Record<string, Record<string, string>> = {
+  "book": {
+    "default": "book",
+    "verb": "reserve" // Internal marker to map to "reserve" words in target lang
+  },
+  "watch": {
+    "default": "watch", 
+    "verb": "see"
+  }
+};
+
+// Honorific Markers (Triggers for Formal Speech)
+const HONORIFIC_MARKERS = ["please", "sir", "madam", "teacher", "doctor", "elder", "mr", "mrs", "ji"];
+
+// Honorific Pronouns (Formal Replacements)
+const HONORIFIC_PRONOUNS: Record<string, Record<string, string>> = {
+   hi: { "you": "आप", "he": "वे", "she": "वे", "his": "उनका", "her": "उनका" },
+   ta: { "you": "நீங்கள்", "he": "அவர்", "she": "அவர்", "his": "அವರ", "her": "அವರ" },
+   te: { "you": "మీరు", "he": "వారు", "she": "వారు" },
+   kn: { "you": "ನೀವು", "he": "ಅವರು", "she": "ಅವರು" },
+   ml: { "you": "നിങ്ങൾ", "he": "അദ്ദേഹം", "she": "അവർ" },
+   mr: { "you": "तुम्ही", "he": "ते", "she": "त्या" },
+   gu: { "you": "તમે", "he": "તેઓ", "she": "તેઓ" },
+   bn: { "you": "আপনি", "he": "তিনি", "she": "তিনি" }
+};
+
 const BATCH_DELAY_SECONDS = 2;
 
 export default function LiveTranslation() {
@@ -588,15 +615,37 @@ export default function LiveTranslation() {
 
     if (selectedVoice) {
       utterance.voice = selectedVoice;
-      // Adjust parameters based on voice type for more natural sound
+      
+      // --- ADVANCED TTS ENGINE ADJUSTMENTS ---
+      
+      // Base settings
+      let rate = 1.0;
+      let pitch = 1.0;
+
+      // 1. Voice Type Adjustment
       if (selectedVoice.name.includes("Google") || selectedVoice.name.includes("Natural")) {
-        utterance.rate = 1.0;
-        utterance.pitch = 1.0;
+        rate = 0.95; // Slight slow down for clarity
       } else {
-        // Older voices tend to be faster/robotic, slow them down slightly
-        utterance.rate = 0.9;
-        utterance.pitch = 1.05;
+        rate = 0.9; // Older voices need more slowing
+        pitch = 1.05; // Brighten dull voices
       }
+
+      // 2. Dynamic Pacing based on Content
+      // Slow down for long sentences to simulate thoughtful speech
+      if (text.length > 50) {
+         rate -= 0.05; 
+      }
+
+      // 3. Intonation for Sentence Types
+      if (text.includes("?")) {
+         pitch += 0.05; // Rising intonation for questions
+      } else if (text.includes("!")) {
+         rate += 0.05; // Excitement = faster
+         pitch += 0.1;
+      }
+
+      utterance.rate = Math.max(0.5, Math.min(1.5, rate)); // Clamp
+      utterance.pitch = Math.max(0.5, Math.min(2.0, pitch)); // Clamp
     }
 
     utterance.onend = () => setIsSpeaking(false);
@@ -737,6 +786,10 @@ export default function LiveTranslation() {
          });
 
          const words = processedText.split(" ");
+         
+         // --- CONTEXT & HONORIFIC ENGINE ---
+         const hasHonorific = words.some(w => HONORIFIC_MARKERS.includes(w.replace(/[.,]/g, "")));
+         const honorificMap = HONORIFIC_PRONOUNS[targetLang] || {};
 
          // --- ADVANCED GRAMMAR ENGINE ---
          const isIndianLang = ['hi', 'bn', 'ta', 'te', 'mr', 'gu', 'kn', 'ml'].includes(targetLang);
@@ -744,6 +797,17 @@ export default function LiveTranslation() {
          let reorderedWords = [...words];
 
          if (isIndianLang) {
+            // Rule 0: Apply Honorifics (Formal Pronouns)
+            if (hasHonorific) {
+               reorderedWords = reorderedWords.map(w => {
+                  const cleanW = w.replace(/[.,]/g, "");
+                  if (honorificMap[cleanW]) {
+                     return honorificMap[cleanW]; // Swap "you" -> "aap", etc.
+                  }
+                  return w;
+               });
+            }
+
             // Rule 1: Postpositions (Swap Preposition + Noun -> Noun + Preposition)
             // e.g., "from Delhi" -> "Delhi from" (which becomes "Delhi se")
             for (let i = 0; i < reorderedWords.length - 1; i++) {
