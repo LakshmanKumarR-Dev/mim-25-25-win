@@ -624,6 +624,89 @@ const VERB_AGREEMENT_RULES: Record<string, Record<string, Record<string, string>
    }
 };
 
+// Sentence Patterns for Contextual Translation
+const SENTENCE_PATTERNS: Record<string, Array<{pattern: RegExp, templates: Record<string, string>}>> = {
+  "en": [
+    {
+      // Pattern: "I am going to [Place]"
+      pattern: /^i am going to (.+)$/i,
+      templates: {
+        "hi": "मैं $1 जा रहा हूँ",
+        "bn": "আমি $1 যাচ্ছি",
+        "ta": "நான் $1 செல்கிறேன்",
+        "te": "నేను $1 వెళ్తున్నాను",
+        "mr": "मी $1 जात आहे",
+        "gu": "હું $1 જઈ રહ્યો છું",
+        "kn": "ನಾನು $1 ಹೋಗುತ್ತಿದ್ದೇನೆ",
+        "ml": "ഞാൻ $1 പോകുന്നു",
+        "fr": "Je vais à $1",
+        "es": "Voy a $1"
+      }
+    },
+    {
+      // Pattern: "Where is [Place]"
+      pattern: /^where is (.+)$/i,
+      templates: {
+        "hi": "$1 कहाँ है?",
+        "bn": "$1 কোথায়?",
+        "ta": "$1 எங்கே உள்ளது?",
+        "te": "$1 ఎక్కడ ఉంది?",
+        "mr": "$1 कुठे आहे?",
+        "gu": "$1 ક્યાં છે?",
+        "kn": "$1 ಎಲ್ಲಿದೆ?",
+        "ml": "$1 എവിടെയാണ്?",
+        "fr": "Où est $1 ?",
+        "es": "¿Dónde está $1?"
+      }
+    },
+    {
+      // Pattern: "I want [Object]"
+      pattern: /^i want (.+)$/i,
+      templates: {
+        "hi": "मुझे $1 चाहिए",
+        "bn": "আমি $1 চাই",
+        "ta": "எனக்கு $1 வேண்டும்",
+        "te": "నాకు $1 కావాలి",
+        "mr": "मला $1 पाहिजे",
+        "gu": "મને $1 જોઈએ છે",
+        "kn": "ನನಗೆ $1 ಬೇಕು",
+        "ml": "എനിക്ക് $1 വേണം",
+        "fr": "Je veux $1",
+        "es": "Quiero $1"
+      }
+    },
+    {
+      // Pattern: "My name is [Name]"
+      pattern: /^my name is (.+)$/i,
+      templates: {
+        "hi": "मेरा नाम $1 है",
+        "bn": "আমার নাম $1",
+        "ta": "என் பெயர் $1",
+        "te": "నా పేరు $1",
+        "mr": "माझे नाव $1 आहे",
+        "gu": "મારું નામ $1 છે",
+        "kn": "ನನ್ನ ಹೆಸರು $1",
+        "ml": "എന്റെ പേര് $1 എന്നാണ്",
+        "fr": "Je m'appelle $1",
+        "es": "Me llamo $1"
+      }
+    },
+    {
+       // Pattern: "Do you speak [Language]"
+       pattern: /^do you speak (.+)$/i,
+       templates: {
+          "hi": "क्या आप $1 बोलते हैं?",
+          "bn": "আপনি কি $1 বলেন?",
+          "ta": "நீங்கள் $1 பேசுவீர்களா?",
+          "te": "మీరు $1 మాట్లాడతారా?",
+          "mr": "तुम्ही $1 बोलता का?",
+          "fr": "Parlez-vous $1 ?",
+          "es": "¿Hablas $1?"
+       }
+    }
+  ]
+};
+
 export default function LiveTranslation() {
   const [isRecording, setIsRecording] = useState(false);
   const [useSimulation, setUseSimulation] = useState(false);
@@ -852,8 +935,36 @@ export default function LiveTranslation() {
 
        let finalTranslation = "";
 
+       // NEW: Pattern Matching for Contextual Translation
+       let patternMatch = false;
+       const patterns = SENTENCE_PATTERNS["en"] || [];
+       
+       if (!matchingKey) {
+          for (const p of patterns) {
+             const match = textToTranslate.match(p.pattern);
+             if (match && p.templates[targetLang]) {
+                // Replace placeholders $1, $2 with translated variables if possible
+                let translatedVar = match[1];
+                
+                // Try to translate the variable part specifically (e.g. city name)
+                const wordDict = WORD_DICTIONARY[targetLang] || {};
+                const varLower = translatedVar.toLowerCase().trim();
+                
+                if (wordDict[varLower]) {
+                   translatedVar = wordDict[varLower];
+                }
+
+                finalTranslation = p.templates[targetLang].replace("$1", translatedVar);
+                patternMatch = true;
+                break;
+             }
+          }
+       }
+
        if (matchingKey) {
          finalTranslation = langDict[matchingKey];
+       } else if (patternMatch) {
+          // Already set in loop
        } else {
          // 2. Grammar & Slang-Aware Translation
          const wordDict = WORD_DICTIONARY[targetLang] || {};
