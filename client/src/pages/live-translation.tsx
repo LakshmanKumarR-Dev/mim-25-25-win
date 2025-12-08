@@ -60,15 +60,15 @@ const SLANG_MAPPINGS: Record<string, Record<string, string>> = {
     "food": "khana wana" // Echo word
   },
   ta: {
-    "hello": "vanakkam ji",
-    "friend": "machi", // Slang
-    "yes": "aama", // Casual
-    "no": "illa pa", // Casual with filler
-    "okay": "sari",
-    "super": "sema", // Slang for great
-    "actually": "unmaiya",
-    "bro": "thala",
-    "stop": "niruthu pa"
+    "hello": "வணக்கம் ஜி",
+    "friend": "மச்சி", 
+    "yes": "ஆமா", 
+    "no": "இல்ல பா", 
+    "okay": "சரி",
+    "super": "செம", 
+    "actually": "உண்மையா",
+    "bro": "தல",
+    "stop": "நிறுத்துங்க"
   },
   fr: {
     "yes": "ouais", // Casual
@@ -135,17 +135,25 @@ const MOCK_TRANSLATIONS: Record<string, Record<string, string>> = {
      "I am fine": "আমি ভালো আছি"
   },
   ta: { 
-     "Hello student please help": "வணக்கம் பா, கொஞ்சம் உதவி பண்ணுங்க",
-     "Thank you for the book": "புத்தகத்திற்கு ரொம்ப நன்றி மச்சி",
-     "Yes I eat with family": "ஆமா, நான் குடும்பத்தோட சாப்பிடுறேன்",
-     "No drinking in school": "ஏய், பள்ளியில குடிக்க கூடாது பா",
-     "What is your name": "உங்க பேர் என்ன?",
-     "Where are you from": "நீங்க எந்த ஊரு?",
-     "How are you": "எப்படி இருக்கீங்க?",
+     "Hello student please help": "வணக்கம் மாணவரே, தயவுசெய்து உதவுங்கள்",
+     "Thank you for the book": "புத்தகத்திற்கு மிக்க நன்றி",
+     "Yes I eat with family": "ஆம், நான் குடும்பத்துடன் சாப்பிடுகிறேன்",
+     "No drinking in school": "பள்ளியில் குடிக்க அனுமதி இல்லை",
+     "What is your name": "உங்கள் பெயர் என்ன?",
+     "Where are you from": "நீங்கள் எங்கிருந்து வருகிறீர்கள்?",
+     "How are you": "நீங்கள் எப்படி இருக்கிறீர்கள்?",
      "Nice to meet you": "உங்களை சந்தித்ததில் மகிழ்ச்சி",
-     "I am fine": "நான் நல்லா இருக்கேன்",
+     "I am fine": "நான் நலமாக இருக்கிறேன்",
      "hello i am from india": "வணக்கம், நான் இந்தியாவைச் சேர்ந்தவன்",
-     "i am from india": "நான் இந்தியாவைச் சேர்ந்தவன்"
+     "i am from india": "நான் இந்தியாவைச் சேர்ந்தவன்",
+     "what are you doing": "நீங்கள் என்ன செய்கிறீர்கள்?",
+     "i love india": "நான் இந்தியாவை நேசிக்கிறேன்",
+     "can you help me": "எனக்கு உதவ முடியுமா?",
+     "where is the hospital": "மருத்துவமனை எங்கே உள்ளது?",
+     "i want water": "எனக்கு தண்ணீர் வேண்டும்",
+     "good morning": "காலை வணக்கம்",
+     "good night": "இரவு வணக்கம்",
+     "see you later": "பிறகு சந்திப்போம்"
   },
   te: { 
      "Hello student please help": "హలో బాబు, కాస్త సహాయం చేస్తావా",
