@@ -1,6 +1,6 @@
 import { Layout } from "@/components/layout";
 import { useState, useEffect, useRef } from "react";
-import { Mic, Pause, Volume2, Globe, Hand, Activity, Zap, Clock } from "lucide-react";
+import { Mic, Pause, Volume2, Globe, Hand, Activity, Zap, Clock, VolumeX } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
@@ -25,7 +25,7 @@ const SIGN_DICTIONARY: Record<string, string> = {
   "student": signStudent,
   "book": signBook,
   "thank": signThankYou,
-  "you": signThankYou, // Map 'you' to thank you as approximation for now
+  "you": signThankYou,
   "yes": signYes,
   "no": signNo,
   "please": signPlease,
@@ -119,11 +119,40 @@ export default function LiveTranslation() {
   const [audioLevel, setAudioLevel] = useState(0);
   const { toast } = useToast();
   const [targetLang, setTargetLang] = useState("fr");
+  const [isMuted, setIsMuted] = useState(false);
 
   // Chunking State
   const [currentChunk, setCurrentChunk] = useState("");
   const [timer, setTimer] = useState(BATCH_DELAY_SECONDS);
   const [isProcessing, setIsProcessing] = useState(false);
+
+  // Text-to-Speech Helper
+  const speakText = (text: string, lang: string) => {
+    if (isMuted || !window.speechSynthesis) return;
+
+    // Cancel any previous speech
+    window.speechSynthesis.cancel();
+
+    const utterance = new SpeechSynthesisUtterance(text);
+    // Map our simplified lang codes to BCP 47 tags for better TTS support
+    const langMap: Record<string, string> = {
+      'fr': 'fr-FR',
+      'es': 'es-ES',
+      'hi': 'hi-IN',
+      'bn': 'bn-IN',
+      'ta': 'ta-IN',
+      'te': 'te-IN',
+      'mr': 'mr-IN',
+      'gu': 'gu-IN',
+      'kn': 'kn-IN',
+      'ml': 'ml-IN',
+      'en': 'en-US'
+    };
+    utterance.lang = langMap[lang] || lang;
+    utterance.rate = 0.9; // Slightly slower for clarity
+    
+    window.speechSynthesis.speak(utterance);
+  };
 
   // Initialize Speech Recognition
   useEffect(() => {
@@ -142,10 +171,9 @@ export default function LiveTranslation() {
         }
         
         if (interimTranscript) {
-          setCurrentChunk(interimTranscript); // Keep updating current chunk with latest speech
-          setTranscript(interimTranscript); // Instant feedback
+          setCurrentChunk(interimTranscript); 
+          setTranscript(interimTranscript); 
 
-          // Update signs immediately
           const words = interimTranscript.toLowerCase().split(' ');
           const lastWord = words[words.length - 1];
           if (lastWord) {
@@ -180,37 +208,34 @@ export default function LiveTranslation() {
     if (isRecording) {
       interval = setInterval(() => {
         setTimer((prev) => {
-          if (prev <= 0.1) { // Floating point safety
+          if (prev <= 0.1) { 
             processChunk();
             return BATCH_DELAY_SECONDS; 
           }
-          return prev - 0.1; // Smoother countdown
+          return prev - 0.1; 
         });
-      }, 100); // Check every 100ms
+      }, 100); 
     } else {
       setTimer(BATCH_DELAY_SECONDS);
       setAudioLevel(0);
     }
 
     return () => clearInterval(interval);
-  }, [isRecording, currentChunk, useSimulation, targetLang]); // Add targetLang dependency to re-translate if lang changes
+  }, [isRecording, currentChunk, useSimulation, targetLang]);
 
   const processChunk = () => {
     if (!currentChunk && !useSimulation) return;
     
     setIsProcessing(true);
     
-    // Simulate processing
     setTimeout(() => {
        let textToTranslate = currentChunk;
        
        if (useSimulation) {
-         // Simulation logic: pick a phrase
          textToTranslate = SIMULATION_PHRASES[Math.floor(Math.random() * SIMULATION_PHRASES.length)];
          setTranscript(textToTranslate); 
        }
 
-       // Perform mock translation
        const langDict = MOCK_TRANSLATIONS[targetLang] || {};
        const exactMatch = langDict[textToTranslate];
        
@@ -218,19 +243,14 @@ export default function LiveTranslation() {
        if (exactMatch) {
          finalTranslation = exactMatch;
        } else {
-         // Fallback mock translation if exact phrase not in dictionary
          finalTranslation = `(${targetLang.toUpperCase()}) ${textToTranslate}`;
        }
 
        setTranslation(finalTranslation);
-       // We DON'T clear transcript here to keep conversation visible, 
-       // but we might clear chunk if we wanted to enforce strictly segmented translation.
-       // For continuous feel, we keep currentChunk until it changes naturally or we assume a pause.
-       // But for "batch" feel, let's clear the internal processing chunk reference logic if we had one.
-       // In this simpler mockup, we just update the translation.
+       speakText(finalTranslation, targetLang); // Trigger TTS here
        
        setIsProcessing(false);
-    }, 400); // Faster processing simulation
+    }, 400); 
   };
 
   // Recording Activation
@@ -382,10 +402,20 @@ export default function LiveTranslation() {
 
           {/* Target */}
           <div className="bg-primary/5 rounded-3xl p-6 shadow-sm border border-primary/10 relative flex flex-col">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary mb-4 flex justify-between items-center">
-              Translated (Accurate)
-              <Volume2 className="w-4 h-4 cursor-pointer hover:scale-110 transition-transform" />
-            </span>
+            <div className="flex justify-between items-center mb-4 w-full">
+              <span className="text-xs font-bold uppercase tracking-wider text-primary flex items-center gap-2">
+                 Translated Output
+              </span>
+              <Button
+                 variant="ghost"
+                 size="sm"
+                 onClick={() => setIsMuted(!isMuted)}
+                 className="h-6 w-6 p-0 rounded-full hover:bg-primary/20"
+              >
+                {isMuted ? <VolumeX className="w-4 h-4 text-primary" /> : <Volume2 className="w-4 h-4 text-primary" />}
+              </Button>
+            </div>
+            
             <div className="flex-1 flex items-center justify-center text-center">
               <AnimatePresence mode="wait">
                 <motion.p 
