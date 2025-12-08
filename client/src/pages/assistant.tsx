@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { Mic, Send, Bot, X, Maximize2, Minimize2, Hand, Globe, Volume2, Activity } from "lucide-react";
+import { Mic, Send, Bot, X, Maximize2, Minimize2, Hand, Globe, Volume2, Activity, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -7,6 +7,7 @@ import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { motion, AnimatePresence } from "framer-motion";
 import mimixLogo from "@assets/generated_images/mimix_edu_box_logo.png";
+import { useToast } from "@/hooks/use-toast";
 
 // Import generated signs
 import signHello from "@assets/generated_images/sign_language_gesture_hello.png";
@@ -38,6 +39,13 @@ const SIGN_DICTIONARY: Record<string, string> = {
   "school": signSchool
 };
 
+const SIMULATION_PHRASES = [
+  "Hello student please help",
+  "Thank you for the book",
+  "Yes I eat with family",
+  "No drinking in school"
+];
+
 export default function Assistant() {
   const [messages, setMessages] = useState<{role: 'user' | 'ai', text: string}[]>([
     { role: 'ai', text: "Hi! I'm MIMIX Assistant. I'm listening to the class. Ask me anything!" }
@@ -50,48 +58,85 @@ export default function Assistant() {
   const [selectedLanguage, setSelectedLanguage] = useState("en");
   const [currentSign, setCurrentSign] = useState(signHello);
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
+  const [useSimulation, setUseSimulation] = useState(false);
   const [liveTranscript, setLiveTranscript] = useState("Waiting for audio...");
+  const { toast } = useToast();
   
   const recognitionRef = useRef<any>(null);
 
   useEffect(() => {
-    // Only start recognition if expanded or "listening"
-    if (isPlayingAudio && ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)) {
-      const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-      recognitionRef.current = new SpeechRecognition();
-      recognitionRef.current.continuous = true;
-      recognitionRef.current.interimResults = true;
-      recognitionRef.current.lang = 'en-US';
+    if (typeof window !== 'undefined' && ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)) {
+       const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+       recognitionRef.current = new SpeechRecognition();
+       recognitionRef.current.continuous = true;
+       recognitionRef.current.interimResults = true;
+       recognitionRef.current.lang = 'en-US';
 
-      recognitionRef.current.onresult = (event: any) => {
-        let interimTranscript = '';
-        for (let i = event.resultIndex; i < event.results.length; ++i) {
-           interimTranscript += event.results[i][0].transcript;
-        }
-        if (interimTranscript) {
-           setLiveTranscript(interimTranscript);
-           
-           // Sign matching logic
-           const words = interimTranscript.toLowerCase().split(' ');
-           const lastWord = words[words.length - 1];
-           if (lastWord) {
-              const foundKey = Object.keys(SIGN_DICTIONARY).find(k => lastWord.includes(k));
-              if (foundKey) {
-                setCurrentSign(SIGN_DICTIONARY[foundKey]);
-              }
-           }
-        }
-      };
+       recognitionRef.current.onresult = (event: any) => {
+         let interimTranscript = '';
+         for (let i = event.resultIndex; i < event.results.length; ++i) {
+            interimTranscript += event.results[i][0].transcript;
+         }
+         if (interimTranscript) {
+            processText(interimTranscript);
+         }
+       };
 
-      recognitionRef.current.start();
+       recognitionRef.current.onerror = (event: any) => {
+         console.warn("Speech recognition error", event.error);
+         if (event.error === 'not-allowed') {
+           setIsPlayingAudio(false);
+           toast({
+             title: "Microphone blocked",
+             description: "Using Simulation Mode instead.",
+             variant: "destructive"
+           });
+           setUseSimulation(true);
+           setIsPlayingAudio(true); // Retry with sim
+         }
+       };
     } else {
-      recognitionRef.current?.stop();
+       setUseSimulation(true);
+    }
+  }, []);
+
+  const processText = (text: string) => {
+    setLiveTranscript(text);
+    
+    // Sign matching logic
+    const words = text.toLowerCase().split(' ');
+    const lastWord = words[words.length - 1];
+    if (lastWord) {
+       const foundKey = Object.keys(SIGN_DICTIONARY).find(k => lastWord.includes(k));
+       if (foundKey) {
+         setCurrentSign(SIGN_DICTIONARY[foundKey]);
+       }
+    }
+  };
+
+  useEffect(() => {
+    let simInterval: NodeJS.Timeout;
+
+    if (isPlayingAudio) {
+      if (useSimulation) {
+        let i = 0;
+        simInterval = setInterval(() => {
+           const phrase = SIMULATION_PHRASES[i % SIMULATION_PHRASES.length];
+           processText(phrase);
+           i++;
+        }, 3000);
+      } else {
+        try { recognitionRef.current?.start(); } catch(e) {}
+      }
+    } else {
+      try { recognitionRef.current?.stop(); } catch(e) {}
     }
     
     return () => {
+      clearInterval(simInterval);
       try { recognitionRef.current?.stop(); } catch(e) {}
     }
-  }, [isPlayingAudio]);
+  }, [isPlayingAudio, useSimulation]);
 
   const handleSend = (e: React.FormEvent) => {
     e.preventDefault();
@@ -130,7 +175,7 @@ export default function Assistant() {
               <h3 className="font-bold font-display">MIMIX Assistant</h3>
               <div className="flex items-center gap-1.5 opacity-80 text-xs">
                 <div className={`w-2 h-2 rounded-full ${isPlayingAudio ? 'bg-green-400 animate-pulse' : 'bg-slate-400'}`} />
-                <span>{isPlayingAudio ? 'Live & Listening' : 'Paused'}</span>
+                <span>{isPlayingAudio ? (useSimulation ? 'Simulating Audio' : 'Live & Listening') : 'Paused'}</span>
               </div>
             </div>
           </div>
@@ -160,8 +205,15 @@ export default function Assistant() {
            
            <div className="flex items-center gap-3">
               <div className="flex items-center gap-2">
-                 <span className="text-[10px] font-bold text-slate-500 uppercase">Sign Lang</span>
-                 <Switch checked={showSignLanguage} onCheckedChange={setShowSignLanguage} className="scale-75" />
+                 <Button 
+                   variant={useSimulation ? "secondary" : "ghost"} 
+                   size="icon"
+                   onClick={() => setUseSimulation(!useSimulation)}
+                   className={`h-8 w-8 ${useSimulation ? 'text-orange-500 bg-orange-100' : 'text-slate-400'}`}
+                   title="Toggle Simulation Mode"
+                 >
+                   <Zap className="w-4 h-4" />
+                 </Button>
               </div>
               <Button 
                 size="sm" 
@@ -196,6 +248,10 @@ export default function Assistant() {
                         <Activity className="w-3 h-3 animate-pulse" /> LISTENING
                       </span>
                     )}
+                 </div>
+                 
+                 <div className="absolute top-2 right-2">
+                    <Switch checked={showSignLanguage} onCheckedChange={setShowSignLanguage} className="scale-75" />
                  </div>
 
                  <motion.img 
