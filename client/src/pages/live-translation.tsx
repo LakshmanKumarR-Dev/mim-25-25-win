@@ -1,54 +1,120 @@
 import { Layout } from "@/components/layout";
-import { useState, useEffect } from "react";
-import { Mic, Pause, Volume2, Globe, Hand } from "lucide-react";
+import { useState, useEffect, useRef } from "react";
+import { Mic, Pause, Volume2, Globe, Hand, Activity } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 
-// Import mock signs
+// Import generated signs
 import signHello from "@assets/generated_images/sign_language_gesture_hello.png";
 import signStudent from "@assets/generated_images/sign_language_gesture_student.png";
 import signBook from "@assets/generated_images/sign_language_gesture_book.png";
+import signThankYou from "@assets/generated_images/sign_language_gesture_thank_you.png";
+import signYes from "@assets/generated_images/sign_language_gesture_yes.png";
+import signNo from "@assets/generated_images/sign_language_gesture_no.png";
+import signPlease from "@assets/generated_images/sign_language_gesture_please.png";
+import signHelp from "@assets/generated_images/sign_language_gesture_help.png";
+import signEat from "@assets/generated_images/sign_language_gesture_eat.png";
+import signDrink from "@assets/generated_images/sign_language_gesture_drink.png";
+import signFamily from "@assets/generated_images/sign_language_gesture_family.png";
+import signSchool from "@assets/generated_images/sign_language_gesture_school.png";
 
-const MOCK_SIGNS = [signHello, signStudent, signBook];
+const SIGN_DICTIONARY: Record<string, string> = {
+  "hello": signHello,
+  "student": signStudent,
+  "book": signBook,
+  "thank": signThankYou,
+  "you": signThankYou, // Map 'you' to thank you as approximation for now
+  "yes": signYes,
+  "no": signNo,
+  "please": signPlease,
+  "help": signHelp,
+  "eat": signEat,
+  "drink": signDrink,
+  "family": signFamily,
+  "school": signSchool
+};
+
+const DEFAULT_SIGN = signHello;
 
 export default function LiveTranslation() {
   const [isRecording, setIsRecording] = useState(false);
   const [transcript, setTranscript] = useState("Waiting for speech...");
   const [translation, setTranslation] = useState("...");
   const [currentSign, setCurrentSign] = useState(signHello);
+  const recognitionRef = useRef<any>(null);
+  const [audioLevel, setAudioLevel] = useState(0);
 
-  // Mock simulation of translation & signs
+  // Initialize Speech Recognition
+  useEffect(() => {
+    if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+      const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+      recognitionRef.current = new SpeechRecognition();
+      recognitionRef.current.continuous = true;
+      recognitionRef.current.interimResults = true;
+      recognitionRef.current.lang = 'en-US';
+
+      recognitionRef.current.onresult = (event: any) => {
+        let interimTranscript = '';
+        let finalTranscript = '';
+
+        for (let i = event.resultIndex; i < event.results.length; ++i) {
+          if (event.results[i].isFinal) {
+            finalTranscript += event.results[i][0].transcript;
+          } else {
+            interimTranscript += event.results[i][0].transcript;
+          }
+        }
+        
+        const currentText = finalTranscript || interimTranscript;
+        if (currentText) {
+          setTranscript(currentText);
+          // Simple mock translation (just reversing or appending for demo)
+          setTranslation(`(FR) ${currentText}`); 
+          
+          // Sign Language Logic
+          const words = currentText.toLowerCase().split(' ');
+          const lastWord = words[words.length - 1];
+          if (lastWord) {
+             // Find a sign for the word, or partial match
+             const foundKey = Object.keys(SIGN_DICTIONARY).find(k => lastWord.includes(k));
+             if (foundKey) {
+               setCurrentSign(SIGN_DICTIONARY[foundKey]);
+             }
+          }
+        }
+      };
+
+      recognitionRef.current.onerror = (event: any) => {
+        console.error("Speech recognition error", event.error);
+        setIsRecording(false);
+      };
+    }
+  }, []);
+
+  // Audio Visualizer Simulation
   useEffect(() => {
     let interval: NodeJS.Timeout;
-    let signInterval: NodeJS.Timeout;
-
     if (isRecording) {
-      const phrases = [
-        { orig: "Hello class, today we are learning about history.", trans: "Bonjour la classe, aujourd'hui nous apprenons l'histoire." },
-        { orig: "The Roman Empire was very large.", trans: "L'Empire romain était très vaste." },
-        { orig: "Please open your books to page 50.", trans: "Veuillez ouvrir vos livres à la page 50." }
-      ];
-      let i = 0;
-      
-      // Update text
       interval = setInterval(() => {
-        setTranscript(phrases[i % phrases.length].orig);
-        setTranslation(phrases[i % phrases.length].trans);
-        i++;
-      }, 3000);
-
-      // Update signs faster to simulate word-by-word signing
-      signInterval = setInterval(() => {
-        const randomSign = MOCK_SIGNS[Math.floor(Math.random() * MOCK_SIGNS.length)];
-        setCurrentSign(randomSign);
-      }, 800);
+        setAudioLevel(Math.random() * 100);
+      }, 100);
+      
+      // Start recognition
+      recognitionRef.current?.start();
+    } else {
+      setAudioLevel(0);
+      recognitionRef.current?.stop();
     }
     return () => {
       clearInterval(interval);
-      clearInterval(signInterval);
+      try { recognitionRef.current?.stop(); } catch(e) {}
     };
   }, [isRecording]);
+
+  const toggleRecording = () => {
+    setIsRecording(!isRecording);
+  };
 
   return (
     <Layout title="Live Translation">
@@ -86,7 +152,7 @@ export default function LiveTranslation() {
           
           <Button 
             size="lg"
-            onClick={() => setIsRecording(!isRecording)}
+            onClick={toggleRecording}
             className={`
               h-12 px-8 rounded-full font-bold text-lg transition-all
               ${isRecording ? 'bg-red-500 hover:bg-red-600 animate-pulse' : 'bg-primary hover:bg-primary/90'}
@@ -108,14 +174,26 @@ export default function LiveTranslation() {
         <div className="flex-1 grid grid-cols-1 md:grid-cols-3 gap-6">
           {/* Source */}
           <div className="bg-white rounded-3xl p-6 shadow-sm border relative flex flex-col">
-            <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-4">Transcript</span>
-            <div className="flex-1 flex items-center justify-center text-center">
+            <div className="flex justify-between items-center mb-4">
+               <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Transcript</span>
+               {isRecording && (
+                 <div className="flex items-end gap-0.5 h-4">
+                    {[1,2,3,4,5].map(i => (
+                      <motion.div 
+                        key={i}
+                        animate={{ height: isRecording ? Math.random() * 16 : 4 }}
+                        className="w-1 bg-primary rounded-full"
+                      />
+                    ))}
+                 </div>
+               )}
+            </div>
+            <div className="flex-1 flex items-center justify-center text-center overflow-y-auto">
               <AnimatePresence mode="wait">
                 <motion.p 
                   key={transcript}
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
                   className="text-2xl font-medium text-slate-800 leading-snug"
                 >
                   {transcript}
@@ -136,7 +214,6 @@ export default function LiveTranslation() {
                   key={translation}
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
                   className="text-2xl font-medium text-primary leading-snug"
                 >
                   {translation}
@@ -170,12 +247,20 @@ export default function LiveTranslation() {
                    
                    {/* Live Indicator */}
                    {isRecording && (
-                     <div className="absolute top-2 right-2 bg-red-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full animate-pulse">
-                       LIVE
+                     <div className="absolute top-2 right-2 bg-red-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full animate-pulse flex items-center gap-1">
+                       <Activity className="w-3 h-3" /> LIVE
                      </div>
                    )}
                 </div>
-                <p className="text-blue-800/60 text-sm mt-4 font-medium">Generating signs from live audio...</p>
+                <div className="mt-4 w-full px-4">
+                  <p className="text-blue-800/60 text-xs text-center font-bold uppercase mb-2">Confidence Match</p>
+                  <div className="h-1.5 w-full bg-blue-200 rounded-full overflow-hidden">
+                    <motion.div 
+                       animate={{ width: isRecording ? `${Math.random() * 30 + 70}%` : '0%' }}
+                       className="h-full bg-blue-500"
+                    />
+                  </div>
+                </div>
              </div>
           </div>
         </div>

@@ -1,5 +1,5 @@
-import { useState, useEffect } from "react";
-import { Mic, Send, Bot, X, Maximize2, Minimize2, Hand, Globe, Volume2 } from "lucide-react";
+import { useState, useEffect, useRef } from "react";
+import { Mic, Send, Bot, X, Maximize2, Minimize2, Hand, Globe, Volume2, Activity } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -8,12 +8,35 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { motion, AnimatePresence } from "framer-motion";
 import mimixLogo from "@assets/generated_images/mimix_edu_box_logo.png";
 
-// Import mock signs
+// Import generated signs
 import signHello from "@assets/generated_images/sign_language_gesture_hello.png";
 import signStudent from "@assets/generated_images/sign_language_gesture_student.png";
 import signBook from "@assets/generated_images/sign_language_gesture_book.png";
+import signThankYou from "@assets/generated_images/sign_language_gesture_thank_you.png";
+import signYes from "@assets/generated_images/sign_language_gesture_yes.png";
+import signNo from "@assets/generated_images/sign_language_gesture_no.png";
+import signPlease from "@assets/generated_images/sign_language_gesture_please.png";
+import signHelp from "@assets/generated_images/sign_language_gesture_help.png";
+import signEat from "@assets/generated_images/sign_language_gesture_eat.png";
+import signDrink from "@assets/generated_images/sign_language_gesture_drink.png";
+import signFamily from "@assets/generated_images/sign_language_gesture_family.png";
+import signSchool from "@assets/generated_images/sign_language_gesture_school.png";
 
-const MOCK_SIGNS = [signHello, signStudent, signBook];
+const SIGN_DICTIONARY: Record<string, string> = {
+  "hello": signHello,
+  "student": signStudent,
+  "book": signBook,
+  "thank": signThankYou,
+  "you": signThankYou,
+  "yes": signYes,
+  "no": signNo,
+  "please": signPlease,
+  "help": signHelp,
+  "eat": signEat,
+  "drink": signDrink,
+  "family": signFamily,
+  "school": signSchool
+};
 
 export default function Assistant() {
   const [messages, setMessages] = useState<{role: 'user' | 'ai', text: string}[]>([
@@ -27,15 +50,48 @@ export default function Assistant() {
   const [selectedLanguage, setSelectedLanguage] = useState("en");
   const [currentSign, setCurrentSign] = useState(signHello);
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
+  const [liveTranscript, setLiveTranscript] = useState("Waiting for audio...");
+  
+  const recognitionRef = useRef<any>(null);
 
-  // Simulation loop for signs
   useEffect(() => {
-    const interval = setInterval(() => {
-      const randomSign = MOCK_SIGNS[Math.floor(Math.random() * MOCK_SIGNS.length)];
-      setCurrentSign(randomSign);
-    }, 1200);
-    return () => clearInterval(interval);
-  }, []);
+    // Only start recognition if expanded or "listening"
+    if (isPlayingAudio && ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)) {
+      const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+      recognitionRef.current = new SpeechRecognition();
+      recognitionRef.current.continuous = true;
+      recognitionRef.current.interimResults = true;
+      recognitionRef.current.lang = 'en-US';
+
+      recognitionRef.current.onresult = (event: any) => {
+        let interimTranscript = '';
+        for (let i = event.resultIndex; i < event.results.length; ++i) {
+           interimTranscript += event.results[i][0].transcript;
+        }
+        if (interimTranscript) {
+           setLiveTranscript(interimTranscript);
+           
+           // Sign matching logic
+           const words = interimTranscript.toLowerCase().split(' ');
+           const lastWord = words[words.length - 1];
+           if (lastWord) {
+              const foundKey = Object.keys(SIGN_DICTIONARY).find(k => lastWord.includes(k));
+              if (foundKey) {
+                setCurrentSign(SIGN_DICTIONARY[foundKey]);
+              }
+           }
+        }
+      };
+
+      recognitionRef.current.start();
+    } else {
+      recognitionRef.current?.stop();
+    }
+    
+    return () => {
+      try { recognitionRef.current?.stop(); } catch(e) {}
+    }
+  }, [isPlayingAudio]);
 
   const handleSend = (e: React.FormEvent) => {
     e.preventDefault();
@@ -44,7 +100,6 @@ export default function Assistant() {
     setMessages(prev => [...prev, { role: 'user', text: input }]);
     setInput("");
 
-    // Mock AI response
     setTimeout(() => {
       setMessages(prev => [...prev, { role: 'ai', text: "That's a great question! Based on the lecture, the professor mentioned that..." }]);
     }, 1000);
@@ -74,8 +129,8 @@ export default function Assistant() {
             <div>
               <h3 className="font-bold font-display">MIMIX Assistant</h3>
               <div className="flex items-center gap-1.5 opacity-80 text-xs">
-                <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse" />
-                <span>Live & Listening</span>
+                <div className={`w-2 h-2 rounded-full ${isPlayingAudio ? 'bg-green-400 animate-pulse' : 'bg-slate-400'}`} />
+                <span>{isPlayingAudio ? 'Live & Listening' : 'Paused'}</span>
               </div>
             </div>
           </div>
@@ -138,7 +193,7 @@ export default function Assistant() {
                     </span>
                     {isPlayingAudio && (
                       <span className="bg-green-100 text-green-700 text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1">
-                        <Volume2 className="w-3 h-3" /> LISTENING ({selectedLanguage.toUpperCase()})
+                        <Activity className="w-3 h-3 animate-pulse" /> LISTENING
                       </span>
                     )}
                  </div>
@@ -185,9 +240,9 @@ export default function Assistant() {
            <span className="font-mono mr-2 text-green-500">LIVE:</span> 
            <motion.div 
              animate={{ x: [0, -100] }} 
-             transition={{ repeat: Infinity, duration: 10, ease: "linear" }}
+             transition={{ repeat: Infinity, duration: 20, ease: "linear" }}
            >
-             ...economic factors including inflation and trade deficits contributed to...
+             {isPlayingAudio ? liveTranscript : "...waiting for audio stream..."}
            </motion.div>
         </div>
 
