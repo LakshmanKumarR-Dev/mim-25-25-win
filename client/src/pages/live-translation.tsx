@@ -188,6 +188,7 @@ export default function LiveTranslation() {
   const [transcript, setTranscript] = useState("Waiting for speech...");
   const [translation, setTranslation] = useState("...");
   const [currentSign, setCurrentSign] = useState(signHello);
+  const [lastProcessedText, setLastProcessedText] = useState("");
   const recognitionRef = useRef<any>(null);
   const [audioLevel, setAudioLevel] = useState(0);
   const { toast } = useToast();
@@ -292,11 +293,15 @@ export default function LiveTranslation() {
     }
 
     return () => clearInterval(interval);
-  }, [isRecording, currentChunk, useSimulation, targetLang]);
+  }, [isRecording, currentChunk, useSimulation, targetLang, lastProcessedText]);
 
   const processChunk = () => {
     if (!currentChunk && !useSimulation) return;
     
+    // Check if the current chunk is the same as the last processed one
+    // We normalize by trimming whitespace to avoid minor diffs triggering repetition
+    if (currentChunk.trim() === lastProcessedText.trim() && !useSimulation) return;
+
     setIsProcessing(true);
     
     setTimeout(() => {
@@ -348,6 +353,7 @@ export default function LiveTranslation() {
        setTranslation(finalTranslation);
        speakText(finalTranslation, targetLang); 
        
+       setLastProcessedText(textToTranslate); // Update last processed to prevent loop
        setIsProcessing(false);
     }, 400); 
   };
@@ -376,6 +382,7 @@ export default function LiveTranslation() {
     if (!isRecording) {
       setTimer(BATCH_DELAY_SECONDS);
       setCurrentChunk("");
+      setLastProcessedText(""); // Reset history when stopping
     }
   };
 
