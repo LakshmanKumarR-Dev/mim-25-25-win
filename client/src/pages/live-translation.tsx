@@ -25,7 +25,7 @@ const SIGN_DICTIONARY: Record<string, string> = {
   "student": signStudent,
   "book": signBook,
   "thank": signThankYou,
-  "you": signThankYou,
+  "you": signThankYou, // Map 'you' to thank you as approximation for now
   "yes": signYes,
   "no": signNo,
   "please": signPlease,
@@ -44,6 +44,7 @@ const SIMULATION_PHRASES = [
 ];
 
 // Enhanced Mock Translations with more Indian Languages
+// Used for exact match simulation
 const MOCK_TRANSLATIONS: Record<string, Record<string, string>> = {
   fr: {
     "Hello student please help": "Bonjour étudiant s'il vous plaît aider",
@@ -63,48 +64,62 @@ const MOCK_TRANSLATIONS: Record<string, Record<string, string>> = {
      "Yes I eat with family": "हां, मैं परिवार के साथ खाता हूं",
      "No drinking in school": "स्कूल में पीना मना है"
   },
-  bn: { // Bengali
+  bn: { 
      "Hello student please help": "হ্যালো ছাত্র দয়া করে সাহায্য করুন",
      "Thank you for the book": "বইটির জন্য ধন্যবাদ",
      "Yes I eat with family": "হ্যাঁ আমি পরিবারের সাথে খাই",
      "No drinking in school": "স্কুলে পান করা যাবে না"
   },
-  ta: { // Tamil
+  ta: { 
      "Hello student please help": "வணக்கம் மாணவர் தயவுசெய்து உதவுங்கள்",
      "Thank you for the book": "புத்தகத்திற்கு நன்றி",
      "Yes I eat with family": "ஆம் நான் குடும்பத்துடன் சாப்பிடுகிறேன்",
      "No drinking in school": "பள்ளியில் குடிக்கக்கூடாது"
   },
-  te: { // Telugu
+  te: { 
      "Hello student please help": "హలో విద్యార్థి దయచేసి సహాయం చేయండి",
      "Thank you for the book": "పుస్తకానికి ధన్యవాదాలు",
      "Yes I eat with family": "అవును నేను కుటుంబంతో తింటాను",
      "No drinking in school": "పాఠశాలలో తాగకూడదు"
   },
-  mr: { // Marathi
+  mr: { 
      "Hello student please help": "नमस्कार विद्यार्थी कृपया मदत करा",
      "Thank you for the book": "पुस्तकाबद्दल धन्यवाद",
      "Yes I eat with family": "होय मी कुटुंबासह जेवतो",
      "No drinking in school": "शाळेत मद्यपान करण्यास मनाई आहे"
   },
-  gu: { // Gujarati
+  gu: { 
      "Hello student please help": "નમસ્તે વિદ્યાર્થી કૃપા કરીને મદદ કરો",
      "Thank you for the book": "પુસ્તક માટે આભાર",
      "Yes I eat with family": "હા હું પરિવાર સાથે જમું છું",
      "No drinking in school": "શાળામાં પીવાની મનાઈ છે"
   },
-  kn: { // Kannada
+  kn: { 
      "Hello student please help": "ನಮಸ್ಕಾರ ವಿದ್ಯಾರ್ಥಿ ದಯವಿಟ್ಟು ಸಹಾಯ ಮಾಡಿ",
      "Thank you for the book": "ಪುಸ್ತಕಕ್ಕಾಗಿ ಧನ್ಯವಾದಗಳು",
      "Yes I eat with family": "ಹೌದು ನಾನು ಕುಟುಂಬದೊಂದಿಗೆ ಊಟ ಮಾಡುತ್ತೇನೆ",
      "No drinking in school": "ಶಾಲೆಯಲ್ಲಿ ಕುಡಿಯಬಾರದು"
   },
-  ml: { // Malayalam
+  ml: { 
      "Hello student please help": "ഹലോ വിദ്യാർത്ഥി ദയവായി സഹായിക്കൂ",
      "Thank you for the book": "പുസ്തകത്തിന് നന്ദി",
      "Yes I eat with family": "അതെ ഞാൻ കുടുംബത്തോടൊപ്പം ഭക്ഷണം കഴിക്കുന്നു",
      "No drinking in school": "സ്കൂളിൽ മദ്യപാനം പാടില്ല"
   }
+};
+
+// Fallback dictionary for common words to simulate translation when full phrase match fails
+const WORD_DICTIONARY: Record<string, Record<string, string>> = {
+  hi: { "hello": "नमस्ते", "student": "छात्र", "book": "किताब", "thank": "धन्यवाद", "you": "आप", "yes": "हाँ", "no": "नहीं", "please": "कृपया", "help": "मदद", "eat": "खाना", "drink": "पीना", "family": "परिवार", "school": "स्कूल" },
+  fr: { "hello": "bonjour", "student": "étudiant", "book": "livre", "thank": "merci", "you": "vous", "yes": "oui", "no": "non", "please": "s'il vous plaît", "help": "aider", "eat": "manger", "drink": "boire", "family": "famille", "school": "école" },
+  es: { "hello": "hola", "student": "estudiante", "book": "libro", "thank": "gracias", "you": "tú", "yes": "sí", "no": "no", "please": "por favor", "help": "ayuda", "eat": "comer", "drink": "beber", "family": "familia", "school": "escuela" },
+  bn: { "hello": "হ্যালো", "student": "ছাত্র", "book": "বই", "thank": "ধন্যবাদ", "yes": "হ্যাঁ", "no": "না", "school": "স্কুল" },
+  ta: { "hello": "வணக்கம்", "student": "மாணவர்", "book": "புத்தகம்", "thank": "நன்றி", "yes": "ஆம்", "no": "இல்லை", "school": "பள்ளி" },
+  te: { "hello": "హలో", "student": "విద్యార్థి", "book": "పుస్తకం", "thank": "ధన్యవాదాలు", "yes": "అవును", "no": "వద్దు", "school": "పాఠశాల" },
+  mr: { "hello": "नमस्कार", "student": "विद्यार्थी", "book": "पुस्तक", "thank": "धन्यवाद", "yes": "हो", "no": "नाही", "school": "शाळा" },
+  gu: { "hello": "નમસ્તે", "student": "વિદ્યાર્થી", "book": "પુસ્તક", "thank": "આભાર", "yes": "હા", "no": "ના", "school": "શાળા" },
+  kn: { "hello": "ನಮಸ್ಕಾರ", "student": "ವಿದ್ಯಾರ್ಥಿ", "book": "ಪುಸ್ತಕ", "thank": "ಧನ್ಯವಾದಗಳು", "yes": "ಹೌದು", "no": "ಇಲ್ಲ", "school": "ಶಾಲೆ" },
+  ml: { "hello": "ഹലോ", "student": "വിദ്യാർത്ഥി", "book": "പുസ്തകം", "thank": "നന്ദി", "yes": "അതെ", "no": "ഇല്ല", "school": "സ്കൂൾ" }
 };
 
 const BATCH_DELAY_SECONDS = 2;
@@ -130,11 +145,9 @@ export default function LiveTranslation() {
   const speakText = (text: string, lang: string) => {
     if (isMuted || !window.speechSynthesis) return;
 
-    // Cancel any previous speech
     window.speechSynthesis.cancel();
 
     const utterance = new SpeechSynthesisUtterance(text);
-    // Map our simplified lang codes to BCP 47 tags for better TTS support
     const langMap: Record<string, string> = {
       'fr': 'fr-FR',
       'es': 'es-ES',
@@ -149,7 +162,7 @@ export default function LiveTranslation() {
       'en': 'en-US'
     };
     utterance.lang = langMap[lang] || lang;
-    utterance.rate = 0.9; // Slightly slower for clarity
+    utterance.rate = 0.9; 
     
     window.speechSynthesis.speak(utterance);
   };
@@ -236,18 +249,50 @@ export default function LiveTranslation() {
          setTranscript(textToTranslate); 
        }
 
+       // 1. Try exact match in simulation phrases
        const langDict = MOCK_TRANSLATIONS[targetLang] || {};
-       const exactMatch = langDict[textToTranslate];
+       // Normalize text for matching (trim, lowercase, remove punctuation)
+       const normalizedInput = textToTranslate.toLowerCase().trim().replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g,"");
        
+       // Find matching simulation phrase key
+       const matchingKey = Object.keys(langDict).find(key => 
+         key.toLowerCase().replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g,"") === normalizedInput ||
+         normalizedInput.includes(key.toLowerCase().replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g,""))
+       );
+
        let finalTranslation = "";
-       if (exactMatch) {
-         finalTranslation = exactMatch;
+       if (matchingKey) {
+         finalTranslation = langDict[matchingKey];
        } else {
-         finalTranslation = `(${targetLang.toUpperCase()}) ${textToTranslate}`;
+         // 2. Fallback: Word-by-word mock translation for common words
+         const wordDict = WORD_DICTIONARY[targetLang] || {};
+         const words = textToTranslate.split(" ");
+         
+         // If we have at least some words in our dictionary, construct a mixed sentence
+         // Otherwise, we still prefix to show INTENT of translation in this prototype
+         const translatedWords = words.map(w => {
+            const cleanW = w.toLowerCase().replace(/[.,]/g, "");
+            // Look for substring match in dictionary keys
+            const foundKey = Object.keys(wordDict).find(k => cleanW.includes(k));
+            return foundKey ? wordDict[foundKey] : w;
+         });
+         
+         // If absolutely no words matched, we default to the "Prefix" behavior
+         // But if at least one word matched, we show the mixed sentence
+         const hasMatch = words.some(w => {
+            const cleanW = w.toLowerCase().replace(/[.,]/g, "");
+            return Object.keys(wordDict).some(k => cleanW.includes(k));
+         });
+
+         if (hasMatch) {
+            finalTranslation = translatedWords.join(" ");
+         } else {
+            finalTranslation = `(${targetLang.toUpperCase()}) ${textToTranslate}`;
+         }
        }
 
        setTranslation(finalTranslation);
-       speakText(finalTranslation, targetLang); // Trigger TTS here
+       speakText(finalTranslation, targetLang); 
        
        setIsProcessing(false);
     }, 400); 
