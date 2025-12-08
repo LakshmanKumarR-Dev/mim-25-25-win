@@ -99,7 +99,12 @@ const MOCK_TRANSLATIONS: Record<string, Record<string, string>> = {
     "Where are you from": "Tu viens d'où ?",
     "How are you": "Ça va ?",
     "Nice to meet you": "Enchanté",
-    "I am fine": "Ça va bien, merci"
+    "I am fine": "Ça va bien, merci",
+    "I love you": "Je t'aime",
+    "Where is the bathroom": "Où sont les toilettes ?",
+    "I want water": "Je veux de l'eau",
+    "How much is this": "C'est combien ?",
+    "Excuse me": "Excusez-moi"
   },
   es: {
     "Hello student please help": "Hola estudiante, échame una mano porfa",
@@ -110,7 +115,12 @@ const MOCK_TRANSLATIONS: Record<string, Record<string, string>> = {
     "Where are you from": "¿De dónde eres?",
     "How are you": "¿Qué tal estás?",
     "Nice to meet you": "Mucho gusto",
-    "I am fine": "Estoy bien, gracias"
+    "I am fine": "Estoy bien, gracias",
+    "I love you": "Te quiero",
+    "Where is the bathroom": "¿Dónde está el baño?",
+    "I want water": "Quiero agua",
+    "How much is this": "¿Cuánto cuesta esto?",
+    "Excuse me": "Perdón"
   },
   hi: {
      "Hello student please help": "नमस्ते बेटा, जरा मदद करना प्लीज",
@@ -121,7 +131,14 @@ const MOCK_TRANSLATIONS: Record<string, Record<string, string>> = {
      "Where are you from": "आप कहाँ से हैं?",
      "How are you": "क्या हाल है?",
      "Nice to meet you": "आपसे मिलकर अच्छा लगा",
-     "I am fine": "मैं ठीक हूँ"
+     "I am fine": "मैं ठीक हूँ",
+     "I love you": "मैं आपसे प्यार करता हूँ",
+     "Where is the bathroom": "बाथरूम कहाँ है?",
+     "I want water": "मुझे पानी चाहिए",
+     "How much is this": "यह कितने का है?",
+     "Excuse me": "सुनिए",
+     "Good morning": "सुप्रभात",
+     "Good night": "शुभ रात्रि"
   },
   bn: { 
      "Hello student please help": "হ্যালো ছাত্র, একটু সাহায্য করবে প্লিজ?",
@@ -132,7 +149,12 @@ const MOCK_TRANSLATIONS: Record<string, Record<string, string>> = {
      "Where are you from": "আপনার বাড়ি কোথায়?",
      "How are you": "কেমন আছেন?",
      "Nice to meet you": "আপনার সাথে দেখা করে ভালো লাগলো",
-     "I am fine": "আমি ভালো আছি"
+     "I am fine": "আমি ভালো আছি",
+     "I love you": "আমি তোমাকে ভালোবাসি",
+     "Where is the bathroom": "বাথরুম কোথায়?",
+     "I want water": "আমি জল চাই",
+     "How much is this": "এটার দাম কত?",
+     "Excuse me": "শুনুন"
   },
   ta: { 
      "Hello student please help": "வணக்கம் மாணவரே, தயவுசெய்து உதவுங்கள்",
@@ -153,7 +175,10 @@ const MOCK_TRANSLATIONS: Record<string, Record<string, string>> = {
      "i want water": "எனக்கு தண்ணீர் வேண்டும்",
      "good morning": "காலை வணக்கம்",
      "good night": "இரவு வணக்கம்",
-     "see you later": "பிறகு சந்திப்போம்"
+     "see you later": "பிறகு சந்திப்போம்",
+     "how much is this": "இதன் விலை என்ன?",
+     "where is the bathroom": "கழிவறை எங்கே உள்ளது?",
+     "excuse me": "மன்னிக்கவும்"
   },
   te: { 
      "Hello student please help": "హలో బాబు, కాస్త సహాయం చేస్తావా",
@@ -164,7 +189,12 @@ const MOCK_TRANSLATIONS: Record<string, Record<string, string>> = {
      "Where are you from": "మీరు ఎక్కడి నుంచి వచ్చారు?",
      "How are you": "ఎలా ఉన్నారు?",
      "Nice to meet you": "మిమ్మల్ని కలవడం సంతోషంగా ఉంది",
-     "I am fine": "నేను బాగున్నాను"
+     "I am fine": "నేను బాగున్నాను",
+     "I love you": "నేను నిన్ను ప్రేమిస్తున్నాను",
+     "Where is the bathroom": "బాత్రూమ్ ఎక్కడ ఉంది?",
+     "I want water": "నాకు నీళ్ళు కావాలి",
+     "How much is this": "దీని ధర ఎంత?",
+     "Excuse me": "క్షమించండి"
   },
   mr: { 
      "Hello student please help": "नमस्कार, जरा मदत करा ना प्लीज",
@@ -175,7 +205,12 @@ const MOCK_TRANSLATIONS: Record<string, Record<string, string>> = {
      "Where are you from": "तुम्ही कुठून आलात?",
      "How are you": "कसे आहात?",
      "Nice to meet you": "तुम्हाला भेटून आनंद झाला",
-     "I am fine": "मी मजेत आहे"
+     "I am fine": "मी मजेत आहे",
+     "I love you": "मी तुझ्यावर प्रेम करतो",
+     "Where is the bathroom": "बाथरूम कुठे आहे?",
+     "I want water": "मला पाणी पाहिजे",
+     "How much is this": "हे कितीला आहे?",
+     "Excuse me": "जरा ऐका"
   },
   gu: { 
      "Hello student please help": "નમસ્તે, જરા મદદ કરશો પ્લીઝ?",
@@ -186,7 +221,12 @@ const MOCK_TRANSLATIONS: Record<string, Record<string, string>> = {
      "Where are you from": "તમે ક્યાંથી છો?",
      "How are you": "કેમ છો?",
      "Nice to meet you": "તમને મળીને આનંદ થયો",
-     "I am fine": "હું મજામાં છું"
+     "I am fine": "હું મજામાં છું",
+     "I love you": "હું તને પ્રેમ કરું છું",
+     "Where is the bathroom": "બાથરૂમ ક્યાં છે?",
+     "I want water": "મને પાણી જોઈએ છે",
+     "How much is this": "આ કેટલાનું છે?",
+     "Excuse me": "સાંભળો"
   },
   kn: { 
      "Hello student please help": "ನಮಸ್ಕಾರ, ಸ್ವಲ್ಪ ಸಹಾಯ ಮಾಡಿ ಪ್ಲೀಸ್",
@@ -197,7 +237,12 @@ const MOCK_TRANSLATIONS: Record<string, Record<string, string>> = {
      "Where are you from": "ನೀವು ಎಲ್ಲಿಯವರು?",
      "How are you": "ಹೇಗಿದ್ದೀರಾ?",
      "Nice to meet you": "ನಿಮ್ಮನ್ನು ಭೇಟಿಯಾಗಿದ್ದು ಸಂತೋಷವಾಯಿತು",
-     "I am fine": "ನಾನು ಚೆನ್ನಾಗಿದ್ದೀನಿ"
+     "I am fine": "ನಾನು ಚೆನ್ನಾಗಿದ್ದೀನಿ",
+     "I love you": "ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ",
+     "Where is the bathroom": "ಬಾತ್ ರೂಂ ಎಲ್ಲಿದೆ?",
+     "I want water": "ನನಗೆ ನೀರು ಬೇಕು",
+     "How much is this": "ಇದರ ಬೆಲೆ ಎಷ್ಟು?",
+     "Excuse me": "ಕ್ಷಮಿಸಿ"
   },
   ml: { 
      "Hello student please help": "ഹലോ, ഒന്ന് സഹായിക്കാമോ പ്ലീസ്?",
@@ -208,7 +253,12 @@ const MOCK_TRANSLATIONS: Record<string, Record<string, string>> = {
      "Where are you from": "നിങ്ങൾ എവിടെ നിന്നാണ്?",
      "How are you": "സുഖമാണോ?",
      "Nice to meet you": "കണ്ടുമുട്ടിയതിൽ സന്തോഷം",
-     "I am fine": "എനിക്ക് സുഖമാണ്"
+     "I am fine": "എനിക്ക് സുഖമാണ്",
+     "I love you": "ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു",
+     "Where is the bathroom": "ബാത്ത്റൂം എവിടെയാണ്?",
+     "I want water": "എനിക്ക് വെള്ളം വേണം",
+     "How much is this": "ഇതിന് എത്ര രൂപയാണ്?",
+     "Excuse me": "ക്ഷമിക്കണം"
   }
 };
 
@@ -541,6 +591,36 @@ const VERB_AGREEMENT_RULES: Record<string, Record<string, Record<string, string>
       "am": { "i": "हूँ" },
       "are": { "we": "हैं", "you": "हो", "they": "हैं" },
       "is": { "he": "है", "she": "है", "it": "है" }
+   },
+   bn: {
+      "am": { "i": "আছি" },
+      "are": { "we": "আছি", "you": "আছেন", "they": "আছেন" },
+      "is": { "he": "আছেন", "she": "আছেন", "it": "আছে" }
+   },
+   te: {
+      "am": { "i": "ఉన్నాను" },
+      "are": { "we": "ఉన్నాము", "you": "ఉన్నారు", "they": "ఉన్నారు" },
+      "is": { "he": "ఉన్నాడు", "she": "ఉంది", "it": "ఉంది" }
+   },
+   mr: {
+      "am": { "i": "आहे" },
+      "are": { "we": "आहोत", "you": "आहात", "they": "आहेत" },
+      "is": { "he": "आहे", "she": "आहे", "it": "आहे" }
+   },
+   gu: {
+      "am": { "i": "છું" },
+      "are": { "we": "છીએ", "you": "છો", "they": "છે" },
+      "is": { "he": "છે", "she": "છે", "it": "છે" }
+   },
+   kn: {
+      "am": { "i": "ಇದ್ದೇನೆ" },
+      "are": { "we": "ಇದ್ದೇವೆ", "you": "ಇದ್ದೀರಿ", "they": "ಇದ್ದಾರೆ" },
+      "is": { "he": "ಇದ್ದಾನೆ", "she": "ಇದ್ದಾಳೆ", "it": "ಇದೆ" }
+   },
+   ml: {
+      "am": { "i": "ആണ്" },
+      "are": { "we": "ആണ്", "you": "ആണ്", "they": "ആണ്" },
+      "is": { "he": "ആണ്", "she": "ആണ്", "it": "ആണ്" }
    }
 };
 
@@ -1071,7 +1151,6 @@ export default function LiveTranslation() {
                      </div>
                      <div className="flex flex-col items-center">
                         <span className="text-sm font-bold text-primary animate-pulse">{aiContext}</span>
-                        <span className="text-xs text-muted-foreground">Neural Translation Engine v2.0</span>
                      </div>
                   </div>
                </div>
