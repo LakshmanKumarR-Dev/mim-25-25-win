@@ -211,7 +211,7 @@ const CHAR_MAPS: Record<string, Record<string, string>> = {
   mr: { a:'अ', b:'ब', c:'क', d:'ड', e:'ए', f:'फ', g:'ग', h:'ह', i:'इ', j:'ज', k:'क', l:'ल', m:'म', n:'न', o:'ओ', p:'प', q:'क', r:'र', s:'स', t:'ट', u:'उ', v:'व', w:'व', x:'क्स', y:'य', z:'ज' },
   gu: { a:'અ', b:'બ', c:'ક', d:'ડ', e:'એ', f:'ફ', g:'ગ', h:'હ', i:'ઇ', j:'જ', k:'ક', l:'લ', m:'મ', n:'ન', o:'ઓ', p:'પ', q:'ક', r:'ર', s:'સ', t:'ટ', u:'ઉ', v:'વ', w:'વ', x:'క్స్', y:'ય', z:'ઝ' },
   kn: { a:'ಅ', b:'ಬ', c:'ಕ', d:'ಡ', e:'ಎ', f:'ಫ', g:'ಗ', h:'ಹ', i:'ಇ', j:'ಜ', k:'ಕ', l:'ಲ', m:'ಮ', n:'ನ', o:'ಒ', p:'ಪ', q:'ಕ', r:'ರ', s:'ಸ', t:'ಟ', u:'ಉ', v:'ವ', w:'ವ', x:'ಕ್ಸ್', y:'ಯ', z:'ಜ' },
-  ml: { a:'അ', b:'ബ', c:'ക', d:'ഡ', e:'എ', f:'ഫ', g:'ഗ', h:'ഹ', i:'ഇ', j:'ജ', k:'ക', l:'ല', m:'മ', n:'ന', o:'ഒ', p:'പ', q:'ക', r:'ര', s:'സ', t:'ട', u:'ഉ', v:'వ', w:'వ', x:'ക്സ്', y:'യ', z:'ജ' }
+  ml: { a:'അ', b:'ബ', c:'ക', d:'ഡ', e:'എ', f:'ഫ', g:'ഗ', h:'ഹ', i:'ഇ', j:'ജ', k:'ക', l:'ല', m:'മ', n:'ന', o:'ഒ', p:'പ', q:'ക', r:'ര', s:'സ', t:'ട', u:'ഉ', v:'వ', w:'వ', x:'ಕ್സ്', y:'യ', z:'ജ' }
 };
 
 // Expanded dictionary for common words to simulate better meaning translation
@@ -223,7 +223,11 @@ const WORD_DICTIONARY: Record<string, Record<string, string>> = {
     "i": "मैं", "he": "वो", "she": "वो", "we": "हम लोग", "they": "वे", "good": "बढ़िया", "bad": "बेकार", "happy": "खुश", "sad": "उदास", "big": "बड़ा", "small": "छोटा",
     "my": "मेरा", "your": "आपका", "our": "हमारा", "where": "किधर", "what": "क्या", "why": "क्यूँ", "how": "कैसे", "is": "है", "are": "हैं", "am": "हूँ", "was": "था", "were": "थे",
     "will": "होगा", "can": "सकते", "father": "पापा", "mother": "माँ", "brother": "भैया", "sister": "दीदी", "language": "भाषा", "meaning": "मतलब", "word": "लफ्ज़",
-    "name": "नाम"
+    "name": "नाम",
+    "run": "दौड़ना", "walk": "चलना", "sleep": "सोना", "talk": "बात करना", "listen": "सुनना", "read": "पढ़ना", "write": "लिखना", "learn": "सीखना", "teach": "सिखाना", "buy": "खरीदना", "sell": "बेचना",
+    "city": "शहर", "village": "गाँव", "place": "जगह", "market": "बाज़ार", "hospital": "अस्पताल", "station": "स्टेशन", "office": "दफ्तर", "park": "पार्क", "shop": "दुकान",
+    "delhi": "दिल्ली", "mumbai": "मुंबई", "chennai": "चेन्नई", "kolkata": "कोलकाता", "bangalore": "बैंगलोर", "hyderabad": "हैदराबाद", "london": "लंदन", "paris": "पेरिस", "new york": "न्यूयॉर्क",
+    "car": "गाड़ी", "bus": "बस", "train": "ट्रेन", "phone": "फोन", "computer": "कंप्यूटर", "pen": "कलम", "paper": "कागज"
   },
   fr: { 
     "hello": "salut", "student": "étudiant", "book": "bouquin", "thank": "cimer", "you": "toi", "yes": "ouais", "no": "nan", "please": "s'te plaît", "help": "coup de main", "eat": "bouffer", "drink": "boire", "family": "famille", "school": "bahut",
@@ -232,7 +236,11 @@ const WORD_DICTIONARY: Record<string, Record<string, string>> = {
     "i": "je", "he": "il", "she": "elle", "we": "on", "they": "ils", "good": "cool", "bad": "nul", "happy": "content", "sad": "triste", "big": "grand", "small": "petit",
     "my": "mon", "your": "ton", "our": "notre", "where": "où", "what": "quoi", "why": "pourquoi", "how": "comment", "is": "est", "are": "sont", "am": "suis",
     "will": "sera", "can": "peux", "father": "daron", "mother": "daronne", "brother": "frérot", "sister": "sœurette", "language": "langue", "meaning": "sens", "word": "mot",
-    "name": "nom"
+    "name": "nom",
+    "run": "courir", "walk": "marcher", "sleep": "dormir", "talk": "parler", "listen": "écouter", "read": "lire", "write": "écrire", "learn": "apprendre", "teach": "enseigner", "buy": "acheter", "sell": "vendre",
+    "city": "ville", "village": "village", "place": "endroit", "market": "marché", "hospital": "hôpital", "station": "gare", "office": "bureau", "park": "parc", "shop": "magasin",
+    "delhi": "New Delhi", "mumbai": "Bombay", "chennai": "Madras", "kolkata": "Calcutta", "bangalore": "Bangalore", "hyderabad": "Hyderabad", "london": "Londres", "paris": "Paris", "new york": "New York",
+    "car": "voiture", "bus": "bus", "train": "train", "phone": "téléphone", "computer": "ordinateur", "pen": "stylo", "paper": "papier"
   },
   es: { 
     "hello": "buenas", "student": "estudiante", "book": "libro", "thank": "gracias", "you": "tú", "yes": "simón", "no": "nel", "please": "porfa", "help": "ayuda", "eat": "comer", "drink": "beber", "family": "familia", "school": "cole",
@@ -241,14 +249,22 @@ const WORD_DICTIONARY: Record<string, Record<string, string>> = {
     "i": "yo", "he": "él", "she": "ella", "we": "nosotros", "they": "ellos", "good": "chido", "bad": "malo", "happy": "feliz", "sad": "triste", "big": "grande", "small": "chico",
     "my": "mi", "your": "tu", "our": "nuestro", "where": "dónde", "what": "qué", "why": "por qué", "how": "cómo", "is": "es", "are": "son", "am": "soy",
     "will": "será", "can": "puedes", "father": "papá", "mother": "mamá", "brother": "hermano", "sister": "hermana", "language": "idioma", "meaning": "significado", "word": "palabra",
-    "name": "nombre"
+    "name": "nombre",
+    "run": "correr", "walk": "caminar", "sleep": "dormir", "talk": "hablar", "listen": "escuchar", "read": "leer", "write": "escribir", "learn": "aprender", "teach": "enseñar", "buy": "comprar", "sell": "vender",
+    "city": "ciudad", "village": "pueblo", "place": "lugar", "market": "mercado", "hospital": "hospital", "station": "estación", "office": "oficina", "park": "parque", "shop": "tienda",
+    "delhi": "Nueva Delhi", "mumbai": "Bombay", "chennai": "Madrás", "kolkata": "Calcuta", "bangalore": "Bangalore", "hyderabad": "Hyderabad", "london": "Londres", "paris": "París", "new york": "Nueva York",
+    "car": "coche", "bus": "autobús", "train": "tren", "phone": "teléfono", "computer": "ordenador", "pen": "bolígrafo", "paper": "papel"
   },
   bn: { 
     "hello": "নমস্কার", "student": "ছাত্র", "book": "বই", "thank": "ধন্যবাদ", "yes": "হ্যাঁ গো", "no": "উঁহু", "school": "ইস্কুল", "please": "প্লিজ", "help": "হেল্প",
     "go": "যাও", "come": "এসো", "water": "জল", "food": "খাবার-দাবার", "home": "বাড়ি", "friend": "বন্ধু", "love": "ভালোবাসা", "good": "ফাটাফাটি", "bad": "বাজে",
     "i": "আমি", "you": "তুমি", "he": "সে", "she": "সে", "we": "আমরা", "they": "ওরা", "my": "আমার", "your": "তোমার", "is": "হয়", "are": "হয়",
     "father": "বাবা", "mother": "মা", "brother": "দাদা", "sister": "দিদি", "language": "ভাষা", "meaning": "মানে", "word": "শব্দ",
-    "name": "নাম"
+    "name": "নাম",
+    "run": "দৌড়ানো", "walk": "হাঁটা", "sleep": "ঘুমানো", "talk": "কথা বলা", "listen": "শোনা", "read": "পড়া", "write": "লেখা", "learn": "শেখা", "teach": "শেখানো", "buy": "কেনা", "sell": "বিক্রি করা",
+    "city": "শহর", "village": "গ্রাম", "place": "জায়গা", "market": "বাজার", "hospital": "হাসপাতাল", "station": "স্টেশন", "office": "অফিস", "park": "পার্ক", "shop": "দোকান",
+    "delhi": "দিল্লি", "mumbai": "মুম্বাই", "chennai": "চেন্নাই", "kolkata": "কলকাতা", "bangalore": "ব্যাঙ্গালোর", "hyderabad": "হায়দ্রাবাদ", "london": "লন্ডন", "paris": "প্যারিস", "new york": "নিউ ইয়র্ক",
+    "car": "গাড়ি", "bus": "বাস", "train": "ট্রেন", "phone": "ফোন", "computer": "কম্পিউটার", "pen": "কলম", "paper": "কাগজ"
   },
   ta: { 
     "hello": "வணக்கம் பா", "student": "மாணவர்", "book": "புத்தகம்", "thank": "நன்றி மச்சி", "yes": "ஆமா", "no": "இல்ல பா", "school": "பள்ளி", "please": "கொஞ்சம்", "help": "உதவி",
@@ -268,42 +284,66 @@ const WORD_DICTIONARY: Record<string, Record<string, string>> = {
     // Thanglish / Conversational fillers
     "actually": "உண்மையா சொல்லணும்னா", "basically": "முக்கியமா", "super": "செம", "okay": "சரி பா", "correct": "கரெக்ட்", "wrong": "தப்பு",
     "sorry": "சாரி பா", "wait": "இரும்மா", "stop": "நிறுத்து", "start": "ஆரம்பி",
-    "name": "பேர்"
+    "name": "பேர்",
+    "run": "ஓடு", "walk": "நட", "sleep": "தூங்கு", "talk": "பேசு", "listen": "கேளு", "read": "படி", "write": "எழுது", "learn": "கத்துக்கோ", "teach": "சொல்லிக்கொடு", "buy": "வாங்கு", "sell": "விற்றுவிடு",
+    "city": "நகரம்", "village": "கிராமம்", "place": "இடம்", "market": "சந்தை", "hospital": "மருத்துவமனை", "station": "நிலையம்", "office": "அலுவலகம்", "park": "பூங்கா", "shop": "கடை",
+    "delhi": "டெல்லி", "mumbai": "மும்பை", "chennai": "சென்னை", "kolkata": "கொல்கத்தா", "bangalore": "பெங்களூர்", "hyderabad": "ஹைதராபாத்", "london": "லண்டன்", "paris": "பாரிஸ்", "new york": "நியூயார்க்",
+    "car": "கார்", "bus": "பேருந்து", "train": "ரயில்", "phone": "போன்", "computer": "கணினி", "pen": "பேனா", "paper": "காகிதம்"
   },
   te: { 
     "hello": "హలో అండి", "student": "స్టూడెంట్", "book": "పుస్తకం", "thank": "థాంక్స్", "yes": "అవునండి", "no": "వద్దులే", "school": "బడి", "please": "ప్లీజ్", "help": "హెల్ప్",
     "go": "వెళ్ళు", "come": "రా", "water": "నీళ్ళు", "food": "భోజనం", "home": "ఇల్లు", "friend": "దోస్త్", "love": "ప్రేమ", "good": "బాగుంది", "bad": "బాగోలేదు",
     "i": "నేను", "you": "నువ్వు", "he": "అతను", "she": "ఆమె", "we": "మనం", "they": "వాళ్లు", "my": "నా", "your": "నీ",
     "father": "నాన్న", "mother": "అమ్మ", "brother": "అన్నయ్య", "sister": "అక్క", "language": "భాష", "meaning": "అర్థం", "word": "పదం",
-    "name": "పేరు"
+    "name": "పేరు",
+    "run": "పరుగెత్తు", "walk": "నడువు", "sleep": "నిద్రపో", "talk": "మాట్లాడు", "listen": "విను", "read": "చదువు", "write": "రాయి", "learn": "నేర్చుకో", "teach": "నేర్పించు", "buy": "కొను", "sell": "అమ్ము",
+    "city": "నగరం", "village": "గ్రామం", "place": "స్థలం", "market": "మార్కెట్", "hospital": "ఆసుపత్రి", "station": "స్టేషన్", "office": "ఆఫీస్", "park": "పార్క్", "shop": "దుకాణం",
+    "delhi": "ఢిల్లీ", "mumbai": "ముంబై", "chennai": "చెన్నై", "kolkata": "కోల్‌కతా", "bangalore": "బెంగళూరు", "hyderabad": "హైదరాబాద్", "london": "లండన్", "paris": "పారిస్", "new york": "న్యూయార్క్",
+    "car": "కారు", "bus": "బస్సు", "train": "రైలు", "phone": "ఫోన్", "computer": "కంప్యూటర్", "pen": "పెన్", "paper": "కాగితం"
   },
   mr: { 
     "hello": "नमस्कार", "student": "विद्यार्थी", "book": "पुस्तक", "thank": "आभारी आहे", "yes": "हो ना", "no": "नको", "school": "शाळा", "please": "जरा", "help": "मदत",
     "go": "जा", "come": "ये", "water": "पाणी", "food": "जेवण", "home": "घर", "friend": "दोस्त", "love": "प्रेम", "good": "लय भारी", "bad": "बकवास",
     "i": "मी", "you": "तू", "he": "तो", "she": "ती", "we": "आपण", "they": "ते", "my": "माझं", "your": "तुझं",
     "father": "बाबा", "mother": "आई", "brother": "दादा", "sister": "ताई", "language": "भाषा", "meaning": "अर्थ", "word": "शब्द",
-    "name": "नाव"
+    "name": "नाव",
+    "run": "धावणे", "walk": "चालणे", "sleep": "झोपणे", "talk": "बोलणे", "listen": "ऐकणे", "read": "वाचणे", "write": "लिहिणे", "learn": "शिकणे", "teach": "शिकवणे", "buy": "खरेदी करणे", "sell": "विकणे",
+    "city": "शहर", "village": "गाव", "place": "जागा", "market": "बाजार", "hospital": "रुग्णालय", "station": "स्थानक", "office": "कार्यालय", "park": "उद्यान", "shop": "दुकान",
+    "delhi": "दिल्ली", "mumbai": "मुंबई", "chennai": "चेन्नई", "kolkata": "कोलकाता", "bangalore": "बंगलोर", "hyderabad": "हैदराबाद", "london": "लंडन", "paris": "पॅरिस", "new york": "न्यूयॉर्क",
+    "car": "गाडी", "bus": "बस", "train": "ट्रेन", "phone": "फोन", "computer": "संगणक", "pen": "पेन", "paper": "कागद"
   },
   gu: { 
     "hello": "કેમ છો", "student": "વિદ્યાર્થી", "book": "ચોપડી", "thank": "આભાર", "yes": "હા હો", "no": "ના રે", "school": "નિશાળ", "please": "જરા", "help": "મદદ",
     "go": "જાઓ", "come": "આવો", "water": "પાણી", "food": "ખાવાનું", "home": "ઘર", "friend": "ભાઈબંધ", "love": "પ્રેમ", "good": "સરસ", "bad": "ખરાબ",
     "i": "હું", "you": "તમે", "he": "એ", "she": "એ", "we": "આપણે", "they": "તેઓ", "my": "મારું", "your": "તમારું",
     "father": "પપ્પા", "mother": "મમ્મી", "brother": "ભાઈ", "sister": "બેન", "language": "ભાષા", "meaning": "અર્થ", "word": "શબ્દ",
-    "name": "નામ"
+    "name": "નામ",
+    "run": "દોડવું", "walk": "ચાલવું", "sleep": "સૂવું", "talk": "વાત કરવી", "listen": "સાંભળવું", "read": "વાંચવું", "write": "લખવું", "learn": "શીખવું", "teach": "શીખવવું", "buy": "ખરીદવું", "sell": "વેચવું",
+    "city": "શહેર", "village": "ગામ", "place": "જગ્યા", "market": "બજાર", "hospital": "હોસ્પિટલ", "station": "સ્ટેશન", "office": "ઓફિસ", "park": "બગીચો", "shop": "દુકાન",
+    "delhi": "દિલ્હી", "mumbai": "મુંબઈ", "chennai": "ચેન્નાઈ", "kolkata": "કોલકાતા", "bangalore": "બેંગ્લોર", "hyderabad": "હૈદરાબાદ", "london": "લંડન", "paris": "પેરિસ", "new york": "ન્યુ યોર્ક",
+    "car": "ગાડી", "bus": "બસ", "train": "ટ્રેન", "phone": "ફોન", "computer": "કમ્પ્યુટર", "pen": "પેન", "paper": "કાગળ"
   },
   kn: { 
     "hello": "ನಮಸ್ಕಾರ ರೀ", "student": "ವಿದ್ಯಾರ್ಥಿ", "book": "ಪುಸ್ತಕ", "thank": "ಥ್ಯಾಂಕ್ಸ್", "yes": "ಹೌದು ಕಣ್ರಿ", "no": "ಬೇಡ ಬಿಡಿ", "school": "ಶಾಲೆ", "please": "ಸ್ವಲ್ಪ", "help": "ಸಹಾಯ",
     "go": "ಹೋಗಿ", "come": "ಬನ್ನಿ", "water": "ನೀರು", "food": "ಊಟ", "home": "ಮನೆ", "friend": "ದೋಸ್ತ", "love": "ಪ್ರೀತಿ", "good": "ಸಖತ್ತಾಗಿದೆ", "bad": "ಚೆನ್ನಾಗಿಲ್ಲ",
     "i": "ನಾನು", "you": "ನೀವು", "he": "ಅವನು", "she": "ಅವಳು", "we": "ನಾವು", "they": "ಅವರು", "my": "ನನ್ನ", "your": "ನಿಮ್ಮ",
     "father": "ಅಪ್ಪ", "mother": "ಅಮ್ಮ", "brother": "ಅಣ್ಣ", "sister": "ಅಕ್ಕ", "language": "ಭಾಷೆ", "meaning": "ಅರ್ಥ", "word": "ಪದ",
-    "name": "ಹೆಸರು"
+    "name": "ಹೆಸರು",
+    "run": "ಓಡು", "walk": "ನಡೆಯಿರಿ", "sleep": "ಮಲಗು", "talk": "ಮಾತನಾಡು", "listen": "ಕೇಳು", "read": "ಓದು", "write": "ಬರೆ", "learn": "ಕಲಿ", "teach": "ಕಲಿಸು", "buy": "ಖರೀದಿಸು", "sell": "ಮಾರಾಟ ಮಾಡು",
+    "city": "ನಗರ", "village": "ಹಳ್ಳಿ", "place": "ಸ್ಥಳ", "market": "ಮಾರುಕಟ್ಟೆ", "hospital": "ಆಸ್ಪತ್ರೆ", "station": "ನಿಲ್ದಾಣ", "office": "ಕಚೇರಿ", "park": "ಉದ್ಯಾನವನ", "shop": "ಅಂಗಡಿ",
+    "delhi": "ದೆಹಲಿ", "mumbai": "ಮುಂಬೈ", "chennai": "ಚೆನ್ನೈ", "kolkata": "ಕೋಲ್ಕತ್ತಾ", "bangalore": "ಬೆಂಗಳೂರು", "hyderabad": "ಹೈದರಾಬಾದ್", "london": "ಲಂಡನ್", "paris": "ಪ್ಯಾರಿಸ್", "new york": "ನ್ಯೂಯಾರ್ಕ್",
+    "car": "ಕಾರು", "bus": "ಬಸ್", "train": "ರೈಲು", "phone": "ದೂರವಾಣಿ", "computer": "ಗಣಕಯಂತ್ರ", "pen": "ಪಯಣ", "paper": "ಕಾಗದ"
   },
   ml: { 
     "hello": "ഹലോ", "student": "കുട്ടി", "book": "പുസ്തകം", "thank": "നന്ദി", "yes": "അതെ", "no": "വേണ്ട", "school": "സ്കൂൾ", "please": "ഒന്ന്", "help": "സഹായം",
     "go": "പോകൂ", "come": "വരൂ", "water": "വെള്ളം", "food": "ഭക്ഷണം", "home": "വീട്", "friend": "ചങ്ങാതി", "love": "സ്നേഹം", "good": "കൊള്ളാം", "bad": "മോശം",
     "i": "ഞാൻ", "you": "നീ", "he": "അവൻ", "she": "അവൾ", "we": "നമ്മൾ", "they": "അവർ", "my": "എന്റെ", "your": "നിങ്ങളുടെ",
     "father": "അച്ഛൻ", "mother": "അമ്മ", "brother": "ചേട്ടൻ", "sister": "ചേച്ചി", "language": "ഭാഷ", "meaning": "അർത്ഥം", "word": "വാക്ക്",
-    "name": "പേര്"
+    "name": "പേര്",
+    "run": "ഓടുക", "walk": "നടക്കുക", "sleep": "ഉറങ്ങുക", "talk": "സംസാരിക്കുക", "listen": "ശ്രദ്ധിക്കുക", "read": "വായിക്കുക", "write": "എഴുതുക", "learn": "പഠിക്കുക", "teach": "പഠിപ്പിക്കുക", "buy": "വാങ്ങുക", "sell": "വിൽക്കുക",
+    "city": "നഗരം", "village": "ഗ്രാമം", "place": "സ്ഥലം", "market": "മാർക്കറ്റ്", "hospital": "ആശുപത്രി", "station": "സ്റ്റേഷൻ", "office": "ഓഫീസ്", "park": "പാർക്ക്", "shop": "കട",
+    "delhi": "ഡൽഹി", "mumbai": "മുംബൈ", "chennai": "ചെന്നൈ", "kolkata": "കൊൽക്കത്ത", "bangalore": "ബാംഗ്ലൂർ", "hyderabad": "ഹൈദരാബാദ്", "london": "ലണ്ടൻ", "paris": "പാരീസ്", "new york": "ന്യൂയോർക്ക്",
+    "car": "കാർ", "bus": "ബസ്", "train": "ട്രെയിൻ", "phone": "ഫോൺ", "computer": "കമ്പ്യൂട്ടർ", "pen": "പേന", "paper": "പേപ്പർ"
   }
 };
 
