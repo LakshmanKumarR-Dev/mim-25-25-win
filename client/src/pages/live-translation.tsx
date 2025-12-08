@@ -349,7 +349,7 @@ const WORD_DICTIONARY: Record<string, Record<string, string>> = {
     "delhi": "டெல்லி", "mumbai": "மும்பை", "chennai": "சென்னை", "kolkata": "கொல்கத்தா", "bangalore": "பெங்களூர்", "hyderabad": "ஹைதராபாத்", "london": "லண்டன்", "paris": "பாரிஸ்", "new york": "நியூயார்க்",
     "car": "கார்", "bus": "பேருந்து", "train": "ரயில்", "phone": "தொலைபேசி", "computer": "கணினி", "pen": "பேனா", "paper": "காகிதம்",
     "from": "லிருந்து", "in": "இல்", "to": "க்கு", "for": "க்காக", "on": "மேல்", "at": "இல்", "by": "மூலம்", "with": "உடன்", "about": "பற்றி",
-    "want": "வேண்டும்",
+    "want": "வேண்டும்", "need": "தேவை", "like": "விருப்பம்",
     "india": "இந்தியா", "usa": "அமெரிக்கா", "uk": "இங்கிலாந்து", "china": "சீனா", "japan": "ஜப்பான்", "russia": "ரஷ்யா", "germany": "ஜெர்மனி", "france": "பிரான்ஸ்", "italy": "இத்தாலி", "spain": "ஸ்பெயின்", "australia": "ஆஸ்திரேலியா", "canada": "கனடா", "brazil": "பிரேசில்",
     "airport": "விமான நிலையம்", "hotel": "ஹோட்டல்", "restaurant": "உணவகம்", "beach": "கடற்கரை", "mountain": "மலை", "river": "நதி", "temple": "கோவில்", "church": "சர்ச்", "mosque": "மசூதி",
     "boy": "பையன்", "girl": "பெண்", "man": "ஆண்", "woman": "பெண்", "child": "குழந்தை", "dog": "நாய்", "cat": "பூனை", "tree": "மரம்", "flower": "பூ", "sun": "சூரியன்", "moon": "நிலா",
@@ -357,6 +357,8 @@ const WORD_DICTIONARY: Record<string, Record<string, string>> = {
     "it": "அது", "this": "இது", "that": "அது",
     "has": "உள்ளது", "have": "உள்ளது", "had": "இருந்தது", "do": "செய்", "does": "செய்கிறது", "did": "செய்தது", "say": "சொல்", "get": "பெறு", "make": "உருவாக்கு", "know": "தெரியும்", "think": "நினை", "take": "எடு",
     "red": "சிவப்பு", "blue": "நீலம்", "green": "பச்சை", "yellow": "மஞ்சள்", "white": "வெள்ளை", "black": "கருப்பு", "fast": "வேகமாக", "slow": "மெதுவாக",
+    "one": "ஒன்று", "two": "இரண்டு", "three": "மூன்று", "four": "நான்கு", "five": "ஐந்து", "six": "ஆறு", "seven": "ஏழு", "eight": "எட்டு", "nine": "ஒன்பது", "ten": "பத்து",
+    "ticket": "டிக்கெட்", "price": "விலை", "money": "பணம்", "doctor": "மருத்துவர்", "police": "காவல்துறை", "room": "அறை", "bathroom": "குளியலறை", "bed": "படுக்கை",
     "slowly": "மெதுவாக", "quickly": "விரைவாக", "very": "மிகவும்", "now": "இப்போது", "then": "அப்போது", "here": "இங்கே", "there": "அங்கே", "always": "எப்போதும்", "never": "ஒருபோதும் இல்லை",
     "under": "கீழே", "over": "மேலே", "between": "நடுவில்", "behind": "பின்னால்", "before": "முன்", "after": "பின்",
     "and": "மற்றும்", "but": "ஆனால்", "or": "அல்லது", "because": "ஏனென்றால்", "so": "அதனால்", "if": "என்றால்",
@@ -512,6 +514,7 @@ export default function LiveTranslation() {
   const [audioLevel, setAudioLevel] = useState(0);
   const { toast } = useToast();
   const [targetLang, setTargetLang] = useState("fr");
+  const [selectedModel, setSelectedModel] = useState("google-nmt");
   const [isMuted, setIsMuted] = useState(false);
 
   // Chunking State
@@ -890,6 +893,21 @@ export default function LiveTranslation() {
                 </SelectContent>
               </Select>
             </div>
+            
+            <div className="flex items-center gap-2 bg-purple-50 px-4 py-2 rounded-lg border border-purple-100">
+              <BrainCircuit className="w-4 h-4 text-purple-600" />
+              <Select value={selectedModel} onValueChange={setSelectedModel}>
+                <SelectTrigger className="w-[160px] border-none shadow-none bg-transparent font-medium text-purple-700">
+                  <SelectValue placeholder="AI Model" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="google-nmt">Google Neural (v2)</SelectItem>
+                  <SelectItem value="whisper-large">OpenAI Whisper</SelectItem>
+                  <SelectItem value="gpt-4">GPT-4 Turbo</SelectItem>
+                  <SelectItem value="meta-nllb">Meta NLLB-200</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
           </div>
 
           <div className="flex items-center gap-4 mr-4">
@@ -970,7 +988,14 @@ export default function LiveTranslation() {
                      </div>
                      <div className="flex flex-col items-center">
                         <span className="text-sm font-bold text-primary animate-pulse">{aiContext}</span>
-                        <span className="text-xs text-muted-foreground">Neural Translation Engine v2.0</span>
+                        <div className="flex items-center gap-2 mt-1">
+                           <span className="text-xs text-muted-foreground bg-purple-100 text-purple-700 px-2 py-0.5 rounded-full font-medium">
+                              {selectedModel === 'google-nmt' ? 'Google NMT' : 
+                               selectedModel === 'whisper-large' ? 'Whisper v3' :
+                               selectedModel === 'gpt-4' ? 'GPT-4 Turbo' : 'Meta NLLB'}
+                           </span>
+                           <span className="text-xs text-muted-foreground">Processing...</span>
+                        </div>
                      </div>
                   </div>
                </div>
