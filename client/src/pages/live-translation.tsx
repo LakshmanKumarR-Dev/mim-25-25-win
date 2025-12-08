@@ -570,6 +570,10 @@ const WORD_DICTIONARY: Record<string, Record<string, string>> = {
   }
 };
 
+// Grammar Helper Lists
+const ENGLISH_PREPOSITIONS = ["in", "on", "at", "to", "from", "with", "by", "for", "about", "under", "over", "between", "behind", "before", "after"];
+const ENGLISH_VERBS = ["go", "come", "eat", "drink", "see", "look", "want", "need", "love", "like", "run", "walk", "sleep", "talk", "listen", "read", "write", "learn", "teach", "buy", "sell", "has", "have", "had", "do", "does", "did", "is", "are", "am", "was", "were", "say", "get", "make", "know", "think", "take"];
+
 const BATCH_DELAY_SECONDS = 2;
 
 export default function LiveTranslation() {
@@ -794,14 +798,34 @@ export default function LiveTranslation() {
 
          const words = processedText.split(" ");
 
-         // Basic Grammar Reordering for Indian Languages (SVO -> SOV attempt)
-         // Only apply if length is 3 (Subject Verb Object) e.g., "I eat food"
+         // --- ADVANCED GRAMMAR ENGINE ---
          const isIndianLang = ['hi', 'bn', 'ta', 'te', 'mr', 'gu', 'kn', 'ml'].includes(targetLang);
          
-         let reorderedWords = words;
-         if (isIndianLang && words.length === 3) {
-            // Swap Verb (index 1) and Object (index 2) -> Subject Object Verb
-            reorderedWords = [words[0], words[2], words[1]];
+         let reorderedWords = [...words];
+
+         if (isIndianLang) {
+            // Rule 1: Postpositions (Swap Preposition + Noun -> Noun + Preposition)
+            // e.g., "from Delhi" -> "Delhi from" (which becomes "Delhi se")
+            for (let i = 0; i < reorderedWords.length - 1; i++) {
+               const word = reorderedWords[i].replace(/[.,]/g, "");
+               if (ENGLISH_PREPOSITIONS.includes(word)) {
+                  // Swap with next word
+                  const temp = reorderedWords[i];
+                  reorderedWords[i] = reorderedWords[i+1];
+                  reorderedWords[i+1] = temp;
+                  i++; // Skip next since we just swapped
+               }
+            }
+
+            // Rule 2: SOV Structure (Subject Object Verb)
+            // Move the first verb found to the end of the sentence
+            // Only if it's not already at the end
+            const verbIndex = reorderedWords.findIndex(w => ENGLISH_VERBS.includes(w.replace(/[.,]/g, "")));
+            if (verbIndex > 0 && verbIndex < reorderedWords.length - 1) {
+               const verb = reorderedWords[verbIndex];
+               reorderedWords.splice(verbIndex, 1); // remove verb
+               reorderedWords.push(verb); // add to end
+            }
          }
          
          const translatedWords = reorderedWords.map(w => {
