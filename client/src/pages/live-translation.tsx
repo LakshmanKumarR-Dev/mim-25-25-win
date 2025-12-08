@@ -991,6 +991,10 @@ export default function LiveTranslation() {
                 </SelectContent>
               </Select>
             </div>
+            <div className="flex items-center gap-2 bg-purple-50 px-4 py-2 rounded-lg border border-purple-100">
+               <BrainCircuit className="w-4 h-4 text-purple-600" />
+               <span className="text-xs font-bold text-purple-700">Deep Neural Engine (Simulated)</span>
+            </div>
           </div>
 
           <div className="flex items-center gap-4 mr-4">
