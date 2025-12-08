@@ -346,7 +346,7 @@ const WORD_DICTIONARY: Record<string, Record<string, string>> = {
     "loving": "நேசிக்கிறேன்", "eating": "சாப்பிடுகிறேன்", "going": "போகிறேன்", "coming": "வருகிறேன்", "sleeping": "தூங்குகிறேன்",
     "buy": "வாங்கு", "sell": "விற்க",
     "city": "நகரம்", "village": "கிராமம்", "place": "இடம்", "market": "சந்தை", "hospital": "மருத்துவமனை", "station": "நிலையம்", "office": "அலுவலகம்", "park": "பூங்கா", "shop": "கடை",
-    "delhi": "டெல்லி", "mumbai": "மும்பை", "chennai": "சென்னை", "kolkata": "கொல்கத்தா", "bangalore": "பெங்களூர்", "hyderabad": "ஹைதராபாத்", "london": "லண்டன்", "paris": "பாரிஸ்", "new york": "நியூயார்க்",
+    "delhi": "புது டெல்லி", "new delhi": "புது டெல்லி", "mumbai": "மும்பை", "chennai": "சென்னை", "kolkata": "கொல்கத்தா", "bangalore": "பெங்களூர்", "hyderabad": "ஹைதராபாத்", "london": "லண்டன்", "paris": "பாரிஸ்", "new york": "நியூயார்க்",
     "car": "கார்", "bus": "பேருந்து", "train": "ரயில்", "phone": "தொலைபேசி", "computer": "கணினி", "pen": "பேனா", "paper": "காகிதம்",
     "from": "லிருந்து", "in": "இல்", "to": "க்கு", "for": "க்காக", "on": "மேல்", "at": "இல்", "by": "மூலம்", "with": "உடன்", "about": "பற்றி",
     "want": "வேண்டும்", "need": "தேவை", "like": "விருப்பம்",
@@ -529,6 +529,20 @@ const HONORIFIC_PRONOUNS: Record<string, Record<string, string>> = {
 };
 
 const BATCH_DELAY_SECONDS = 2;
+
+// Subject-Verb Agreement Logic
+const VERB_AGREEMENT_RULES: Record<string, Record<string, Record<string, string>>> = {
+   ta: {
+      "am": { "i": "இருக்கிறேன்" },
+      "are": { "we": "இருக்கிறோம்", "you": "இருக்கிறீர்கள்", "they": "இருக்கிறார்கள்" },
+      "is": { "he": "இருக்கிறான்", "she": "இருக்கிறாள்", "it": "இருக்கிறது" }
+   },
+   hi: {
+      "am": { "i": "हूँ" },
+      "are": { "we": "हैं", "you": "हो", "they": "हैं" },
+      "is": { "he": "है", "she": "है", "it": "है" }
+   }
+};
 
 export default function LiveTranslation() {
   const [isRecording, setIsRecording] = useState(false);
@@ -806,6 +820,27 @@ export default function LiveTranslation() {
                   }
                   return w;
                });
+            }
+
+            // Rule 0.5: Subject-Verb Agreement Check (Before Reordering)
+            // Identify Subject (I, We, You, etc.)
+            const subject = reorderedWords.find(w => ["i", "we", "you", "he", "she", "it", "they"].includes(w.toLowerCase().replace(/[.,]/g, "")));
+            
+            if (subject) {
+               const cleanSub = subject.toLowerCase().replace(/[.,]/g, "");
+               // Map verbs like "am", "is", "are" based on subject
+               const agreementRules = VERB_AGREEMENT_RULES[targetLang];
+               if (agreementRules) {
+                  reorderedWords = reorderedWords.map(w => {
+                     const cleanW = w.toLowerCase().replace(/[.,]/g, "");
+                     if (["am", "is", "are"].includes(cleanW)) {
+                        if (agreementRules[cleanW] && agreementRules[cleanW][cleanSub]) {
+                           return agreementRules[cleanW][cleanSub];
+                        }
+                     }
+                     return w;
+                  });
+               }
             }
 
             // Rule 1: Postpositions (Swap Preposition + Noun -> Noun + Preposition)
