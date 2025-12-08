@@ -1,10 +1,19 @@
-import { useState } from "react";
-import { Mic, Send, Bot, X, Maximize2, Minimize2 } from "lucide-react";
+import { useState, useEffect } from "react";
+import { Mic, Send, Bot, X, Maximize2, Minimize2, Hand, Globe, Volume2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Switch } from "@/components/ui/switch";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { motion, AnimatePresence } from "framer-motion";
 import mimixLogo from "@assets/generated_images/mimix_edu_box_logo.png";
+
+// Import mock signs
+import signHello from "@assets/generated_images/sign_language_gesture_hello.png";
+import signStudent from "@assets/generated_images/sign_language_gesture_student.png";
+import signBook from "@assets/generated_images/sign_language_gesture_book.png";
+
+const MOCK_SIGNS = [signHello, signStudent, signBook];
 
 export default function Assistant() {
   const [messages, setMessages] = useState<{role: 'user' | 'ai', text: string}[]>([
@@ -12,6 +21,21 @@ export default function Assistant() {
   ]);
   const [input, setInput] = useState("");
   const [isExpanded, setIsExpanded] = useState(false);
+  
+  // New State for Audio/Sign Features
+  const [showSignLanguage, setShowSignLanguage] = useState(true);
+  const [selectedLanguage, setSelectedLanguage] = useState("en");
+  const [currentSign, setCurrentSign] = useState(signHello);
+  const [isPlayingAudio, setIsPlayingAudio] = useState(false);
+
+  // Simulation loop for signs
+  useEffect(() => {
+    const interval = setInterval(() => {
+      const randomSign = MOCK_SIGNS[Math.floor(Math.random() * MOCK_SIGNS.length)];
+      setCurrentSign(randomSign);
+    }, 1200);
+    return () => clearInterval(interval);
+  }, []);
 
   const handleSend = (e: React.FormEvent) => {
     e.preventDefault();
@@ -38,7 +62,7 @@ export default function Assistant() {
         layout
         className={`
           bg-white shadow-2xl border border-slate-200 overflow-hidden flex flex-col
-          ${isExpanded ? 'fixed inset-4 md:inset-10 rounded-3xl z-50' : 'w-full max-w-[380px] h-[600px] rounded-3xl'}
+          ${isExpanded ? 'fixed inset-4 md:inset-10 rounded-3xl z-50' : 'w-full max-w-[400px] h-[700px] rounded-3xl'}
         `}
       >
         {/* Header */}
@@ -62,33 +86,102 @@ export default function Assistant() {
           </div>
         </div>
 
-        {/* Chat Area */}
-        <ScrollArea className="flex-1 p-4 bg-slate-50/50">
-          <div className="flex flex-col gap-4">
-            {messages.map((msg, i) => (
-              <motion.div 
-                key={i}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
+        {/* Live Audio/Sign Control Bar */}
+        <div className="bg-slate-50 border-b p-3 flex items-center justify-between gap-2 overflow-x-auto">
+           <div className="flex items-center gap-2">
+              <Select value={selectedLanguage} onValueChange={setSelectedLanguage}>
+                <SelectTrigger className="h-8 w-[110px] bg-white border-slate-200 text-xs font-bold">
+                  <Globe className="w-3 h-3 mr-2" />
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="en">English</SelectItem>
+                  <SelectItem value="es">Spanish</SelectItem>
+                  <SelectItem value="hi">Hindi</SelectItem>
+                  <SelectItem value="fr">French</SelectItem>
+                </SelectContent>
+              </Select>
+           </div>
+           
+           <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2">
+                 <span className="text-[10px] font-bold text-slate-500 uppercase">Sign Lang</span>
+                 <Switch checked={showSignLanguage} onCheckedChange={setShowSignLanguage} className="scale-75" />
+              </div>
+              <Button 
+                size="sm" 
+                variant={isPlayingAudio ? "default" : "outline"} 
+                className={`h-8 rounded-full text-xs font-bold gap-1.5 ${isPlayingAudio ? 'bg-green-500 hover:bg-green-600 text-white border-transparent' : ''}`}
+                onClick={() => setIsPlayingAudio(!isPlayingAudio)}
               >
-                <div 
-                  className={`
-                    max-w-[85%] p-3 rounded-2xl text-sm leading-relaxed shadow-sm
-                    ${msg.role === 'user' 
-                      ? 'bg-primary text-white rounded-br-none' 
-                      : 'bg-white border text-slate-700 rounded-bl-none'}
-                  `}
-                >
-                  {msg.text}
-                </div>
+                 <Volume2 className="w-3 h-3" />
+                 {isPlayingAudio ? "Audio ON" : "Audio OFF"}
+              </Button>
+           </div>
+        </div>
+
+        {/* Content Container */}
+        <div className="flex-1 flex flex-col overflow-hidden relative">
+          
+          {/* Sign Language Overlay */}
+          <AnimatePresence>
+            {showSignLanguage && (
+              <motion.div 
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: "180px", opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+                className="bg-blue-50 border-b border-blue-100 flex items-center justify-center relative shrink-0"
+              >
+                 <div className="absolute top-2 left-2 flex gap-2">
+                    <span className="bg-blue-100 text-blue-700 text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1">
+                      <Hand className="w-3 h-3" /> LIVE SIGNS
+                    </span>
+                    {isPlayingAudio && (
+                      <span className="bg-green-100 text-green-700 text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1">
+                        <Volume2 className="w-3 h-3" /> LISTENING ({selectedLanguage.toUpperCase()})
+                      </span>
+                    )}
+                 </div>
+
+                 <motion.img 
+                   key={currentSign}
+                   src={currentSign}
+                   initial={{ scale: 0.9, opacity: 0.8 }}
+                   animate={{ scale: 1, opacity: 1 }}
+                   className="h-full w-auto object-contain p-4"
+                 />
               </motion.div>
-            ))}
-          </div>
-        </ScrollArea>
+            )}
+          </AnimatePresence>
+
+          {/* Chat Area */}
+          <ScrollArea className="flex-1 p-4 bg-slate-50/50">
+            <div className="flex flex-col gap-4">
+              {messages.map((msg, i) => (
+                <motion.div 
+                  key={i}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
+                >
+                  <div 
+                    className={`
+                      max-w-[85%] p-3 rounded-2xl text-sm leading-relaxed shadow-sm
+                      ${msg.role === 'user' 
+                        ? 'bg-primary text-white rounded-br-none' 
+                        : 'bg-white border text-slate-700 rounded-bl-none'}
+                    `}
+                  >
+                    {msg.text}
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+          </ScrollArea>
+        </div>
 
         {/* Live Transcript Ticker */}
-        <div className="h-8 bg-slate-900 text-slate-400 text-xs flex items-center px-4 overflow-hidden whitespace-nowrap border-t border-slate-800">
+        <div className="h-8 bg-slate-900 text-slate-400 text-xs flex items-center px-4 overflow-hidden whitespace-nowrap border-t border-slate-800 shrink-0">
            <span className="font-mono mr-2 text-green-500">LIVE:</span> 
            <motion.div 
              animate={{ x: [0, -100] }} 
@@ -99,7 +192,7 @@ export default function Assistant() {
         </div>
 
         {/* Input */}
-        <div className="p-4 bg-white border-t">
+        <div className="p-4 bg-white border-t shrink-0">
           <form onSubmit={handleSend} className="flex gap-2 relative">
             <Input 
               value={input}
