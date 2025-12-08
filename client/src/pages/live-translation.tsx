@@ -1,9 +1,10 @@
 import { Layout } from "@/components/layout";
 import { useState, useEffect, useRef } from "react";
-import { Mic, Pause, Volume2, Globe, Hand, Activity } from "lucide-react";
+import { Mic, Pause, Volume2, Globe, Hand, Activity, Zap } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
+import { useToast } from "@/hooks/use-toast";
 
 // Import generated signs
 import signHello from "@assets/generated_images/sign_language_gesture_hello.png";
@@ -35,19 +36,26 @@ const SIGN_DICTIONARY: Record<string, string> = {
   "school": signSchool
 };
 
-const DEFAULT_SIGN = signHello;
+const SIMULATION_PHRASES = [
+  "Hello student please help",
+  "Thank you for the book",
+  "Yes I eat with family",
+  "No drinking in school"
+];
 
 export default function LiveTranslation() {
   const [isRecording, setIsRecording] = useState(false);
+  const [useSimulation, setUseSimulation] = useState(false);
   const [transcript, setTranscript] = useState("Waiting for speech...");
   const [translation, setTranslation] = useState("...");
   const [currentSign, setCurrentSign] = useState(signHello);
   const recognitionRef = useRef<any>(null);
   const [audioLevel, setAudioLevel] = useState(0);
+  const { toast } = useToast();
 
   // Initialize Speech Recognition
   useEffect(() => {
-    if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+    if (typeof window !== 'undefined' && ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)) {
       const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
       recognitionRef.current = new SpeechRecognition();
       recognitionRef.current.continuous = true;
@@ -68,49 +76,79 @@ export default function LiveTranslation() {
         
         const currentText = finalTranscript || interimTranscript;
         if (currentText) {
-          setTranscript(currentText);
-          // Simple mock translation (just reversing or appending for demo)
-          setTranslation(`(FR) ${currentText}`); 
-          
-          // Sign Language Logic
-          const words = currentText.toLowerCase().split(' ');
-          const lastWord = words[words.length - 1];
-          if (lastWord) {
-             // Find a sign for the word, or partial match
-             const foundKey = Object.keys(SIGN_DICTIONARY).find(k => lastWord.includes(k));
-             if (foundKey) {
-               setCurrentSign(SIGN_DICTIONARY[foundKey]);
-             }
-          }
+          processText(currentText);
         }
       };
 
       recognitionRef.current.onerror = (event: any) => {
-        console.error("Speech recognition error", event.error);
-        setIsRecording(false);
+        console.warn("Speech recognition error", event.error);
+        if (event.error === 'not-allowed') {
+          setIsRecording(false);
+          toast({
+            title: "Microphone blocked",
+            description: "Please allow microphone access or use Simulation Mode.",
+            variant: "destructive"
+          });
+        }
+        // Don't stop on 'no-speech', just keep listening or restart
       };
+    } else {
+      setUseSimulation(true); // Auto-fallback
     }
   }, []);
 
-  // Audio Visualizer Simulation
+  const processText = (text: string) => {
+    setTranscript(text);
+    setTranslation(`(FR) ${text}`); 
+    
+    const words = text.toLowerCase().split(' ');
+    const lastWord = words[words.length - 1];
+    if (lastWord) {
+       const foundKey = Object.keys(SIGN_DICTIONARY).find(k => lastWord.includes(k));
+       if (foundKey) {
+         setCurrentSign(SIGN_DICTIONARY[foundKey]);
+       }
+    }
+  };
+
+  // Recording Logic (Real + Sim)
   useEffect(() => {
     let interval: NodeJS.Timeout;
+    let simInterval: NodeJS.Timeout;
+
     if (isRecording) {
+      // Audio Viz
       interval = setInterval(() => {
         setAudioLevel(Math.random() * 100);
       }, 100);
       
-      // Start recognition
-      recognitionRef.current?.start();
+      if (useSimulation) {
+        // Simulation Loop
+        let i = 0;
+        simInterval = setInterval(() => {
+           const phrase = SIMULATION_PHRASES[i % SIMULATION_PHRASES.length];
+           processText(phrase);
+           i++;
+        }, 3000);
+      } else {
+        // Real Mic
+        try {
+          recognitionRef.current?.start();
+        } catch (e) {
+          // Already started
+        }
+      }
     } else {
       setAudioLevel(0);
-      recognitionRef.current?.stop();
+      try { recognitionRef.current?.stop(); } catch(e) {}
     }
+
     return () => {
       clearInterval(interval);
+      clearInterval(simInterval);
       try { recognitionRef.current?.stop(); } catch(e) {}
     };
-  }, [isRecording]);
+  }, [isRecording, useSimulation]);
 
   const toggleRecording = () => {
     setIsRecording(!isRecording);
@@ -148,6 +186,18 @@ export default function LiveTranslation() {
                 </SelectContent>
               </Select>
             </div>
+          </div>
+
+          <div className="flex items-center gap-2 mr-4">
+             <Button 
+               variant={useSimulation ? "secondary" : "ghost"} 
+               size="sm"
+               onClick={() => setUseSimulation(!useSimulation)}
+               className="text-xs font-bold gap-2"
+             >
+               <Zap className={`w-3 h-3 ${useSimulation ? 'text-orange-500 fill-orange-500' : 'text-slate-400'}`} />
+               Simulation Mode
+             </Button>
           </div>
           
           <Button 
