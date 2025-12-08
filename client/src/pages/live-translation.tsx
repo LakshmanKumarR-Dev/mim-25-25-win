@@ -396,7 +396,7 @@ const WORD_DICTIONARY: Record<string, Record<string, string>> = {
     "loving": "நேசிக்கிறேன்", "eating": "சாப்பிடுகிறேன்", "going": "போகிறேன்", "coming": "வருகிறேன்", "sleeping": "தூங்குகிறேன்",
     "buy": "வாங்கு", "sell": "விற்க",
     "city": "நகரம்", "village": "கிராமம்", "place": "இடம்", "market": "சந்தை", "hospital": "மருத்துவமனை", "station": "நிலையம்", "office": "அலுவலகம்", "park": "பூங்கா", "shop": "கடை",
-    "delhi": "புது டெல்லி", "new delhi": "புது டெல்லி", "mumbai": "மும்பை", "chennai": "சென்னை", "kolkata": "கொல்கத்தா", "bangalore": "பெங்களூர்", "hyderabad": "ஹைதராபாத்", "london": "லண்டன்", "paris": "பாரிஸ்", "new york": "நியூயார்க்",
+    "delhi": "புது டெல்லி", "new delhi": "புது டெல்லி", "mumbai": "மும்பை", "chennai": "சென்னை", "kolkata": "கொல்கத்தா", "bangalore": "பெங்களூர்", "hyderabad": "ஹைதராபாத்", "london": "லண்டன்", "paris": "பாரிஸ்", "new york": "நியூயார்க்", "coimbatore": "கோயம்புத்தூர்",
     "car": "கார்", "bus": "பேருந்து", "train": "ரயில்", "phone": "தொலைபேசி", "computer": "கணினி", "pen": "பேனா", "paper": "காகிதம்",
     "from": "இருந்து", "in": "இல்", "to": "க்கு", "for": "க்காக", "on": "மேல்", "at": "இல்", "by": "மூலம்", "with": "உடன்", "about": "பற்றி",
     "want": "வேண்டும்", "need": "தேவை", "like": "விருப்பம்",
@@ -627,6 +627,38 @@ const VERB_AGREEMENT_RULES: Record<string, Record<string, Record<string, string>
 // Sentence Patterns for Contextual Translation
 const SENTENCE_PATTERNS: Record<string, Array<{pattern: RegExp, templates: Record<string, string>}>> = {
   "en": [
+    {
+      // Pattern: "We are from [Place]" (Specific for "Hello, we are from Coimbatore" type sentences)
+      pattern: /^(?:hello|hi)?,?\s*we are from (.+)$/i,
+      templates: {
+        "hi": "नमस्ते, हम $1 से हैं",
+        "bn": "হ্যালো, আমরা $1 থেকে এসেছি",
+        "ta": "வணக்கம், நாங்கள் $1லிருந்து வந்துள்ளோம்",
+        "te": "హలో, మేము $1 నుండి వచ్చాము",
+        "mr": "नमस्कार, आम्ही $1 वरून आलो आहोत",
+        "gu": "નમસ્તે, અમે $1 થી છીએ",
+        "kn": "ನಮಸ್ಕಾರ, ನಾವು $1 ಇಂದ ಬಂದಿದ್ದೇವೆ",
+        "ml": "ഹലോ, ഞങ്ങൾ $1 നിന്നാണ്",
+        "fr": "Bonjour, nous venons de $1",
+        "es": "Hola, somos de $1"
+      }
+    },
+    {
+      // Pattern: "I am from [Place]"
+      pattern: /^i am from (.+)$/i,
+      templates: {
+        "hi": "मैं $1 से हूँ",
+        "bn": "আমি $1 থেকে এসেছি",
+        "ta": "நான் $1லிருந்து வந்துள்ளேன்",
+        "te": "నేను $1 నుండి వచ్చాను",
+        "mr": "मी $1 वरून आलो आहे",
+        "gu": "હું $1 થી છું",
+        "kn": "ನಾನು $1 ಇಂದ ಬಂದಿದ್ದೇನೆ",
+        "ml": "ഞാൻ $1 നിന്നാണ്",
+        "fr": "Je viens de $1",
+        "es": "Soy de $1"
+      }
+    },
     {
       // Pattern: "I am going to [Place]"
       pattern: /^i am going to (.+)$/i,
