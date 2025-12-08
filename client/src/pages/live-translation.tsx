@@ -1,6 +1,6 @@
 import { Layout } from "@/components/layout";
 import { useState, useEffect, useRef } from "react";
-import { Mic, Pause, Volume2, Globe, Hand, Activity, Zap } from "lucide-react";
+import { Mic, Pause, Volume2, Globe, Hand, Activity, Zap, Clock } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
@@ -43,6 +43,28 @@ const SIMULATION_PHRASES = [
   "No drinking in school"
 ];
 
+// Mock Translations for prototype since we can't use real backend API
+const MOCK_TRANSLATIONS: Record<string, Record<string, string>> = {
+  fr: {
+    "Hello student please help": "Bonjour étudiant s'il vous plaît aider",
+    "Thank you for the book": "Merci pour le livre",
+    "Yes I eat with family": "Oui je mange en famille",
+    "No drinking in school": "Pas de boisson à l'école"
+  },
+  es: {
+    "Hello student please help": "Hola estudiante por favor ayuda",
+    "Thank you for the book": "Gracias por el libro",
+    "Yes I eat with family": "Sí, como con la familia",
+    "No drinking in school": "No beber en la escuela"
+  },
+  hi: {
+     "Hello student please help": "नमस्ते छात्र कृपया मदद करें",
+     "Thank you for the book": "किताब के लिए धन्यवाद",
+     "Yes I eat with family": "हां, मैं परिवार के साथ खाता हूं",
+     "No drinking in school": "स्कूल में पीना मना है"
+  }
+};
+
 export default function LiveTranslation() {
   const [isRecording, setIsRecording] = useState(false);
   const [useSimulation, setUseSimulation] = useState(false);
@@ -52,6 +74,12 @@ export default function LiveTranslation() {
   const recognitionRef = useRef<any>(null);
   const [audioLevel, setAudioLevel] = useState(0);
   const { toast } = useToast();
+  const [targetLang, setTargetLang] = useState("fr");
+
+  // Chunking State
+  const [currentChunk, setCurrentChunk] = useState("");
+  const [timer, setTimer] = useState(10);
+  const [isProcessing, setIsProcessing] = useState(false);
 
   // Initialize Speech Recognition
   useEffect(() => {
@@ -64,19 +92,31 @@ export default function LiveTranslation() {
 
       recognitionRef.current.onresult = (event: any) => {
         let interimTranscript = '';
-        let finalTranscript = '';
-
+        
         for (let i = event.resultIndex; i < event.results.length; ++i) {
-          if (event.results[i].isFinal) {
-            finalTranscript += event.results[i][0].transcript;
-          } else {
-            interimTranscript += event.results[i][0].transcript;
-          }
+           interimTranscript += event.results[i][0].transcript;
         }
         
-        const currentText = finalTranscript || interimTranscript;
-        if (currentText) {
-          processText(currentText);
+        if (interimTranscript) {
+          // Accumulate into current chunk
+          setCurrentChunk(prev => {
+             // Avoid duplicating if interim repeats
+             if (prev.endsWith(interimTranscript)) return prev;
+             return interimTranscript; // In interim mode, we just take the latest snippet usually
+          });
+          
+          // Also show immediate feedback in transcript
+          setTranscript(interimTranscript);
+
+          // Update signs immediately for responsiveness
+          const words = interimTranscript.toLowerCase().split(' ');
+          const lastWord = words[words.length - 1];
+          if (lastWord) {
+             const foundKey = Object.keys(SIGN_DICTIONARY).find(k => lastWord.includes(k));
+             if (foundKey) {
+               setCurrentSign(SIGN_DICTIONARY[foundKey]);
+             }
+          }
         }
       };
 
@@ -90,68 +130,94 @@ export default function LiveTranslation() {
             variant: "destructive"
           });
         }
-        // Don't stop on 'no-speech', just keep listening or restart
       };
     } else {
-      setUseSimulation(true); // Auto-fallback
+      setUseSimulation(true); 
     }
   }, []);
 
-  const processText = (text: string) => {
-    setTranscript(text);
-    setTranslation(`(FR) ${text}`); 
-    
-    const words = text.toLowerCase().split(' ');
-    const lastWord = words[words.length - 1];
-    if (lastWord) {
-       const foundKey = Object.keys(SIGN_DICTIONARY).find(k => lastWord.includes(k));
-       if (foundKey) {
-         setCurrentSign(SIGN_DICTIONARY[foundKey]);
-       }
-    }
-  };
-
-  // Recording Logic (Real + Sim)
+  // 10-Second Batch Processing Logic
   useEffect(() => {
     let interval: NodeJS.Timeout;
-    let simInterval: NodeJS.Timeout;
 
     if (isRecording) {
-      // Audio Viz
       interval = setInterval(() => {
-        setAudioLevel(Math.random() * 100);
-      }, 100);
-      
-      if (useSimulation) {
-        // Simulation Loop
-        let i = 0;
-        simInterval = setInterval(() => {
-           const phrase = SIMULATION_PHRASES[i % SIMULATION_PHRASES.length];
-           processText(phrase);
-           i++;
-        }, 3000);
-      } else {
-        // Real Mic
-        try {
-          recognitionRef.current?.start();
-        } catch (e) {
-          // Already started
-        }
-      }
+        setTimer((prev) => {
+          if (prev <= 1) {
+            // Time to process chunk
+            processChunk();
+            return 10; // Reset timer
+          }
+          return prev - 1;
+        });
+      }, 1000);
     } else {
+      setTimer(10);
       setAudioLevel(0);
-      try { recognitionRef.current?.stop(); } catch(e) {}
     }
 
-    return () => {
-      clearInterval(interval);
-      clearInterval(simInterval);
+    return () => clearInterval(interval);
+  }, [isRecording, currentChunk, useSimulation]);
+
+  const processChunk = () => {
+    if (!currentChunk && !useSimulation) return;
+    
+    setIsProcessing(true);
+    
+    // Simulate processing delay
+    setTimeout(() => {
+       let textToTranslate = currentChunk;
+       
+       if (useSimulation) {
+         // Pick a random phrase for simulation chunk
+         textToTranslate = SIMULATION_PHRASES[Math.floor(Math.random() * SIMULATION_PHRASES.length)];
+         setTranscript(textToTranslate); // Update transcript to show what was "simulated"
+       }
+
+       // Perform mock translation
+       // Try to find exact match in mock dictionary, else fallback to simple algorithmic mock
+       const langDict = MOCK_TRANSLATIONS[targetLang] || {};
+       const exactMatch = langDict[textToTranslate];
+       
+       let finalTranslation = "";
+       if (exactMatch) {
+         finalTranslation = exactMatch;
+       } else {
+         // Fallback mock translation
+         finalTranslation = `(${targetLang.toUpperCase()}) ${textToTranslate}`;
+       }
+
+       setTranslation(finalTranslation);
+       setCurrentChunk(""); // Clear chunk for next batch
+       setIsProcessing(false);
+    }, 800);
+  };
+
+  // Recording Activation
+  useEffect(() => {
+    if (isRecording && !useSimulation) {
+      try {
+        recognitionRef.current?.start();
+      } catch (e) {}
+    } else {
       try { recognitionRef.current?.stop(); } catch(e) {}
-    };
+    }
   }, [isRecording, useSimulation]);
+
+  // Audio Viz Effect
+  useEffect(() => {
+    if (isRecording) {
+      const interval = setInterval(() => setAudioLevel(Math.random() * 100), 100);
+      return () => clearInterval(interval);
+    }
+  }, [isRecording]);
 
   const toggleRecording = () => {
     setIsRecording(!isRecording);
+    if (!isRecording) {
+      setTimer(10);
+      setCurrentChunk("");
+    }
   };
 
   return (
@@ -175,7 +241,7 @@ export default function LiveTranslation() {
             <span className="text-muted-foreground">→</span>
             <div className="flex items-center gap-2 bg-primary/10 px-4 py-2 rounded-lg">
               <Globe className="w-4 h-4 text-primary" />
-              <Select defaultValue="fr">
+              <Select value={targetLang} onValueChange={setTargetLang}>
                 <SelectTrigger className="w-[140px] border-none shadow-none bg-transparent font-medium text-primary">
                   <SelectValue placeholder="Target" />
                 </SelectTrigger>
@@ -188,7 +254,14 @@ export default function LiveTranslation() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 mr-4">
+          <div className="flex items-center gap-4 mr-4">
+             {isRecording && (
+               <div className="flex items-center gap-2 text-xs font-bold bg-slate-100 px-3 py-1.5 rounded-full text-slate-600">
+                 <Clock className="w-3 h-3 animate-pulse text-orange-500" />
+                 <span>Processing in: {timer}s</span>
+               </div>
+             )}
+
              <Button 
                variant={useSimulation ? "secondary" : "ghost"} 
                size="sm"
@@ -225,7 +298,7 @@ export default function LiveTranslation() {
           {/* Source */}
           <div className="bg-white rounded-3xl p-6 shadow-sm border relative flex flex-col">
             <div className="flex justify-between items-center mb-4">
-               <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Transcript</span>
+               <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Current Transcript</span>
                {isRecording && (
                  <div className="flex items-end gap-0.5 h-4">
                     {[1,2,3,4,5].map(i => (
@@ -250,12 +323,20 @@ export default function LiveTranslation() {
                 </motion.p>
               </AnimatePresence>
             </div>
+            {isProcessing && (
+               <div className="absolute inset-0 bg-white/80 backdrop-blur-sm flex items-center justify-center rounded-3xl">
+                  <div className="flex flex-col items-center gap-2">
+                     <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
+                     <span className="text-xs font-bold text-primary">Translating Batch...</span>
+                  </div>
+               </div>
+            )}
           </div>
 
           {/* Target */}
           <div className="bg-primary/5 rounded-3xl p-6 shadow-sm border border-primary/10 relative flex flex-col">
             <span className="text-xs font-bold uppercase tracking-wider text-primary mb-4 flex justify-between items-center">
-              Translated
+              Translated (Every 10s)
               <Volume2 className="w-4 h-4 cursor-pointer hover:scale-110 transition-transform" />
             </span>
             <div className="flex-1 flex items-center justify-center text-center">
