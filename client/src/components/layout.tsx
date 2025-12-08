@@ -34,9 +34,9 @@ export function Layout({ children, title, showBack = true }: LayoutProps) {
         <div className="flex items-center gap-4">
           {showBack && location !== "/" && (
             <Link href="/">
-              <a className="w-10 h-10 rounded-full bg-muted flex items-center justify-center hover:bg-muted/80 transition-colors">
+              <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center hover:bg-muted/80 transition-colors cursor-pointer">
                 <ArrowLeft className="w-5 h-5" />
-              </a>
+              </div>
             </Link>
           )}
           <h1 className="text-xl font-display font-bold text-primary">
