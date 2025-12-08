@@ -499,57 +499,34 @@ export default function LiveTranslation() {
 
   // AI Context State
   const [aiContext, setAiContext] = useState<string>("");
+  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
+  const [isSpeaking, setIsSpeaking] = useState(false);
+
+  // Load voices on mount
+  useEffect(() => {
+    const loadVoices = () => {
+      const availableVoices = window.speechSynthesis.getVoices();
+      setVoices(availableVoices);
+    };
+
+    loadVoices();
+    
+    // Chrome loads voices asynchronously
+    if (window.speechSynthesis.onvoiceschanged !== undefined) {
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+  }, []);
 
   // Text-to-Speech Helper
   const speakText = (text: string, lang: string) => {
     if (isMuted || !window.speechSynthesis) return;
 
     window.speechSynthesis.cancel();
+    setIsSpeaking(true);
 
-    // Wait a tiny bit to ensure voices are loaded if needed
-    const voices = window.speechSynthesis.getVoices();
-    
     const utterance = new SpeechSynthesisUtterance(text);
     
-    // 1. Try to find a high quality / natural voice for the target language
-    const langPrefix = {
-      'fr': 'fr-',
-      'es': 'es-',
-      'hi': 'hi-',
-      'bn': 'bn-',
-      'ta': 'ta-',
-      'te': 'te-',
-      'mr': 'mr-',
-      'gu': 'gu-',
-      'kn': 'kn-',
-      'ml': 'ml-',
-      'en': 'en-'
-    }[lang] || lang;
-
-    const targetVoices = voices.filter(v => v.lang.toLowerCase().startsWith(langPrefix));
-    
-    // Priority: 
-    // 1. "Google" voices (often better quality on Chrome)
-    // 2. "Microsoft" voices (Edge)
-    // 3. Anything matching the language
-    let selectedVoice = targetVoices.find(v => v.name.includes("Google")) || 
-                        targetVoices.find(v => v.name.includes("Microsoft")) ||
-                        targetVoices[0];
-
-    if (selectedVoice) {
-      utterance.voice = selectedVoice;
-    }
-
-    // 2. Fine-tune pitch and rate for naturalness
-    // Slightly slower than default to be clearer, pitch slightly lower for warmth
-    utterance.rate = 0.9; 
-    utterance.pitch = 1.0; 
-
-    // If we found a good neural/natural voice, we can be a bit faster
-    if (selectedVoice && (selectedVoice.name.includes("Natural") || selectedVoice.name.includes("Google"))) {
-       utterance.rate = 1.0; 
-    }
-
+    // Language Mapping for TTS
     const langMap: Record<string, string> = {
       'fr': 'fr-FR',
       'es': 'es-ES',
@@ -563,8 +540,44 @@ export default function LiveTranslation() {
       'ml': 'ml-IN',
       'en': 'en-US'
     };
-    utterance.lang = langMap[lang] || lang;
     
+    const targetLangCode = langMap[lang] || lang;
+    utterance.lang = targetLangCode;
+
+    // Smart Voice Selection
+    // 1. Exact match for language and region
+    // 2. Match for language only
+    // 3. Prefer "Google" or "Natural" voices for better quality
+    const availableVoices = voices.length > 0 ? voices : window.speechSynthesis.getVoices();
+    
+    let selectedVoice = availableVoices.find(v => v.lang === targetLangCode && (v.name.includes("Google") || v.name.includes("Natural")));
+    
+    if (!selectedVoice) {
+      selectedVoice = availableVoices.find(v => v.lang === targetLangCode);
+    }
+    
+    if (!selectedVoice) {
+      // Try matching just the language part (e.g. 'hi' from 'hi-IN')
+      const shortLang = targetLangCode.split('-')[0];
+      selectedVoice = availableVoices.find(v => v.lang.startsWith(shortLang));
+    }
+
+    if (selectedVoice) {
+      utterance.voice = selectedVoice;
+      // Adjust parameters based on voice type for more natural sound
+      if (selectedVoice.name.includes("Google") || selectedVoice.name.includes("Natural")) {
+        utterance.rate = 1.0;
+        utterance.pitch = 1.0;
+      } else {
+        // Older voices tend to be faster/robotic, slow them down slightly
+        utterance.rate = 0.9;
+        utterance.pitch = 1.05;
+      }
+    }
+
+    utterance.onend = () => setIsSpeaking(false);
+    utterance.onerror = () => setIsSpeaking(false);
+
     window.speechSynthesis.speak(utterance);
   };
 
@@ -938,7 +951,7 @@ export default function LiveTranslation() {
                  onClick={() => setIsMuted(!isMuted)}
                  className="h-6 w-6 p-0 rounded-full hover:bg-primary/20"
               >
-                {isMuted ? <VolumeX className="w-4 h-4 text-primary" /> : <Volume2 className="w-4 h-4 text-primary" />}
+                {isMuted ? <VolumeX className="w-4 h-4 text-primary" /> : <Volume2 className={`w-4 h-4 text-primary ${isSpeaking ? 'animate-pulse' : ''}`} />}
               </Button>
             </div>
             
