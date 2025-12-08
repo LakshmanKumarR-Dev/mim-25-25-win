@@ -343,6 +343,7 @@ const WORD_DICTIONARY: Record<string, Record<string, string>> = {
     "actually": "உண்மையில்", "basically": "அடிப்படையில்", "super": "அருமை", "okay": "சரி", "correct": "சரி", "wrong": "தவறு",
     "sorry": "மன்னிக்கவும்", "wait": "காத்திரு", "stop": "நிறுத்து", "start": "தொடங்கு",
     "name": "பெயர்",
+    "loving": "நேசிக்கிறேன்", "eating": "சாப்பிடுகிறேன்", "going": "போகிறேன்", "coming": "வருகிறேன்", "sleeping": "தூங்குகிறேன்",
     "buy": "வாங்கு", "sell": "விற்க",
     "city": "நகரம்", "village": "கிராமம்", "place": "இடம்", "market": "சந்தை", "hospital": "மருத்துவமனை", "station": "நிலையம்", "office": "அலுவலகம்", "park": "பூங்கா", "shop": "கடை",
     "delhi": "டெல்லி", "mumbai": "மும்பை", "chennai": "சென்னை", "kolkata": "கொல்கத்தா", "bangalore": "பெங்களூர்", "hyderabad": "ஹைதராபாத்", "london": "லண்டன்", "paris": "பாரிஸ்", "new york": "நியூயார்க்",
@@ -485,7 +486,18 @@ const WORD_DICTIONARY: Record<string, Record<string, string>> = {
 
 // Grammar Helper Lists
 const ENGLISH_PREPOSITIONS = ["in", "on", "at", "to", "from", "with", "by", "for", "about", "under", "over", "between", "behind", "before", "after"];
-const ENGLISH_VERBS = ["go", "come", "eat", "drink", "see", "look", "want", "need", "love", "like", "run", "walk", "sleep", "talk", "listen", "read", "write", "learn", "teach", "buy", "sell", "has", "have", "had", "do", "does", "did", "is", "are", "am", "was", "were", "say", "get", "make", "know", "think", "take"];
+const ENGLISH_VERBS = ["go", "come", "eat", "drink", "see", "look", "want", "need", "love", "like", "run", "walk", "sleep", "talk", "listen", "read", "write", "learn", "teach", "buy", "sell", "has", "have", "had", "do", "does", "did", "is", "are", "am", "was", "were", "say", "get", "make", "know", "think", "take", "loving", "eating", "going", "coming", "sleeping"];
+
+// Question Words Mapping
+const QUESTION_WORDS = ["what", "where", "why", "how", "who", "when"];
+const QUESTION_PATTERNS: Record<string, string> = {
+  "what": "என்ன",
+  "where": "எங்கே",
+  "why": "ஏன்",
+  "how": "எப்படி",
+  "who": "யார்",
+  "when": "எப்போது"
+};
 
 const BATCH_DELAY_SECONDS = 2;
 
@@ -751,6 +763,22 @@ export default function LiveTranslation() {
                const verb = reorderedWords[verbIndex];
                reorderedWords.splice(verbIndex, 1); // remove verb
                reorderedWords.push(verb); // add to end
+            }
+
+            // Rule 3: Question Handling (Move Question Word to End often in Dravidian)
+            // e.g. "Where is hospital" -> "Hospital where is" -> "Hospital where" (verb often implied or at end)
+            if (['ta', 'te', 'kn', 'ml'].includes(targetLang)) {
+               const qIndex = reorderedWords.findIndex(w => QUESTION_WORDS.includes(w.replace(/[.,]/g, "")));
+               if (qIndex === 0) { // If starts with question word
+                  const qWord = reorderedWords[qIndex];
+                  reorderedWords.splice(qIndex, 1);
+                  // Insert before the last word (usually verb) or at very end
+                  if (reorderedWords.length > 0) {
+                     reorderedWords.splice(reorderedWords.length - 1, 0, qWord);
+                  } else {
+                     reorderedWords.push(qWord);
+                  }
+               }
             }
          }
          
