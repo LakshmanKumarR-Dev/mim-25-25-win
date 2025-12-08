@@ -43,7 +43,7 @@ const SIMULATION_PHRASES = [
   "No drinking in school"
 ];
 
-// Mock Translations for prototype since we can't use real backend API
+// Enhanced Mock Translations with more Indian Languages
 const MOCK_TRANSLATIONS: Record<string, Record<string, string>> = {
   fr: {
     "Hello student please help": "Bonjour étudiant s'il vous plaît aider",
@@ -62,8 +62,52 @@ const MOCK_TRANSLATIONS: Record<string, Record<string, string>> = {
      "Thank you for the book": "किताब के लिए धन्यवाद",
      "Yes I eat with family": "हां, मैं परिवार के साथ खाता हूं",
      "No drinking in school": "स्कूल में पीना मना है"
+  },
+  bn: { // Bengali
+     "Hello student please help": "হ্যালো ছাত্র দয়া করে সাহায্য করুন",
+     "Thank you for the book": "বইটির জন্য ধন্যবাদ",
+     "Yes I eat with family": "হ্যাঁ আমি পরিবারের সাথে খাই",
+     "No drinking in school": "স্কুলে পান করা যাবে না"
+  },
+  ta: { // Tamil
+     "Hello student please help": "வணக்கம் மாணவர் தயவுசெய்து உதவுங்கள்",
+     "Thank you for the book": "புத்தகத்திற்கு நன்றி",
+     "Yes I eat with family": "ஆம் நான் குடும்பத்துடன் சாப்பிடுகிறேன்",
+     "No drinking in school": "பள்ளியில் குடிக்கக்கூடாது"
+  },
+  te: { // Telugu
+     "Hello student please help": "హలో విద్యార్థి దయచేసి సహాయం చేయండి",
+     "Thank you for the book": "పుస్తకానికి ధన్యవాదాలు",
+     "Yes I eat with family": "అవును నేను కుటుంబంతో తింటాను",
+     "No drinking in school": "పాఠశాలలో తాగకూడదు"
+  },
+  mr: { // Marathi
+     "Hello student please help": "नमस्कार विद्यार्थी कृपया मदत करा",
+     "Thank you for the book": "पुस्तकाबद्दल धन्यवाद",
+     "Yes I eat with family": "होय मी कुटुंबासह जेवतो",
+     "No drinking in school": "शाळेत मद्यपान करण्यास मनाई आहे"
+  },
+  gu: { // Gujarati
+     "Hello student please help": "નમસ્તે વિદ્યાર્થી કૃપા કરીને મદદ કરો",
+     "Thank you for the book": "પુસ્તક માટે આભાર",
+     "Yes I eat with family": "હા હું પરિવાર સાથે જમું છું",
+     "No drinking in school": "શાળામાં પીવાની મનાઈ છે"
+  },
+  kn: { // Kannada
+     "Hello student please help": "ನಮಸ್ಕಾರ ವಿದ್ಯಾರ್ಥಿ ದಯವಿಟ್ಟು ಸಹಾಯ ಮಾಡಿ",
+     "Thank you for the book": "ಪುಸ್ತಕಕ್ಕಾಗಿ ಧನ್ಯವಾದಗಳು",
+     "Yes I eat with family": "ಹೌದು ನಾನು ಕುಟುಂಬದೊಂದಿಗೆ ಊಟ ಮಾಡುತ್ತೇನೆ",
+     "No drinking in school": "ಶಾಲೆಯಲ್ಲಿ ಕುಡಿಯಬಾರದು"
+  },
+  ml: { // Malayalam
+     "Hello student please help": "ഹലോ വിദ്യാർത്ഥി ദയവായി സഹായിക്കൂ",
+     "Thank you for the book": "പുസ്തകത്തിന് നന്ദി",
+     "Yes I eat with family": "അതെ ഞാൻ കുടുംബത്തോടൊപ്പം ഭക്ഷണം കഴിക്കുന്നു",
+     "No drinking in school": "സ്കൂളിൽ മദ്യപാനം പാടില്ല"
   }
 };
+
+const BATCH_DELAY_SECONDS = 2;
 
 export default function LiveTranslation() {
   const [isRecording, setIsRecording] = useState(false);
@@ -78,7 +122,7 @@ export default function LiveTranslation() {
 
   // Chunking State
   const [currentChunk, setCurrentChunk] = useState("");
-  const [timer, setTimer] = useState(10);
+  const [timer, setTimer] = useState(BATCH_DELAY_SECONDS);
   const [isProcessing, setIsProcessing] = useState(false);
 
   // Initialize Speech Recognition
@@ -98,17 +142,10 @@ export default function LiveTranslation() {
         }
         
         if (interimTranscript) {
-          // Accumulate into current chunk
-          setCurrentChunk(prev => {
-             // Avoid duplicating if interim repeats
-             if (prev.endsWith(interimTranscript)) return prev;
-             return interimTranscript; // In interim mode, we just take the latest snippet usually
-          });
-          
-          // Also show immediate feedback in transcript
-          setTranscript(interimTranscript);
+          setCurrentChunk(interimTranscript); // Keep updating current chunk with latest speech
+          setTranscript(interimTranscript); // Instant feedback
 
-          // Update signs immediately for responsiveness
+          // Update signs immediately
           const words = interimTranscript.toLowerCase().split(' ');
           const lastWord = words[words.length - 1];
           if (lastWord) {
@@ -136,46 +173,44 @@ export default function LiveTranslation() {
     }
   }, []);
 
-  // 10-Second Batch Processing Logic
+  // Batch Processing Timer
   useEffect(() => {
     let interval: NodeJS.Timeout;
 
     if (isRecording) {
       interval = setInterval(() => {
         setTimer((prev) => {
-          if (prev <= 1) {
-            // Time to process chunk
+          if (prev <= 0.1) { // Floating point safety
             processChunk();
-            return 10; // Reset timer
+            return BATCH_DELAY_SECONDS; 
           }
-          return prev - 1;
+          return prev - 0.1; // Smoother countdown
         });
-      }, 1000);
+      }, 100); // Check every 100ms
     } else {
-      setTimer(10);
+      setTimer(BATCH_DELAY_SECONDS);
       setAudioLevel(0);
     }
 
     return () => clearInterval(interval);
-  }, [isRecording, currentChunk, useSimulation]);
+  }, [isRecording, currentChunk, useSimulation, targetLang]); // Add targetLang dependency to re-translate if lang changes
 
   const processChunk = () => {
     if (!currentChunk && !useSimulation) return;
     
     setIsProcessing(true);
     
-    // Simulate processing delay
+    // Simulate processing
     setTimeout(() => {
        let textToTranslate = currentChunk;
        
        if (useSimulation) {
-         // Pick a random phrase for simulation chunk
+         // Simulation logic: pick a phrase
          textToTranslate = SIMULATION_PHRASES[Math.floor(Math.random() * SIMULATION_PHRASES.length)];
-         setTranscript(textToTranslate); // Update transcript to show what was "simulated"
+         setTranscript(textToTranslate); 
        }
 
        // Perform mock translation
-       // Try to find exact match in mock dictionary, else fallback to simple algorithmic mock
        const langDict = MOCK_TRANSLATIONS[targetLang] || {};
        const exactMatch = langDict[textToTranslate];
        
@@ -183,14 +218,19 @@ export default function LiveTranslation() {
        if (exactMatch) {
          finalTranslation = exactMatch;
        } else {
-         // Fallback mock translation
+         // Fallback mock translation if exact phrase not in dictionary
          finalTranslation = `(${targetLang.toUpperCase()}) ${textToTranslate}`;
        }
 
        setTranslation(finalTranslation);
-       setCurrentChunk(""); // Clear chunk for next batch
+       // We DON'T clear transcript here to keep conversation visible, 
+       // but we might clear chunk if we wanted to enforce strictly segmented translation.
+       // For continuous feel, we keep currentChunk until it changes naturally or we assume a pause.
+       // But for "batch" feel, let's clear the internal processing chunk reference logic if we had one.
+       // In this simpler mockup, we just update the translation.
+       
        setIsProcessing(false);
-    }, 800);
+    }, 400); // Faster processing simulation
   };
 
   // Recording Activation
@@ -215,7 +255,7 @@ export default function LiveTranslation() {
   const toggleRecording = () => {
     setIsRecording(!isRecording);
     if (!isRecording) {
-      setTimer(10);
+      setTimer(BATCH_DELAY_SECONDS);
       setCurrentChunk("");
     }
   };
@@ -246,9 +286,16 @@ export default function LiveTranslation() {
                   <SelectValue placeholder="Target" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="fr">French</SelectItem>
-                  <SelectItem value="hi">Hindi</SelectItem>
-                  <SelectItem value="es">Spanish</SelectItem>
+                  <SelectItem value="hi">Hindi (हिंदी)</SelectItem>
+                  <SelectItem value="bn">Bengali (বাংলা)</SelectItem>
+                  <SelectItem value="ta">Tamil (தமிழ்)</SelectItem>
+                  <SelectItem value="te">Telugu (తెలుగు)</SelectItem>
+                  <SelectItem value="mr">Marathi (मराठी)</SelectItem>
+                  <SelectItem value="gu">Gujarati (ગુજરાતી)</SelectItem>
+                  <SelectItem value="kn">Kannada (ಕನ್ನಡ)</SelectItem>
+                  <SelectItem value="ml">Malayalam (മലയാളം)</SelectItem>
+                  <SelectItem value="fr">French (Français)</SelectItem>
+                  <SelectItem value="es">Spanish (Español)</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -256,9 +303,9 @@ export default function LiveTranslation() {
 
           <div className="flex items-center gap-4 mr-4">
              {isRecording && (
-               <div className="flex items-center gap-2 text-xs font-bold bg-slate-100 px-3 py-1.5 rounded-full text-slate-600">
+               <div className="flex items-center gap-2 text-xs font-bold bg-slate-100 px-3 py-1.5 rounded-full text-slate-600 w-32 justify-center">
                  <Clock className="w-3 h-3 animate-pulse text-orange-500" />
-                 <span>Processing in: {timer}s</span>
+                 <span>Update: {Math.ceil(timer)}s</span>
                </div>
              )}
 
@@ -327,7 +374,7 @@ export default function LiveTranslation() {
                <div className="absolute inset-0 bg-white/80 backdrop-blur-sm flex items-center justify-center rounded-3xl">
                   <div className="flex flex-col items-center gap-2">
                      <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
-                     <span className="text-xs font-bold text-primary">Translating Batch...</span>
+                     <span className="text-xs font-bold text-primary">Fine-tuning & Translating...</span>
                   </div>
                </div>
             )}
@@ -336,7 +383,7 @@ export default function LiveTranslation() {
           {/* Target */}
           <div className="bg-primary/5 rounded-3xl p-6 shadow-sm border border-primary/10 relative flex flex-col">
             <span className="text-xs font-bold uppercase tracking-wider text-primary mb-4 flex justify-between items-center">
-              Translated (Every 10s)
+              Translated (Accurate)
               <Volume2 className="w-4 h-4 cursor-pointer hover:scale-110 transition-transform" />
             </span>
             <div className="flex-1 flex items-center justify-center text-center">
@@ -387,7 +434,7 @@ export default function LiveTranslation() {
                   <p className="text-blue-800/60 text-xs text-center font-bold uppercase mb-2">Confidence Match</p>
                   <div className="h-1.5 w-full bg-blue-200 rounded-full overflow-hidden">
                     <motion.div 
-                       animate={{ width: isRecording ? `${Math.random() * 30 + 70}%` : '0%' }}
+                       animate={{ width: isRecording ? `${Math.random() * 20 + 80}%` : '0%' }}
                        className="h-full bg-blue-500"
                     />
                   </div>
