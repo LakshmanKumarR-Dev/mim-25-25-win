@@ -1,0 +1,475 @@
+You are Replit AI. Build a FULL, WORKING prototype of:
+
+    MIMIX EDU BOX – Multilingual AI Classroom Kit
+    Modes: Live Translation • Upload & Dub • Sign Language • Study Bot
+
+ARCHITECTURE OVERVIEW
+---------------------
+
+We have 3 layers:
+
+1) AI SERVER (Laptop)
+   - Runs ALL AI:
+     - STT: Whisper / Faster-Whisper
+     - Translation: deep-translator (Google), IndicTrans or similar
+     - TTS: Coqui TTS / Piper / pyttsx3
+     - LLM: small local model via transformers (e.g. flan-t5 / bart for summarization & Q&A)
+   - Exposes REST APIs for:
+     - Live speech translation
+     - Upload & dub video
+     - Text → sign sequence
+     - Notes & study material generation (LLM-based)
+   - Serves a WEB APP for:
+     - Popup assistant on connected laptops/phones
+
+2) PI CLIENT (Raspberry Pi)
+   - Acts as hardware front-end:
+     - External USB mic into Pi
+     - Speaker/audio out from Pi
+     - Touchscreen UI (Tkinter fullscreen)
+     - GPIO LEDs + vibration motor
+   - Modes:
+     - Mode 1: Live translation (via mic)
+     - Mode 2: Upload/dub mode
+     - Mode 3: Sign language display
+     - Mode 4: Quick notes view & simple chat
+
+3) WEB CLIENT (Devices like laptops / phones)
+   - Lightweight HTML/JS popup that runs in browser when user visits server
+   - Features:
+     - Small floating chat window (bottom-right)
+     - Live question → AI answer + notes
+     - Can request sign-language visualization for current text
+     - Can start "live translation" session (prototype uses browser mic, not system audio)
+
+IMPORTANT: This is a HACKATHON PROTOTYPE.
+- We do NOT intercept raw system audio from other apps.
+- For “connected devices live translation”, user opens web popup and uses:
+  - their mic (near the device speaker) OR
+  - Pi mic picks up the room audio and box speaker plays translated output.
+- That is acceptable for demo and proves concept.
+
+=================================================================
+PROJECT STRUCTURE – CREATE EXACTLY THIS
+=================================================================
+
+mimix-edu-box/
+├── ai_server/
+│   ├── __init__.py
+│   ├── main.py                 # FastAPI app, serves APIs + web pages
+│   ├── config.py               # Model names, ports, paths
+│   ├── models/
+│   │   ├── __init__.py
+│   │   ├── stt.py              # Whisper / Faster-Whisper wrapper
+│   │   ├── translate.py        # Translation wrapper
+│   │   ├── tts.py              # TTS wrapper
+│   │   ├── llm_notes.py        # Summarization + Q&A using transformers
+│   ├── services/
+│   │   ├── __init__.py
+│   │   ├── orchestrator.py     # “Brain AI” – routes between STT, translate, TTS, LLM
+│   │   ├── video_dub.py        # Upload & Dub mode
+│   │   ├── sign_mapper.py      # Text → sequence of sign GIFs
+│   ├── utils/
+│   │   ├── __init__.py
+│   │   ├── audio_io.py         # WAV/PCM helpers
+│   ├── web/
+│   │   ├── index.html          # Landing page: “MIMIX connected”
+│   │   ├── assistant.html      # Page with popup assistant
+│   │   ├── assistant.js        # Popup chat, calls APIs
+│   │   ├── assistant.css       # Styling
+│   ├── requirements.txt
+│
+├── pi_client/
+│   ├── __init__.py
+│   ├── main.py                 # Entry point for Pi app
+│   ├── config.py               # SERVER_IP, ports, language settings
+│   ├── api_client.py           # HTTP client to ai_server
+│   ├── hardware/
+│   │   ├── __init__.py
+│   │   ├── audio_io.py         # Mic record + speaker playback on Pi
+│   │   ├── gpio_controller.py  # LEDs + vibration motor
+│   ├── ui/
+│       ├── __init__.py
+│       ├── touchscreen_ui.py   # Tkinter fullscreen UI with 4 modes
+│
+├── static/
+│   └── signs/
+│       ├── hello.gif
+│       ├── student.gif
+│       ├── teacher.gif
+│       ├── class.gif
+│       ├── book.gif
+│       ├── yes.gif
+│       ├── no.gif
+│       # (at least a few sample GIFs for prototype)
+│
+├── outputs/
+│   └── .gitkeep                # Dubbed videos, temp files
+├── README.md
+└── .gitignore
+
+=================================================================
+MODES – FUNCTIONAL REQUIREMENTS (REAL, NOT STUBS)
+=================================================================
+
+MODE 1 – LIVE TRANSLATION
+-------------------------
+
+Two sources of audio:
+
+A) External mic in BOX (Pi):
+   - Pi records 2–3s chunks from USB mic.
+   - Sends to AI server: /api/live/translate
+   - Server:
+       STT (Whisper) → Translation → TTS
+   - Returns:
+      {
+        "transcript": "...",
+        "translated": "...",
+        "audio_base64": "<wav-bytes>"
+      }
+   - Pi:
+       - Plays audio via speaker
+       - Shows transcript + translated text on touchscreen
+       - LEDs:
+         record LED ON during recording,
+         processing LED ON during server call.
+
+B) Connected Devices (Laptop / Smartphone) live popup:
+   - User opens /assistant in browser.
+   - assistant.html + assistant.js:
+       - Shows floating chat/popup in corner.
+       - Has:
+           * “Live Notes Mode” – LLM listens to text the user enters (summary of what they hear) and generates notes / materials.
+           * “Quick Translate” – user types or speaks short phrases/questions and gets translation + sign sequence.
+
+For browser live translation, we only implement:
+- Mic capture → send audio to /api/live/translate-web endpoint.
+- Return text + maybe audio URL.
+
+This is enough to demonstrate “connected devices live translation”.
+
+MODE 2 – UPLOAD & DUB MODE
+--------------------------
+
+- From Pi UI:
+   - User selects a video file path (local on Pi or network share).
+   - Pi sends video file to /api/upload/dub-video.
+
+- AI server:
+   - Extract audio (moviepy/ffmpeg).
+   - STT → full transcript.
+   - Translation to target language.
+   - TTS → single continuous dubbed audio track.
+   - Replace original audio and save new MP4 in outputs/ folder.
+
+- Response:
+  {
+    "dubbed_video_path": "outputs/dubbed_YYYYMMDDHHMMSS.mp4"
+  }
+
+Pi simply shows this path and optionally triggers playback using omxplayer or leaves to laptop for showing.
+
+MODE 3 – SIGN LANGUAGE MODE
+---------------------------
+
+We implement a prototype ISL-like mapping:
+
+- /api/sign/sequence
+   - Input JSON:
+     {
+       "text": "hello student",
+       "lang": "en"
+     }
+   - AI server:
+       - Normalizes text → lower() → split words.
+       - For each word in SIGN_MAP (dict) pick a GIF path:
+         e.g. "hello" → "/static/signs/hello.gif"
+       - Returns:
+         [
+           {"word": "hello", "sign_gif": "/static/signs/hello.gif"},
+           {"word": "student", "sign_gif": "/static/signs/student.gif"}
+         ]
+
+- Pi UI:
+   - Sign mode screen displays word+GIF sequence; user can tap next/prev.
+   - When new sequence arrives, trigger vibration motor.
+
+- Web popup:
+   - When user gets answer/translation, assistant.js can also call /api/sign/sequence and show small animated sign window.
+
+MODE 4 – NOTES, SUMMARY & STUDY MATERIALS (LLM)
+-----------------------------------------------
+
+- /api/study/notes
+   - Input:
+     {
+       "transcript": "...",   # from STT
+       "language": "en",      # or target language
+       "level": "simple" or "detailed"
+     }
+
+   - AI server:
+       - Uses transformers pipeline (e.g. bart / t5-small) for summarization.
+       - Then generates:
+          * short summary
+          * bullet notes
+          * possible questions/MCQs
+          * keyword suggestions
+
+   - Output:
+     {
+       "summary": "...",
+       "notes": ["...", "..."],
+       "questions": ["...", "..."],
+       "keywords": ["...", "..."]
+     }
+
+- Pi UI:
+   - In Mode 4, user selects “Generate notes” for last lecture chunk.
+   - Shows these notes on the touchscreen.
+
+- Web popup:
+   - Assistant can send text or topic to /api/study/notes or /api/study/qa.
+   - LLM answer is shown in popup.
+
+=================================================================
+AI SERVER – IMPLEMENTATION DETAILS
+=================================================================
+
+Language: Python 3.11+
+
+ai_server/requirements.txt should include:
+
+fastapi
+uvicorn
+pydantic
+python-multipart
+soundfile
+numpy
+openai-whisper  # or faster-whisper
+deep-translator
+moviepy
+TTS  # or piper-tts or pyttsx3
+transformers
+torch
+
+### config.py
+
+- DEFAULT_SOURCE_LANG = "en"
+- DEFAULT_TARGET_LANG = "hi"
+- WHISPER_MODEL_NAME = "tiny" (for speed)
+- DEVICE = "cuda" if GPU available else "cpu"
+- BASE_DIR = Path(__file__).resolve().parent
+- STATIC_DIR = BASE_DIR.parent / "static"
+- WEB_DIR = BASE_DIR / "web"
+- OUTPUT_VIDEO_DIR = BASE_DIR.parent / "outputs"
+
+Ensure OUTPUT_VIDEO_DIR exists on startup.
+
+### stt.py
+
+- Load Whisper model globally.
+- def run_stt(audio_bytes: bytes, source_lang: str | None) -> str:
+
+### translate.py
+
+- Use deep_translator.GoogleTranslator or similar:
+  def run_translate(text: str, source_lang: str, target_lang: str) -> str
+
+### tts.py
+
+- Initialize Coqui TTS or pyttsx3.
+- def run_tts(text: str, target_lang: str) -> bytes:
+    - Returns raw wav bytes.
+
+### llm_notes.py
+
+- Use transformers pipeline for summarization and Q&A.
+- Provide:
+
+  def generate_notes(transcript: str, language: str, level: str) -> dict:
+      return {"summary": "...", "notes": [...], "questions": [...], "keywords": [...]}
+
+### sign_mapper.py
+
+- SIGN_MAP = { "hello": "/static/signs/hello.gif", "student": "...", ... }
+- def text_to_sign_sequence(text: str) -> list[dict]
+
+### video_dub.py
+
+- Uses moviepy:
+  - Extract audio → STT → translate → TTS → AudioFileClip → new video.
+
+### orchestrator.py
+
+- “Brain AI”: simple functions that coordinate:
+  - live_translate(audio_bytes, src, tgt) -> dict
+  - generate_study_from_transcript(transcript, lang, level) -> dict
+
+### main.py (FastAPI app)
+
+- Mount static & web:
+  - /static → StaticFiles
+  - GET "/" -> index.html (serve from web/)
+  - GET "/assistant" -> assistant.html
+
+- Endpoints:
+
+  POST /api/live/translate
+    - form-data: audio file, src_lang, tgt_lang
+  POST /api/live/translate-web
+    - audio from web or text.
+
+  POST /api/upload/dub-video
+    - video file, src_lang, tgt_lang
+
+  POST /api/sign/sequence
+    - JSON { "text": "...", "lang": "en" }
+
+  POST /api/study/notes
+    - JSON { "transcript": "...", "language": "...", "level": "simple" }
+
+=================================================================
+PI CLIENT – IMPLEMENTATION DETAILS
+=================================================================
+
+pi_client/config.py
+
+- AI_SERVER_HOST = "<LAPTOP_IP>"
+- AI_SERVER_PORT = 8000
+- BASE_URL = f"http://{AI_SERVER_HOST}:{AI_SERVER_PORT}"
+- SOURCE_LANG_DEFAULT = "en"
+- TARGET_LANG_DEFAULT = "hi"
+- SAMPLE_RATE = 16000
+- CHUNK_SECONDS = 3
+
+hardware/audio_io.py
+
+- record_chunk_to_wav_bytes(duration=CHUNK_SECONDS)
+- play_wav_bytes(wav_bytes)
+
+hardware/gpio_controller.py
+
+- Use gpiozero if available; else, dummy logger.
+- Expose:
+  - set_recording(on: bool)
+  - set_processing(on: bool)
+  - buzz(duration: float)
+
+api_client.py
+
+- Functions:
+  - send_live_translate(wav_bytes, src, tgt) -> dict
+  - upload_video(video_path, src, tgt) -> dict
+  - get_sign_sequence(text, lang) -> list
+  - get_notes(transcript, lang, level) -> dict
+
+ui/touchscreen_ui.py
+
+Tkinter fullscreen app with tabs or buttons:
+
+Home screen:
+- Buttons:
+  - Mode 1 – Live Translation
+  - Mode 2 – Upload & Dub
+  - Mode 3 – Sign Mode
+  - Mode 4 – Notes/Study
+  - Exit
+
+Mode 1:
+- Language dropdown (source/target)
+- “Record & Translate” button
+- Text areas: Transcript, Translation
+
+Mode 2:
+- Entry: video path
+- Button: “Upload & Dub”
+- Label to show returned path
+
+Mode 3:
+- Text entry to type phrase
+- Button: “Generate Signs”
+- Canvas to show GIF + word
+
+Mode 4:
+- Large text box for transcript input
+- Dropdown level: simple/detailed
+- Button: “Generate Notes”
+- Shows summary + bullet notes.
+
+main.py
+
+- from ui.touchscreen_ui import main
+- if __name__ == "__main__": main()
+
+=================================================================
+WEB HELPER – POPUP ASSISTANT
+=================================================================
+
+web/index.html
+  - Simple landing: “MIMIX EDU BOX Connected – Open Assistant”
+  - Button → redirect to /assistant
+
+web/assistant.html
+  - HTML structure with:
+    - Main container
+    - Floating chat bubble bottom-right
+
+assistant.css
+  - Modern chat-style popup
+
+assistant.js
+  - On load, create popup window with:
+      - Textarea for question/topic
+      - Language dropdown
+      - Button “Ask”
+      - Area to show answer/notes
+      - Option “Show signs” that calls /api/sign/sequence
+
+  - Uses fetch() to call:
+      - /api/study/notes or /api/study/qa (if you define QA)
+      - /api/sign/sequence
+
+=================================================================
+README – EXPLAIN CLEARLY
+=================================================================
+
+README.md must include:
+
+1) Server setup on laptop:
+
+   cd ai_server
+   python -m venv venv
+   source venv/bin/activate  # or venv\Scripts\activate
+   pip install -r requirements.txt
+   uvicorn main:app --host 0.0.0.0 --port 8000
+
+2) Pi setup:
+
+   cd pi_client
+   pip3 install sounddevice soundfile requests gpiozero
+   python3 main.py
+
+3) Device usage:
+
+   - Connect laptop, Pi, and user devices to same WiFi.
+   - Run server on laptop.
+   - Run Pi client.
+   - From phone/laptop browser: open http://<laptop-ip>/assistant
+
+=================================================================
+EXPECTATION
+=================================================================
+
+Generate ALL files with real, non-stub code. No TODOs.
+Use small, efficient models where possible.
+The goal is a working prototype that can:
+
+- Translate live speech from Pi mic and web clients.
+- Dub uploaded videos.
+- Generate simple notes & summaries from transcripts.
+- Produce sign GIF sequences for some words.
+- Provide a clean Pi touchscreen UI and a web popup assistant.
+
+Now create the complete project.
