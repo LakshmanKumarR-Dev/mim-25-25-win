@@ -36,6 +36,30 @@ const SIGN_DICTIONARY: Record<string, string> = {
   "school": signSchool
 };
 
+// Google Translate API Helper (Unofficial Endpoint)
+const translateText = async (text: string, targetLang: string): Promise<string> => {
+  try {
+    // Using the 'gtx' client which is the same one used by many translation extensions
+    // This provides a single sentence-level translation
+    const response = await fetch(
+      `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${targetLang}&dt=t&q=${encodeURIComponent(text)}`
+    );
+    const data = await response.json();
+    
+    // The API returns an array of arrays, we join them to get the full translation
+    // data[0] contains the translation segments
+    if (data && data[0]) {
+      return data[0].map((segment: any) => segment[0]).join("");
+    }
+    return text;
+  } catch (error) {
+    console.error("Translation API error:", error);
+    return text; // Fallback to original text if API fails
+  }
+};
+
+const BATCH_DELAY_SECONDS = 2;
+
 const SIMULATION_PHRASES = [
   "Hello student please help",
   "Thank you for the book",
@@ -578,8 +602,6 @@ const HONORIFIC_PRONOUNS: Record<string, Record<string, string>> = {
    bn: { "you": "আপনি", "he": "তিনি", "she": "তিনি" }
 };
 
-const BATCH_DELAY_SECONDS = 2;
-
 // Subject-Verb Agreement Logic
 const VERB_AGREEMENT_RULES: Record<string, Record<string, Record<string, string>>> = {
    ta: {
@@ -932,7 +954,7 @@ export default function LiveTranslation() {
     return () => clearInterval(interval);
   }, [isRecording, currentChunk, useSimulation, targetLang, lastProcessedText]);
 
-  const processChunk = () => {
+  const processChunk = async () => {
     if (!currentChunk && !useSimulation) return;
     
     // Check if the current chunk is the same as the last processed one
@@ -940,211 +962,37 @@ export default function LiveTranslation() {
     if (currentChunk.trim() === lastProcessedText.trim() && !useSimulation) return;
 
     setIsProcessing(true);
-    setAiContext("Analyzing context...");
+    setAiContext("Translating...");
     
-    setTimeout(() => {
-       setAiContext("Applying slang & grammar...");
-    }, 200);
-
-    setTimeout(() => {
+    // Slight delay to allow for complete sentence capture
+    setTimeout(async () => {
        let textToTranslate = currentChunk;
        
        if (useSimulation) {
-         textToTranslate = SIMULATION_PHRASES[Math.floor(Math.random() * SIMULATION_PHRASES.length)];
+         // Fallback simulation phrases if needed, but prefer real translation
+         const simPhrases = [
+            "Hello, we are from Coimbatore.",
+            "I am going to the market.",
+            "Where is the hospital?",
+            "Can you help me please?",
+            "I want to drink water."
+         ];
+         textToTranslate = simPhrases[Math.floor(Math.random() * simPhrases.length)];
          setTranscript(textToTranslate); 
        }
 
-       // 1. Try exact match in simulation phrases
-       const langDict = MOCK_TRANSLATIONS[targetLang] || {};
-       // Normalize text for matching (trim, lowercase, remove punctuation)
-       const normalizedInput = textToTranslate.toLowerCase().trim().replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g,"");
+       // --- NEW SINGLE API CALL TRANSLATION LOGIC ---
+       // Completely replaces the old word-by-word splitting and dictionaries
        
-       // Find matching simulation phrase key
-       const matchingKey = Object.keys(langDict).find(key => 
-         key.toLowerCase().replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g,"") === normalizedInput ||
-         normalizedInput.includes(key.toLowerCase().replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g,""))
-       );
-
-       let finalTranslation = "";
-
-       // NEW: Pattern Matching for Contextual Translation
-       let patternMatch = false;
-       const patterns = SENTENCE_PATTERNS["en"] || [];
-       
-       if (!matchingKey) {
-          for (const p of patterns) {
-             const match = textToTranslate.match(p.pattern);
-             if (match && p.templates[targetLang]) {
-                // Replace placeholders $1, $2 with translated variables if possible
-                let translatedVar = match[1];
-                
-                // Try to translate the variable part specifically (e.g. city name)
-                const wordDict = WORD_DICTIONARY[targetLang] || {};
-                const varLower = translatedVar.toLowerCase().trim();
-                
-                if (wordDict[varLower]) {
-                   translatedVar = wordDict[varLower];
-                }
-
-                finalTranslation = p.templates[targetLang].replace("$1", translatedVar);
-                patternMatch = true;
-                break;
-             }
-          }
-       }
-
-       if (matchingKey) {
-         finalTranslation = langDict[matchingKey];
-       } else if (patternMatch) {
-          // Already set in loop
-       } else {
-         // 2. Grammar & Slang-Aware Translation
-         const wordDict = WORD_DICTIONARY[targetLang] || {};
-         const charMap = CHAR_MAPS[targetLang] || {};
-         const slangDict = SLANG_MAPPINGS[targetLang] || {};
-
-         // Use a more robust word splitting that preserves multi-word phrases if possible
-         // For now, we manually check for specific multi-word phrases we know are in our dictionary
-         // This is a simple "greedy match" attempt
-         let processedText = textToTranslate.toLowerCase();
-         
-         // Pre-process known multi-word entities
-         // This is a simple hack to ensure "new york" stays together if it's in the dict
-         const multiWordKeys = Object.keys(wordDict).filter(k => k.includes(" "));
-         
-         // We'll replace them with a temporary token to prevent splitting
-         const tokenMap: Record<string, string> = {};
-         multiWordKeys.forEach((key, index) => {
-            if (processedText.includes(key)) {
-               const token = `__TOKEN_${index}__`;
-               tokenMap[token] = key;
-               processedText = processedText.replace(new RegExp(key, 'g'), token);
-            }
-         });
-
-         const words = processedText.split(" ");
-         
-         // --- CONTEXT & HONORIFIC ENGINE ---
-         const hasHonorific = words.some(w => HONORIFIC_MARKERS.includes(w.replace(/[.,]/g, "")));
-         const honorificMap = HONORIFIC_PRONOUNS[targetLang] || {};
-
-         // --- ADVANCED GRAMMAR ENGINE ---
-         const isIndianLang = ['hi', 'bn', 'ta', 'te', 'mr', 'gu', 'kn', 'ml'].includes(targetLang);
-         
-         let reorderedWords = [...words];
-
-         if (isIndianLang) {
-            // Rule 0: Apply Honorifics (Formal Pronouns)
-            if (hasHonorific) {
-               reorderedWords = reorderedWords.map(w => {
-                  const cleanW = w.replace(/[.,]/g, "");
-                  if (honorificMap[cleanW]) {
-                     return honorificMap[cleanW]; // Swap "you" -> "aap", etc.
-                  }
-                  return w;
-               });
-            }
-
-            // Rule 0.5: Subject-Verb Agreement Check (Before Reordering)
-            // Identify Subject (I, We, You, etc.)
-            const subject = reorderedWords.find(w => ["i", "we", "you", "he", "she", "it", "they"].includes(w.toLowerCase().replace(/[.,]/g, "")));
-            
-            if (subject) {
-               const cleanSub = subject.toLowerCase().replace(/[.,]/g, "");
-               // Map verbs like "am", "is", "are" based on subject
-               const agreementRules = VERB_AGREEMENT_RULES[targetLang];
-               if (agreementRules) {
-                  reorderedWords = reorderedWords.map(w => {
-                     const cleanW = w.toLowerCase().replace(/[.,]/g, "");
-                     if (["am", "is", "are"].includes(cleanW)) {
-                        if (agreementRules[cleanW] && agreementRules[cleanW][cleanSub]) {
-                           return agreementRules[cleanW][cleanSub];
-                        }
-                     }
-                     return w;
-                  });
-               }
-            }
-
-            // Rule 1: Postpositions (Swap Preposition + Noun -> Noun + Preposition)
-            // e.g., "from Delhi" -> "Delhi from" (which becomes "Delhi se")
-            for (let i = 0; i < reorderedWords.length - 1; i++) {
-               const word = reorderedWords[i].replace(/[.,]/g, "");
-               if (ENGLISH_PREPOSITIONS.includes(word)) {
-                  // Swap with next word
-                  const temp = reorderedWords[i];
-                  reorderedWords[i] = reorderedWords[i+1];
-                  reorderedWords[i+1] = temp;
-                  i++; // Skip next since we just swapped
-               }
-            }
-
-            // Rule 2: SOV Structure (Subject Object Verb)
-            // Move the first verb found to the end of the sentence
-            // Only if it's not already at the end
-            const verbIndex = reorderedWords.findIndex(w => ENGLISH_VERBS.includes(w.replace(/[.,]/g, "")));
-            if (verbIndex > 0 && verbIndex < reorderedWords.length - 1) {
-               const verb = reorderedWords[verbIndex];
-               reorderedWords.splice(verbIndex, 1); // remove verb
-               reorderedWords.push(verb); // add to end
-            }
-
-            // Rule 3: Question Handling (Move Question Word to End often in Dravidian)
-            // e.g. "Where is hospital" -> "Hospital where is" -> "Hospital where" (verb often implied or at end)
-            if (['ta', 'te', 'kn', 'ml'].includes(targetLang)) {
-               const qIndex = reorderedWords.findIndex(w => QUESTION_WORDS.includes(w.replace(/[.,]/g, "")));
-               if (qIndex === 0) { // If starts with question word
-                  const qWord = reorderedWords[qIndex];
-                  reorderedWords.splice(qIndex, 1);
-                  // Insert before the last word (usually verb) or at very end
-                  if (reorderedWords.length > 0) {
-                     reorderedWords.splice(reorderedWords.length - 1, 0, qWord);
-                  } else {
-                     reorderedWords.push(qWord);
-                  }
-               }
-            }
-         }
-         
-         const translatedWords = reorderedWords.map(w => {
-            let cleanW = w.replace(/[.,]/g, ""); // basic cleanup
-            
-            // Check if it's a token
-            if (tokenMap[cleanW]) {
-               cleanW = tokenMap[cleanW]; // Restore original phrase
-            }
-            
-            // Priority 1: Slang Mapping (for naturalness)
-            const slangKey = Object.keys(slangDict).find(k => cleanW === k || cleanW.includes(k));
-            if (slangKey) {
-              return slangDict[slangKey];
-            }
-
-            // Priority 2: Dictionary
-            const foundKey = Object.keys(wordDict).find(k => cleanW === k || cleanW.includes(k));
-            if (foundKey) {
-              return wordDict[foundKey];
-            }
-
-            // Priority 3: Mock Transliteration (Character Mapping) for unknown words
-            if (Object.keys(charMap).length > 0) {
-               return cleanW.split('').map(char => charMap[char] || char).join('');
-            }
-
-            // Fallback: Use original (Thanglish style)
-            return w; 
-         });
-         
-         finalTranslation = translatedWords.join(" ");
-       }
+       const finalTranslation = await translateText(textToTranslate, targetLang);
 
        setTranslation(finalTranslation);
        speakText(finalTranslation, targetLang); 
        
-       setLastProcessedText(textToTranslate); // Update last processed to prevent loop
+       setLastProcessedText(textToTranslate); 
        setIsProcessing(false);
        setAiContext("");
-    }, 600); // Slightly longer delay to simulate "thinking"
+    }, 600); 
   };
 
   // Recording Activation
