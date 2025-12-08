@@ -1,6 +1,6 @@
 import { Layout } from "@/components/layout";
 import { useState, useEffect, useRef } from "react";
-import { Mic, Pause, Volume2, Globe, Hand, Activity, Zap, Clock, VolumeX } from "lucide-react";
+import { Mic, Pause, Volume2, Globe, Hand, Activity, Zap, Clock, VolumeX, Sparkles, BrainCircuit } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
@@ -43,163 +43,205 @@ const SIMULATION_PHRASES = [
   "No drinking in school"
 ];
 
+// Slang and Fluency Mappings for Natural Human Speech
+const SLANG_MAPPINGS: Record<string, Record<string, string>> = {
+  hi: {
+    "hello": "नमस्ते जी", // More polite/natural
+    "friend": "yaar", // Very common slang
+    "yes": "haan ji", // Polite
+    "no": "naa", // Casual
+    "okay": "thik hai",
+    "stop": "bas karo",
+    "actually": "matlab", // Filler
+    "really": "sachi",
+    "money": "paisa waisa", // Echo word
+    "food": "khana wana" // Echo word
+  },
+  ta: {
+    "hello": "vanakkam ji",
+    "friend": "machi", // Slang
+    "yes": "aama", // Casual
+    "no": "illa pa", // Casual with filler
+    "okay": "sari",
+    "super": "sema", // Slang for great
+    "actually": "unmaiya",
+    "bro": "thala",
+    "stop": "niruthu pa"
+  },
+  fr: {
+    "yes": "ouais", // Casual
+    "no": "nan", // Casual
+    "money": "fric", // Slang
+    "friend": "pote", // Slang
+    "work": "boulot", // Slang
+    "eat": "bouffer", // Slang
+    "man": "mec"
+  },
+  es: {
+    "yes": "simón", // Slang (depends on region, general "yeah")
+    "friend": "amigo",
+    "money": "plata",
+    "ok": "vale"
+  }
+};
+
 // Enhanced Mock Translations with more Indian Languages
 // Used for exact match simulation
 const MOCK_TRANSLATIONS: Record<string, Record<string, string>> = {
   fr: {
-    "Hello student please help": "Bonjour étudiant s'il vous plaît aider",
-    "Thank you for the book": "Merci pour le livre",
-    "Yes I eat with family": "Oui je mange en famille",
-    "No drinking in school": "Pas de boisson à l'école"
+    "Hello student please help": "Bonjour l'étudiant, un coup de main s'il te plaît ?",
+    "Thank you for the book": "Merci bien pour le bouquin",
+    "Yes I eat with family": "Ouais, je mange en famille",
+    "No drinking in school": "Pas le droit de boire à l'école, hein"
   },
   es: {
-    "Hello student please help": "Hola estudiante por favor ayuda",
-    "Thank you for the book": "Gracias por el libro",
-    "Yes I eat with family": "Sí, como con la familia",
-    "No drinking in school": "No beber en la escuela"
+    "Hello student please help": "Hola estudiante, échame una mano porfa",
+    "Thank you for the book": "Gracias por el libro, muy amable",
+    "Yes I eat with family": "Sí, estoy comiendo con la familia",
+    "No drinking in school": "Oye, no se puede beber en la escuela"
   },
   hi: {
-     "Hello student please help": "नमस्ते छात्र कृपया मदद करें",
-     "Thank you for the book": "किताब के लिए धन्यवाद",
-     "Yes I eat with family": "हां, मैं परिवार के साथ खाता हूं",
-     "No drinking in school": "स्कूल में पीना मना है"
+     "Hello student please help": "नमस्ते बेटा, जरा मदद करना प्लीज",
+     "Thank you for the book": "किताब के लिए बहुत शुक्रिया यार",
+     "Yes I eat with family": "हां जी, मैं फैमिली के साथ खाना खा रहा हूं",
+     "No drinking in school": "अरे, स्कूल में पीना मना है भाई"
   },
   bn: { 
-     "Hello student please help": "হ্যালো ছাত্র দয়া করে সাহায্য করুন",
-     "Thank you for the book": "বইটির জন্য ধন্যবাদ",
-     "Yes I eat with family": "হ্যাঁ আমি পরিবারের সাথে খাই",
-     "No drinking in school": "স্কুলে পান করা যাবে না"
+     "Hello student please help": "হ্যালো ছাত্র, একটু সাহায্য করবে প্লিজ?",
+     "Thank you for the book": "বইটার জন্য অনেক ধন্যবাদ দাদা",
+     "Yes I eat with family": "হ্যাঁ, আমি পরিবারের সাথেই খাচ্ছি",
+     "No drinking in school": "শোনো, স্কুলে পান করা একদম বারণ"
   },
   ta: { 
-     "Hello student please help": "வணக்கம் மாணவர் தயவுசெய்து உதவுங்கள்",
-     "Thank you for the book": "புத்தகத்திற்கு நன்றி",
-     "Yes I eat with family": "ஆம் நான் குடும்பத்துடன் சாப்பிடுகிறேன்",
-     "No drinking in school": "பள்ளியில் குடிக்கக்கூடாது"
+     "Hello student please help": "வணக்கம் பா, கொஞ்சம் உதவி பண்ணுங்க",
+     "Thank you for the book": "புத்தகத்திற்கு ரொம்ப நன்றி மச்சி",
+     "Yes I eat with family": "ஆமா, நான் குடும்பத்தோட சாப்பிடுறேன்",
+     "No drinking in school": "ஏய், பள்ளியில குடிக்க கூடாது பா"
   },
   te: { 
-     "Hello student please help": "హలో విద్యార్థి దయచేసి సహాయం చేయండి",
-     "Thank you for the book": "పుస్తకానికి ధన్యవాదాలు",
-     "Yes I eat with family": "అవును నేను కుటుంబంతో తింటాను",
-     "No drinking in school": "పాఠశాలలో తాగకూడదు"
+     "Hello student please help": "హలో బాబు, కాస్త సహాయం చేస్తావా",
+     "Thank you for the book": "పుస్తకానికి చాలా థాంక్స్ అండి",
+     "Yes I eat with family": "అవును, నేను కుటుంబంతో తింటున్నాను",
+     "No drinking in school": "ఏయ్, స్కూల్లో తాగకూడదు బాబు"
   },
   mr: { 
-     "Hello student please help": "नमस्कार विद्यार्थी कृपया मदत करा",
-     "Thank you for the book": "पुस्तकाबद्दल धन्यवाद",
-     "Yes I eat with family": "होय मी कुटुंबासह जेवतो",
-     "No drinking in school": "शाळेत मद्यपान करण्यास मनाई आहे"
+     "Hello student please help": "नमस्कार, जरा मदत करा ना प्लीज",
+     "Thank you for the book": "पुस्तकाबद्दल लई भारी वाटलं, धन्यवाद",
+     "Yes I eat with family": "हो, मी फॅमिली सोबत जेवतोय",
+     "No drinking in school": "अरे, शाळेत प्यायचं नाही बरं का"
   },
   gu: { 
-     "Hello student please help": "નમસ્તે વિદ્યાર્થી કૃપા કરીને મદદ કરો",
-     "Thank you for the book": "પુસ્તક માટે આભાર",
-     "Yes I eat with family": "હા હું પરિવાર સાથે જમું છું",
-     "No drinking in school": "શાળામાં પીવાની મનાઈ છે"
+     "Hello student please help": "નમસ્તે, જરા મદદ કરશો પ્લીઝ?",
+     "Thank you for the book": "ચોપડી માટે બહુ આભાર હો",
+     "Yes I eat with family": "હા, હું પરિવાર સાથે જમું છું",
+     "No drinking in school": "જો ભાઈ, નિશાળમાં પીવાની મનાઈ છે"
   },
   kn: { 
-     "Hello student please help": "ನಮಸ್ಕಾರ ವಿದ್ಯಾರ್ಥಿ ದಯವಿಟ್ಟು ಸಹಾಯ ಮಾಡಿ",
-     "Thank you for the book": "ಪುಸ್ತಕಕ್ಕಾಗಿ ಧನ್ಯವಾದಗಳು",
-     "Yes I eat with family": "ಹೌದು ನಾನು ಕುಟುಂಬದೊಂದಿಗೆ ಊಟ ಮಾಡುತ್ತೇನೆ",
-     "No drinking in school": "ಶಾಲೆಯಲ್ಲಿ ಕುಡಿಯಬಾರದು"
+     "Hello student please help": "ನಮಸ್ಕಾರ, ಸ್ವಲ್ಪ ಸಹಾಯ ಮಾಡಿ ಪ್ಲೀಸ್",
+     "Thank you for the book": "ಪುಸ್ತಕಕ್ಕಾಗಿ ತುಂಬಾ ಥ್ಯಾಂಕ್ಸ್",
+     "Yes I eat with family": "ಹೌದು, ನಾನು ಫ್ಯಾಮಿಲಿ ಜೊತೆ ಊಟ ಮಾಡ್ತಿದ್ದೀನಿ",
+     "No drinking in school": "ರೀ, ಶಾಲೆಯಲ್ಲಿ ಕುಡಿಯೋದು ಬೇಡ"
   },
   ml: { 
-     "Hello student please help": "ഹലോ വിദ്യാർത്ഥി ദയവായി സഹായിക്കൂ",
-     "Thank you for the book": "പുസ്തകത്തിന് നന്ദി",
-     "Yes I eat with family": "അതെ ഞാൻ കുടുംബത്തോടൊപ്പം ഭക്ഷണം കഴിക്കുന്നു",
-     "No drinking in school": "സ്കൂളിൽ മദ്യപാനം പാടില്ല"
+     "Hello student please help": "ഹലോ, ഒന്ന് സഹായിക്കാമോ പ്ലീസ്?",
+     "Thank you for the book": "പുസ്തകത്തിന് ഒത്തിരി നന്ദി കേട്ടോ",
+     "Yes I eat with family": "അതെ, ഞാൻ വീട്ടുകാരുടെ കൂടെ കഴിക്കുകയാണ്",
+     "No drinking in school": "എടാ, സ്കൂളിൽ കുടിക്കാൻ പാടില്ല"
   }
 };
 
 // Simple phonetic char map for mock transliteration of unknown words
 const CHAR_MAPS: Record<string, Record<string, string>> = {
   hi: { a:'अ', b:'ब', c:'क', d:'ड', e:'ए', f:'फ', g:'ग', h:'ह', i:'इ', j:'ज', k:'क', l:'ल', m:'म', n:'न', o:'ओ', p:'प', q:'क', r:'र', s:'स', t:'ट', u:'उ', v:'व', w:'व', x:'क्स', y:'य', z:'ज' },
-  bn: { a:'অ', b:'ব', c:'ক', d:'ড', e:'এ', f:'ফ', g:'গ', h:'হ', i:'ই', j:'জ', k:'ক', l:'ল', m:'ম', n:'ন', o:'ও', p:'প', q:'क', r:'র', s:'ஸ', t:'ট', u:'উ', v:'ভ', w:'ও', x:'ক্স', y:'য', z:'জ' },
+  bn: { a:'অ', b:'ব', c:'ক', d:'ড', e:'এ', f:'ফ', g:'গ', h:'হ', i:'ই', j:'জ', k:'ক', l:'ল', m:'ম', n:'ন', o:'ও', p:'প', q:'ক', r:'র', s:'ஸ', t:'ট', u:'উ', v:'ভ', w:'ও', x:'ক্স', y:'য', z:'জ' },
   ta: { a:'அ', b:'ப', c:'க', d:'ட', e:'எ', f:'ப', g:'க', h:'ஹ', i:'இ', j:'ஜ', k:'க', l:'ல', m:'ம', n:'ந', o:'ஒ', p:'ப', q:'க', r:'ர', s:'ஸ', t:'ட', u:'உ', v:'வ', w:'வ', x:'க்ஸ்', y:'ய', z:'ஜ' },
   te: { a:'అ', b:'బ', c:'క', d:'డ', e:'ఎ', f:'ఫ', g:'గ', h:'హ', i:'ఇ', j:'జ', k:'క', l:'ల', m:'మ', n:'న', o:'ఒ', p:'ప', q:'క', r:'ర', s:'స', t:'ట', u:'ఉ', v:'వ', w:'వ', x:'క్స్', y:'య', z:'జ' },
   mr: { a:'अ', b:'ब', c:'क', d:'ड', e:'ए', f:'फ', g:'ग', h:'ह', i:'इ', j:'ज', k:'क', l:'ल', m:'म', n:'न', o:'ओ', p:'प', q:'क', r:'र', s:'स', t:'ट', u:'उ', v:'व', w:'व', x:'क्स', y:'य', z:'ज' },
   gu: { a:'અ', b:'બ', c:'ક', d:'ડ', e:'એ', f:'ફ', g:'ગ', h:'હ', i:'ઇ', j:'જ', k:'ક', l:'લ', m:'મ', n:'ન', o:'ઓ', p:'પ', q:'ક', r:'ર', s:'સ', t:'ટ', u:'ઉ', v:'વ', w:'વ', x:'క్స్', y:'ય', z:'ઝ' },
   kn: { a:'ಅ', b:'ಬ', c:'ಕ', d:'ಡ', e:'ಎ', f:'ಫ', g:'ಗ', h:'ಹ', i:'ಇ', j:'ಜ', k:'ಕ', l:'ಲ', m:'ಮ', n:'ನ', o:'ಒ', p:'ಪ', q:'ಕ', r:'ರ', s:'ಸ', t:'ಟ', u:'ಉ', v:'ವ', w:'ವ', x:'ಕ್ಸ್', y:'ಯ', z:'ಜ' },
-  ml: { a:'അ', b:'ബ', c:'ക', d:'ഡ', e:'എ', f:'ഫ', g:'ഗ', h:'ഹ', i:'ഇ', j:'ജ', k:'ക', l:'ല', m:'മ', n:'ന', o:'ഒ', p:'പ', q:'ക', r:'ര', s:'സ', t:'ട', u:'ഉ', v:'വ', w:'വ', x:'ക്സ്', y:'യ', z:'ജ' }
+  ml: { a:'അ', b:'ബ', c:'ക', d:'ഡ', e:'എ', f:'ഫ', g:'ഗ', h:'ഹ', i:'ഇ', j:'ജ', k:'ക', l:'ല', m:'മ', n:'ന', o:'ഒ', p:'പ', q:'ക', r:'ര', s:'സ', t:'ട', u:'ഉ', v:'వ', w:'వ', x:'ക്സ്', y:'യ', z:'ജ' }
 };
 
 // Expanded dictionary for common words to simulate better meaning translation
 const WORD_DICTIONARY: Record<string, Record<string, string>> = {
   hi: { 
-    "hello": "नमस्ते", "student": "छात्र", "book": "किताब", "thank": "धन्यवाद", "you": "आप", "yes": "हाँ", "no": "नहीं", "please": "कृपया", "help": "मदद", "eat": "खाना", "drink": "पीना", "family": "परिवार", "school": "स्कूल",
-    "go": "जाओ", "come": "आओ", "see": "देखो", "look": "देखो", "want": "चाहते", "need": "जरूरत", "love": "प्यार", "like": "पसंद",
-    "home": "घर", "water": "पानी", "food": "खाना", "friend": "दोस्त", "teacher": "शिक्षक", "money": "पैसा", "time": "समय", "day": "दिन", "night": "रात",
-    "i": "मैं", "he": "वह", "she": "वह", "we": "हम", "they": "वे", "good": "अच्छा", "bad": "बुरा", "happy": "खुश", "sad": "दुखी", "big": "बड़ा", "small": "छोटा",
-    "my": "मेरा", "your": "तुम्हारा", "our": "हमारा", "where": "कहाँ", "what": "क्या", "why": "क्यों", "how": "कैसे", "is": "है", "are": "हैं", "am": "हूँ", "was": "था", "were": "थे",
-    "will": "होगा", "can": "सकते", "father": "पिता", "mother": "माँ", "brother": "भाई", "sister": "बहन", "language": "भाषा", "meaning": "अर्थ", "word": "शब्द"
+    "hello": "नमस्ते", "student": "छात्र", "book": "किताब", "thank": "शुक्रिया", "you": "आप", "yes": "हाँ जी", "no": "ना", "please": "प्लीज", "help": "मदद", "eat": "खाना", "drink": "पीना", "family": "परिवार", "school": "स्कूल",
+    "go": "चलो", "come": "आ जाओ", "see": "देखो", "look": "देखो", "want": "चाहिये", "need": "जरूरत", "love": "प्यार", "like": "पसंद",
+    "home": "घर", "water": "पानी", "food": "खाना", "friend": "दोस्त", "teacher": "गुरुजी", "money": "पैसा", "time": "वक़्त", "day": "दिन", "night": "रात",
+    "i": "मैं", "he": "वो", "she": "वो", "we": "हम लोग", "they": "वे", "good": "बढ़िया", "bad": "बेकार", "happy": "खुश", "sad": "उदास", "big": "बड़ा", "small": "छोटा",
+    "my": "मेरा", "your": "आपका", "our": "हमारा", "where": "किधर", "what": "क्या", "why": "क्यूँ", "how": "कैसे", "is": "है", "are": "हैं", "am": "हूँ", "was": "था", "were": "थे",
+    "will": "होगा", "can": "सकते", "father": "पापा", "mother": "माँ", "brother": "भैया", "sister": "दीदी", "language": "भाषा", "meaning": "मतलब", "word": "लफ्ज़"
   },
   fr: { 
-    "hello": "bonjour", "student": "étudiant", "book": "livre", "thank": "merci", "you": "vous", "yes": "oui", "no": "non", "please": "s'il vous plaît", "help": "aider", "eat": "manger", "drink": "boire", "family": "famille", "school": "école",
-    "go": "aller", "come": "venir", "see": "voir", "look": "regarder", "want": "vouloir", "need": "besoin", "love": "aimer", "like": "aimer",
-    "home": "maison", "water": "eau", "food": "nourriture", "friend": "ami", "teacher": "enseignant", "money": "argent", "time": "temps", "day": "jour", "night": "nuit",
-    "i": "je", "he": "il", "she": "elle", "we": "nous", "they": "ils", "good": "bon", "bad": "mauvais", "happy": "heureux", "sad": "triste", "big": "grand", "small": "petit",
-    "my": "mon", "your": "votre", "our": "notre", "where": "où", "what": "quoi", "why": "pourquoi", "how": "comment", "is": "est", "are": "sont", "am": "suis",
-    "will": "sera", "can": "pouvez", "father": "père", "mother": "mère", "brother": "frère", "sister": "sœur", "language": "langue", "meaning": "sens", "word": "mot"
+    "hello": "salut", "student": "étudiant", "book": "bouquin", "thank": "cimer", "you": "toi", "yes": "ouais", "no": "nan", "please": "s'te plaît", "help": "coup de main", "eat": "bouffer", "drink": "boire", "family": "famille", "school": "bahut",
+    "go": "y aller", "come": "viens", "see": "voir", "look": "regarder", "want": "veux", "need": "besoin", "love": "kiffer", "like": "aimer",
+    "home": "baraque", "water": "flotte", "food": "bouffe", "friend": "pote", "teacher": "prof", "money": "fric", "time": "temps", "day": "jour", "night": "nuit",
+    "i": "je", "he": "il", "she": "elle", "we": "on", "they": "ils", "good": "cool", "bad": "nul", "happy": "content", "sad": "triste", "big": "grand", "small": "petit",
+    "my": "mon", "your": "ton", "our": "notre", "where": "où", "what": "quoi", "why": "pourquoi", "how": "comment", "is": "est", "are": "sont", "am": "suis",
+    "will": "sera", "can": "peux", "father": "daron", "mother": "daronne", "brother": "frérot", "sister": "sœurette", "language": "langue", "meaning": "sens", "word": "mot"
   },
   es: { 
-    "hello": "hola", "student": "estudiante", "book": "libro", "thank": "gracias", "you": "tú", "yes": "sí", "no": "no", "please": "por favor", "help": "ayuda", "eat": "comer", "drink": "beber", "family": "familia", "school": "escuela",
+    "hello": "buenas", "student": "estudiante", "book": "libro", "thank": "gracias", "you": "tú", "yes": "simón", "no": "nel", "please": "porfa", "help": "ayuda", "eat": "comer", "drink": "beber", "family": "familia", "school": "cole",
     "go": "ir", "come": "venir", "see": "ver", "look": "mirar", "want": "querer", "need": "necesitar", "love": "amar", "like": "gustar",
-    "home": "casa", "water": "agua", "food": "comida", "friend": "amigo", "teacher": "maestro", "money": "dinero", "time": "tiempo", "day": "día", "night": "noche",
-    "i": "yo", "he": "él", "she": "ella", "we": "nosotros", "they": "ellos", "good": "bueno", "bad": "malo", "happy": "feliz", "sad": "triste", "big": "grande", "small": "pequeño",
+    "home": "casa", "water": "agua", "food": "comida", "friend": "compadre", "teacher": "profe", "money": "plata", "time": "tiempo", "day": "día", "night": "noche",
+    "i": "yo", "he": "él", "she": "ella", "we": "nosotros", "they": "ellos", "good": "chido", "bad": "malo", "happy": "feliz", "sad": "triste", "big": "grande", "small": "chico",
     "my": "mi", "your": "tu", "our": "nuestro", "where": "dónde", "what": "qué", "why": "por qué", "how": "cómo", "is": "es", "are": "son", "am": "soy",
-    "will": "será", "can": "puedes", "father": "padre", "mother": "madre", "brother": "hermano", "sister": "hermana", "language": "idioma", "meaning": "significado", "word": "palabra"
+    "will": "será", "can": "puedes", "father": "papá", "mother": "mamá", "brother": "hermano", "sister": "hermana", "language": "idioma", "meaning": "significado", "word": "palabra"
   },
   bn: { 
-    "hello": "হ্যালো", "student": "ছাত্র", "book": "বই", "thank": "ধন্যবাদ", "yes": "হ্যাঁ", "no": "না", "school": "স্কুল", "please": "দয়া করে", "help": "সাহায্য",
-    "go": "যাও", "come": "এসো", "water": "জল", "food": "খাবার", "home": "বাড়ি", "friend": "বন্ধু", "love": "ভালোবাসা", "good": "ভালো", "bad": "খারাপ",
-    "i": "আমি", "you": "তুমি", "he": "সে", "she": "সে", "we": "আমরা", "they": "তারা", "my": "আমার", "your": "তোমার", "is": "হয়", "are": "হয়",
-    "father": "বাবা", "mother": "মা", "brother": "ভাই", "sister": "বোন", "language": "ভাষা", "meaning": "অর্থ", "word": "শব্দ"
+    "hello": "নমস্কার", "student": "ছাত্র", "book": "বই", "thank": "ধন্যবাদ", "yes": "হ্যাঁ গো", "no": "উঁহু", "school": "ইস্কুল", "please": "প্লিজ", "help": "হেল্প",
+    "go": "যাও", "come": "এসো", "water": "জল", "food": "খাবার-দাবার", "home": "বাড়ি", "friend": "বন্ধু", "love": "ভালোবাসা", "good": "ফাটাফাটি", "bad": "বাজে",
+    "i": "আমি", "you": "তুমি", "he": "সে", "she": "সে", "we": "আমরা", "they": "ওরা", "my": "আমার", "your": "তোমার", "is": "হয়", "are": "হয়",
+    "father": "বাবা", "mother": "মা", "brother": "দাদা", "sister": "দিদি", "language": "ভাষা", "meaning": "মানে", "word": "শব্দ"
   },
   ta: { 
-    "hello": "வணக்கம்", "student": "மாணவர்", "book": "புத்தகம்", "thank": "நன்றி", "yes": "ஆம்", "no": "இல்லை", "school": "பள்ளி", "please": "தயவுசெய்து", "help": "உதவி",
-    "go": "செல்", "come": "வா", "water": "தண்ணீர்", "food": "உணவு", "home": "வீடு", "friend": "நண்பன்", "love": "அன்பு", "good": "நல்ல", "bad": "கெட்ட",
-    "i": "நான்", "you": "நீ", "he": "அவன்", "she": "அவள்", "we": "நாங்கள்", "they": "அவர்கள்", "my": "என்", "your": "உன்",
-    "is": "இருக்கிறது", "are": "இருக்கிறார்கள்", "was": "இருந்தது", "were": "இருந்தார்கள்", "will": "இருக்கும்",
-    "have": "வேண்டும்", "has": "உள்ளது", "had": "இருந்தது", "do": "செய்", "does": "செய்கிறது", "did": "செய்தது",
-    "can": "முடியும்", "could": "முடியும்", "would": "வேண்டும்", "should": "வேண்டும்", "must": "வேண்டும்",
-    "morning": "காலை", "afternoon": "மதியம்", "evening": "மாலை", "night": "இரவு", "today": "இன்று", "tomorrow": "நாளை", "yesterday": "நேற்று",
-    "beautiful": "அழகான", "happy": "மகிழ்ச்சியான", "sad": "சோகமான", "angry": "கோபமான", "tired": "சோர்வாக",
-    "big": "பெரிய", "small": "சிறிய", "new": "புதிய", "old": "பழைய", "hot": "சூடான", "cold": "குளிர்ச்சியான",
-    "father": "அப்பா", "mother": "அம்மா", "brother": "சகோதரன்", "sister": "சகோதரி", "son": "மகன்", "daughter": "மகள்",
-    "work": "வேலை", "study": "படிப்பு", "play": "விளையாட்டு", "sleep": "தூக்கம்", "run": "ஓடு", "walk": "நட",
-    "listen": "கேள்", "speak": "பேசு", "read": "வாசி", "write": "எழுது", "learn": "கற்றுக்கொள்", "teach": "கற்பி",
-    "fluency": "சரளமாக", "fluent": "சரளமாக", "language": "மொழி", "english": "ஆங்கிலம்", "meaning": "பொருள்", "word": "வார்த்தை",
-    "what": "என்ன", "where": "எங்கே", "why": "ஏன்", "how": "எப்படி", "who": "யார்", "when": "எப்போது",
+    "hello": "வணக்கம் பா", "student": "மாணவர்", "book": "புத்தகம்", "thank": "நன்றி மச்சி", "yes": "ஆமா", "no": "இல்ல பா", "school": "பள்ளி", "please": "கொஞ்சம்", "help": "உதவி",
+    "go": "போ", "come": "வா", "water": "தண்ணி", "food": "சாப்பாடு", "home": "வீடு", "friend": "மச்சி", "love": "லவ்", "good": "செம", "bad": "மோசம்",
+    "i": "நான்", "you": "நீ", "he": "அவன்", "she": "அவ", "we": "நம்ம", "they": "அவங்க", "my": "என்", "your": "உன்",
+    "is": "இருக்கு", "are": "இருக்காங்க", "was": "இருந்தது", "were": "இருந்தாங்க", "will": "இருக்கும்",
+    "have": "வேணும்", "has": "இருக்கு", "had": "இருந்தது", "do": "பண்ணு", "does": "பண்ணுது", "did": "பண்ணுச்சு",
+    "can": "முடியும்", "could": "முடியும்", "would": "வேணும்", "should": "வேணும்", "must": "கண்டிப்பா",
+    "morning": "காலை", "afternoon": "மதியம்", "evening": "சாயங்காலம்", "night": "ராத்திரி", "today": "இன்னிக்கு", "tomorrow": "நாளைக்கு", "yesterday": "நேத்து",
+    "beautiful": "அழகா", "happy": "ஜாலியா", "sad": "சோகமா", "angry": "கோபமா", "tired": "டயர்டா",
+    "big": "பெருசா", "small": "சின்னதா", "new": "புதுசா", "old": "பழசா", "hot": "சூடா", "cold": "ஜில்லுனு",
+    "father": "அப்பா", "mother": "அம்மா", "brother": "அண்ணா", "sister": "அக்கா", "son": "பையன்", "daughter": "பொண்ணு",
+    "work": "வேலை", "study": "படிப்பு", "play": "விளையாடு", "sleep": "தூங்கு", "run": "ஓடு", "walk": "நட",
+    "listen": "கேளு", "speak": "பேசு", "read": "படி", "write": "எழுது", "learn": "கத்துக்கோ", "teach": "சொல்லிக்கொடு",
+    "fluency": "சரளமா", "fluent": "சூப்பரா", "language": "மொழி", "english": "இங்கிலீஷ்", "meaning": "அர்த்தம்", "word": "வார்த்தை",
+    "what": "என்ன", "where": "எங்க", "why": "ஏன்", "how": "எப்படி", "who": "யாரு", "when": "எப்போ",
     // Thanglish / Conversational fillers
-    "actually": "உண்மையில்", "basically": "அடிப்படையில்", "super": "சூப்பர்", "okay": "சரி", "correct": "சரி", "wrong": "தவறு",
-    "sorry": "மன்னிக்கவும்", "wait": "காத்திரு", "stop": "நிறுத்து", "start": "தொடங்கு"
+    "actually": "உண்மையா சொல்லணும்னா", "basically": "முக்கியமா", "super": "செம", "okay": "சரி பா", "correct": "கரெக்ட்", "wrong": "தப்பு",
+    "sorry": "சாரி பா", "wait": "இரும்மா", "stop": "நிறுத்து", "start": "ஆரம்பி"
   },
   te: { 
-    "hello": "హలో", "student": "విద్యార్థి", "book": "పుస్తకం", "thank": "ధన్యవాదాలు", "yes": "అవును", "no": "వద్దు", "school": "పాఠశాల", "please": "దయచేసి", "help": "సహాయం",
-    "go": "వెళ్ళు", "come": "రా", "water": "నీరు", "food": "ఆహారం", "home": "ఇల్లు", "friend": "స్నేహితుడు", "love": "ప్రేమ", "good": "మంచి", "bad": "చెడు",
-    "i": "నేను", "you": "నువ్వు", "he": "అతను", "she": "ఆమె", "we": "మేము", "they": "వారు", "my": "నా", "your": "నీ",
-    "father": "నాన్న", "mother": "అమ్మ", "brother": "సోదరుడు", "sister": "సోదరి", "language": "భాష", "meaning": "అర్థం", "word": "పదం"
+    "hello": "హలో అండి", "student": "స్టూడెంట్", "book": "పుస్తకం", "thank": "థాంక్స్", "yes": "అవునండి", "no": "వద్దులే", "school": "బడి", "please": "ప్లీజ్", "help": "హెల్ప్",
+    "go": "వెళ్ళు", "come": "రా", "water": "నీళ్ళు", "food": "భోజనం", "home": "ఇల్లు", "friend": "దోస్త్", "love": "ప్రేమ", "good": "బాగుంది", "bad": "బాగోలేదు",
+    "i": "నేను", "you": "నువ్వు", "he": "అతను", "she": "ఆమె", "we": "మనం", "they": "వాళ్లు", "my": "నా", "your": "నీ",
+    "father": "నాన్న", "mother": "అమ్మ", "brother": "అన్నయ్య", "sister": "అక్క", "language": "భాష", "meaning": "అర్థం", "word": "పదం"
   },
   mr: { 
-    "hello": "नमस्कार", "student": "विद्यार्थी", "book": "पुस्तक", "thank": "धन्यवाद", "yes": "हो", "no": "नाही", "school": "शाळा", "please": "कृपया", "help": "मदत",
-    "go": "जा", "come": "ये", "water": "पाणी", "food": "अन्न", "home": "घर", "friend": "मित्र", "love": "प्रेम", "good": "चांगले", "bad": "वाईट",
-    "i": "मी", "you": "तू", "he": "तो", "she": "ती", "we": "आम्ही", "they": "ते", "my": "माझा", "your": "तुझा",
-    "father": "वडील", "mother": "आई", "brother": "भाऊ", "sister": "बहीण", "language": "भाषा", "meaning": "अर्थ", "word": "शब्द"
+    "hello": "नमस्कार", "student": "विद्यार्थी", "book": "पुस्तक", "thank": "आभारी आहे", "yes": "हो ना", "no": "नको", "school": "शाळा", "please": "जरा", "help": "मदत",
+    "go": "जा", "come": "ये", "water": "पाणी", "food": "जेवण", "home": "घर", "friend": "दोस्त", "love": "प्रेम", "good": "लय भारी", "bad": "बकवास",
+    "i": "मी", "you": "तू", "he": "तो", "she": "ती", "we": "आपण", "they": "ते", "my": "माझं", "your": "तुझं",
+    "father": "बाबा", "mother": "आई", "brother": "दादा", "sister": "ताई", "language": "भाषा", "meaning": "अर्थ", "word": "शब्द"
   },
   gu: { 
-    "hello": "નમસ્તે", "student": "વિદ્યાર્થી", "book": "પુસ્તક", "thank": "આભાર", "yes": "હા", "no": "ના", "school": "શાળા", "please": "કૃપા કરીને", "help": "મદદ",
-    "go": "જાઓ", "come": "આવો", "water": "પાણી", "food": "ખોરાક", "home": "ઘર", "friend": "મિત્ર", "love": "પ્રેમ", "good": "સારું", "bad": "ખરાબ",
-    "i": "હું", "you": "તમે", "he": "તે", "she": "તેણી", "we": "અમે", "they": "તેઓ", "my": "મારું", "your": "તમારું",
-    "father": "પિતા", "mother": "માતા", "brother": "ભાઈ", "sister": "બહેન", "language": "ભાષા", "meaning": "અર્થ", "word": "શબ્દ"
+    "hello": "કેમ છો", "student": "વિદ્યાર્થી", "book": "ચોપડી", "thank": "આભાર", "yes": "હા હો", "no": "ના રે", "school": "નિશાળ", "please": "જરા", "help": "મદદ",
+    "go": "જાઓ", "come": "આવો", "water": "પાણી", "food": "ખાવાનું", "home": "ઘર", "friend": "ભાઈબંધ", "love": "પ્રેમ", "good": "સરસ", "bad": "ખરાબ",
+    "i": "હું", "you": "તમે", "he": "એ", "she": "એ", "we": "આપણે", "they": "તેઓ", "my": "મારું", "your": "તમારું",
+    "father": "પપ્પા", "mother": "મમ્મી", "brother": "ભાઈ", "sister": "બેન", "language": "ભાષા", "meaning": "અર્થ", "word": "શબ્દ"
   },
   kn: { 
-    "hello": "ನಮಸ್ಕಾರ", "student": "ವಿದ್ಯಾರ್ಥಿ", "book": "ಪುಸ್ತಕ", "thank": "ಧನ್ಯವಾದಗಳು", "yes": "ಹೌದು", "no": "ಇಲ್ಲ", "school": "ಶಾಲೆ", "please": "ದಯವಿಟ್ಟು", "help": "ಸಹಾಯ",
-    "go": "ಹೋಗಿ", "come": "ಬನ್ನಿ", "water": "ನೀರು", "food": "ಆಹಾರ", "home": "ಮನೆ", "friend": "ಸ್ನೇಹಿತ", "love": "ಪ್ರೀತಿ", "good": "ಒಳ್ಳೆಯ", "bad": "ಕೆಟ್ಟ",
+    "hello": "ನಮಸ್ಕಾರ ರೀ", "student": "ವಿದ್ಯಾರ್ಥಿ", "book": "ಪುಸ್ತಕ", "thank": "ಥ್ಯಾಂಕ್ಸ್", "yes": "ಹೌದು ಕಣ್ರಿ", "no": "ಬೇಡ ಬಿಡಿ", "school": "ಶಾಲೆ", "please": "ಸ್ವಲ್ಪ", "help": "ಸಹಾಯ",
+    "go": "ಹೋಗಿ", "come": "ಬನ್ನಿ", "water": "ನೀರು", "food": "ಊಟ", "home": "ಮನೆ", "friend": "ದೋಸ್ತ", "love": "ಪ್ರೀತಿ", "good": "ಸಖತ್ತಾಗಿದೆ", "bad": "ಚೆನ್ನಾಗಿಲ್ಲ",
     "i": "ನಾನು", "you": "ನೀವು", "he": "ಅವನು", "she": "ಅವಳು", "we": "ನಾವು", "they": "ಅವರು", "my": "ನನ್ನ", "your": "ನಿಮ್ಮ",
-    "father": "ತಂದೆ", "mother": "ತಾಯಿ", "brother": "ಸಹೋದರ", "sister": "ಸಹೋದರಿ", "language": "ಭಾಷೆ", "meaning": "ಅರ್ಥ", "word": "ಪದ"
+    "father": "ಅಪ್ಪ", "mother": "ಅಮ್ಮ", "brother": "ಅಣ್ಣ", "sister": "ಅಕ್ಕ", "language": "ಭಾಷೆ", "meaning": "ಅರ್ಥ", "word": "ಪದ"
   },
   ml: { 
-    "hello": "ഹലോ", "student": "വിദ്യാർത്ഥി", "book": "പുസ്തകം", "thank": "നന്ദി", "yes": "അതെ", "no": "ഇല്ല", "school": "സ്കൂൾ", "please": "ദയവായി", "help": "സഹായിക്കൂ",
-    "go": "പോകൂ", "come": "വരൂ", "water": "വെള്ളം", "food": "ഭക്ഷണം", "home": "വീട്", "friend": "സുഹൃത്ത്", "love": "സ്നേഹം", "good": "നല്ല", "bad": "മോശം",
-    "i": "ഞാൻ", "you": "നീ", "he": "അവൻ", "she": "അവൾ", "we": "ഞങ്ങൾ", "they": "അവർ", "my": "എന്റെ", "your": "നിങ്ങളുടെ",
-    "father": "അച്ഛൻ", "mother": "അമ്മ", "brother": "സഹോദരൻ", "sister": "സഹോദരി", "language": "ഭാഷ", "meaning": "അർത്ഥം", "word": "വാക്ക്"
+    "hello": "ഹലോ", "student": "കുട്ടി", "book": "പുസ്തകം", "thank": "നന്ദി", "yes": "അതെ", "no": "വേണ്ട", "school": "സ്കൂൾ", "please": "ഒന്ന്", "help": "സഹായം",
+    "go": "പോകൂ", "come": "വരൂ", "water": "വെള്ളം", "food": "ഭക്ഷണം", "home": "വീട്", "friend": "ചങ്ങാതി", "love": "സ്നേഹം", "good": "കൊള്ളാം", "bad": "മോശം",
+    "i": "ഞാൻ", "you": "നീ", "he": "അവൻ", "she": "അവൾ", "we": "നമ്മൾ", "they": "അവർ", "my": "എന്റെ", "your": "നിങ്ങളുടെ",
+    "father": "അച്ഛൻ", "mother": "അമ്മ", "brother": "ചേട്ടൻ", "sister": "ചേച്ചി", "language": "ഭാഷ", "meaning": "അർത്ഥം", "word": "വാക്ക്"
   }
 };
 
@@ -222,6 +264,9 @@ export default function LiveTranslation() {
   const [currentChunk, setCurrentChunk] = useState("");
   const [timer, setTimer] = useState(BATCH_DELAY_SECONDS);
   const [isProcessing, setIsProcessing] = useState(false);
+
+  // AI Context State
+  const [aiContext, setAiContext] = useState<string>("");
 
   // Text-to-Speech Helper
   const speakText = (text: string, lang: string) => {
@@ -368,7 +413,12 @@ export default function LiveTranslation() {
     if (currentChunk.trim() === lastProcessedText.trim() && !useSimulation) return;
 
     setIsProcessing(true);
+    setAiContext("Analyzing context...");
     
+    setTimeout(() => {
+       setAiContext("Applying slang & grammar...");
+    }, 200);
+
     setTimeout(() => {
        let textToTranslate = currentChunk;
        
@@ -393,9 +443,11 @@ export default function LiveTranslation() {
        if (matchingKey) {
          finalTranslation = langDict[matchingKey];
        } else {
-         // 2. Grammar-Aware Translation
+         // 2. Grammar & Slang-Aware Translation
          const wordDict = WORD_DICTIONARY[targetLang] || {};
          const charMap = CHAR_MAPS[targetLang] || {};
+         const slangDict = SLANG_MAPPINGS[targetLang] || {};
+
          const words = textToTranslate.split(" ");
 
          // Basic Grammar Reordering for Indian Languages (SVO -> SOV attempt)
@@ -410,13 +462,20 @@ export default function LiveTranslation() {
          
          const translatedWords = processedWords.map(w => {
             const cleanW = w.toLowerCase().replace(/[.,]/g, "");
-            // A: Check Dictionary
+            
+            // Priority 1: Slang Mapping (for naturalness)
+            const slangKey = Object.keys(slangDict).find(k => cleanW === k || cleanW.includes(k));
+            if (slangKey) {
+              return slangDict[slangKey];
+            }
+
+            // Priority 2: Dictionary
             const foundKey = Object.keys(wordDict).find(k => cleanW === k || cleanW.includes(k));
             if (foundKey) {
               return wordDict[foundKey];
             }
 
-            // B: Mock Transliteration (Character Mapping) for unknown words
+            // Priority 3: Mock Transliteration (Character Mapping) for unknown words
             if (Object.keys(charMap).length > 0) {
                return cleanW.split('').map(char => charMap[char] || char).join('');
             }
@@ -433,7 +492,8 @@ export default function LiveTranslation() {
        
        setLastProcessedText(textToTranslate); // Update last processed to prevent loop
        setIsProcessing(false);
-    }, 400); 
+       setAiContext("");
+    }, 600); // Slightly longer delay to simulate "thinking"
   };
 
   // Recording Activation
@@ -575,10 +635,16 @@ export default function LiveTranslation() {
               </AnimatePresence>
             </div>
             {isProcessing && (
-               <div className="absolute inset-0 bg-white/80 backdrop-blur-sm flex items-center justify-center rounded-3xl">
-                  <div className="flex flex-col items-center gap-2">
-                     <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
-                     <span className="text-xs font-bold text-primary">Fine-tuning & Translating...</span>
+               <div className="absolute inset-0 bg-white/80 backdrop-blur-sm flex items-center justify-center rounded-3xl z-10">
+                  <div className="flex flex-col items-center gap-4">
+                     <div className="relative">
+                        <div className="w-16 h-16 border-4 border-primary/30 border-t-primary rounded-full animate-spin" />
+                        <BrainCircuit className="w-8 h-8 text-primary absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 animate-pulse" />
+                     </div>
+                     <div className="flex flex-col items-center">
+                        <span className="text-sm font-bold text-primary animate-pulse">{aiContext}</span>
+                        <span className="text-xs text-muted-foreground">Neural Translation Engine v2.0</span>
+                     </div>
                   </div>
                </div>
             )}
@@ -588,7 +654,7 @@ export default function LiveTranslation() {
           <div className="bg-primary/5 rounded-3xl p-6 shadow-sm border border-primary/10 relative flex flex-col gap-4">
             <div className="flex justify-between items-center w-full">
               <span className="text-xs font-bold uppercase tracking-wider text-primary flex items-center gap-2">
-                 Translated Output
+                 <Sparkles className="w-4 h-4" /> AI Translated Output
               </span>
               <Button
                  variant="ghost"
