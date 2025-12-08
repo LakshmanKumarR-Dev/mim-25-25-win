@@ -111,13 +111,13 @@ const MOCK_TRANSLATIONS: Record<string, Record<string, string>> = {
 // Simple phonetic char map for mock transliteration of unknown words
 const CHAR_MAPS: Record<string, Record<string, string>> = {
   hi: { a:'अ', b:'ब', c:'क', d:'ड', e:'ए', f:'फ', g:'ग', h:'ह', i:'इ', j:'ज', k:'क', l:'ल', m:'म', n:'न', o:'ओ', p:'प', q:'क', r:'र', s:'स', t:'ट', u:'उ', v:'व', w:'व', x:'क्स', y:'य', z:'ज' },
-  bn: { a:'অ', b:'ব', c:'ক', d:'ড', e:'এ', f:'ফ', g:'গ', h:'হ', i:'ই', j:'জ', k:'ক', l:'ল', m:'ম', n:'ন', o:'ও', p:'প', q:'ক', r:'র', s:'ஸ', t:'ট', u:'উ', v:'ভ', w:'ও', x:'ক্স', y:'য', z:'জ' },
+  bn: { a:'অ', b:'ব', c:'ক', d:'ড', e:'এ', f:'ফ', g:'গ', h:'হ', i:'ই', j:'জ', k:'ক', l:'ল', m:'ম', n:'ন', o:'ও', p:'প', q:'क', r:'র', s:'ஸ', t:'ট', u:'উ', v:'ভ', w:'ও', x:'ক্স', y:'য', z:'জ' },
   ta: { a:'அ', b:'ப', c:'க', d:'ட', e:'எ', f:'ப', g:'க', h:'ஹ', i:'இ', j:'ஜ', k:'க', l:'ல', m:'ம', n:'ந', o:'ஒ', p:'ப', q:'க', r:'ர', s:'ஸ', t:'ட', u:'உ', v:'வ', w:'வ', x:'க்ஸ்', y:'ய', z:'ஜ' },
   te: { a:'అ', b:'బ', c:'క', d:'డ', e:'ఎ', f:'ఫ', g:'గ', h:'హ', i:'ఇ', j:'జ', k:'క', l:'ల', m:'మ', n:'న', o:'ఒ', p:'ప', q:'క', r:'ర', s:'స', t:'ట', u:'ఉ', v:'వ', w:'వ', x:'క్స్', y:'య', z:'జ' },
   mr: { a:'अ', b:'ब', c:'क', d:'ड', e:'ए', f:'फ', g:'ग', h:'ह', i:'इ', j:'ज', k:'क', l:'ल', m:'म', n:'न', o:'ओ', p:'प', q:'क', r:'र', s:'स', t:'ट', u:'उ', v:'व', w:'व', x:'क्स', y:'य', z:'ज' },
-  gu: { a:'અ', b:'બ', c:'ક', d:'ડ', e:'એ', f:'ફ', g:'ગ', h:'હ', i:'ઇ', j:'જ', k:'ક', l:'લ', m:'મ', n:'ન', o:'ઓ', p:'પ', q:'ક', r:'ર', s:'સ', t:'ટ', u:'ઉ', v:'વ', w:'વ', x:'ક્સ', y:'ય', z:'ઝ' },
+  gu: { a:'અ', b:'બ', c:'ક', d:'ડ', e:'એ', f:'ફ', g:'ગ', h:'હ', i:'ઇ', j:'જ', k:'ક', l:'લ', m:'મ', n:'ન', o:'ઓ', p:'પ', q:'ક', r:'ર', s:'સ', t:'ટ', u:'ઉ', v:'વ', w:'વ', x:'క్స్', y:'ય', z:'ઝ' },
   kn: { a:'ಅ', b:'ಬ', c:'ಕ', d:'ಡ', e:'ಎ', f:'ಫ', g:'ಗ', h:'ಹ', i:'ಇ', j:'ಜ', k:'ಕ', l:'ಲ', m:'ಮ', n:'ನ', o:'ಒ', p:'ಪ', q:'ಕ', r:'ರ', s:'ಸ', t:'ಟ', u:'ಉ', v:'ವ', w:'ವ', x:'ಕ್ಸ್', y:'ಯ', z:'ಜ' },
-  ml: { a:'അ', b:'ബ', c:'ക', d:'ഡ', e:'എ', f:'ഫ', g:'ഗ', h:'ഹ', i:'ഇ', j:'ജ', k:'ക', l:'ല', m:'മ', n:'ന', o:'ഒ', p:'പ', q:'ക', r:'ര', s:'സ', t:'ട', u:'ഉ', v:'వ', w:'వ', x:'ക്സ്', y:'യ', z:'ജ' }
+  ml: { a:'അ', b:'ബ', c:'ക', d:'ഡ', e:'എ', f:'ഫ', g:'ഗ', h:'ഹ', i:'ഇ', j:'ജ', k:'ക', l:'ല', m:'മ', n:'ന', o:'ഒ', p:'പ', q:'ക', r:'ര', s:'സ', t:'ട', u:'ഉ', v:'വ', w:'വ', x:'ക്സ്', y:'യ', z:'ജ' }
 };
 
 // Expanded dictionary for common words to simulate better meaning translation
@@ -229,7 +229,50 @@ export default function LiveTranslation() {
 
     window.speechSynthesis.cancel();
 
+    // Wait a tiny bit to ensure voices are loaded if needed
+    const voices = window.speechSynthesis.getVoices();
+    
     const utterance = new SpeechSynthesisUtterance(text);
+    
+    // 1. Try to find a high quality / natural voice for the target language
+    const langPrefix = {
+      'fr': 'fr-',
+      'es': 'es-',
+      'hi': 'hi-',
+      'bn': 'bn-',
+      'ta': 'ta-',
+      'te': 'te-',
+      'mr': 'mr-',
+      'gu': 'gu-',
+      'kn': 'kn-',
+      'ml': 'ml-',
+      'en': 'en-'
+    }[lang] || lang;
+
+    const targetVoices = voices.filter(v => v.lang.toLowerCase().startsWith(langPrefix));
+    
+    // Priority: 
+    // 1. "Google" voices (often better quality on Chrome)
+    // 2. "Microsoft" voices (Edge)
+    // 3. Anything matching the language
+    let selectedVoice = targetVoices.find(v => v.name.includes("Google")) || 
+                        targetVoices.find(v => v.name.includes("Microsoft")) ||
+                        targetVoices[0];
+
+    if (selectedVoice) {
+      utterance.voice = selectedVoice;
+    }
+
+    // 2. Fine-tune pitch and rate for naturalness
+    // Slightly slower than default to be clearer, pitch slightly lower for warmth
+    utterance.rate = 0.9; 
+    utterance.pitch = 1.0; 
+
+    // If we found a good neural/natural voice, we can be a bit faster
+    if (selectedVoice && (selectedVoice.name.includes("Natural") || selectedVoice.name.includes("Google"))) {
+       utterance.rate = 1.0; 
+    }
+
     const langMap: Record<string, string> = {
       'fr': 'fr-FR',
       'es': 'es-ES',
@@ -244,7 +287,6 @@ export default function LiveTranslation() {
       'en': 'en-US'
     };
     utterance.lang = langMap[lang] || lang;
-    utterance.rate = 0.9; 
     
     window.speechSynthesis.speak(utterance);
   };
