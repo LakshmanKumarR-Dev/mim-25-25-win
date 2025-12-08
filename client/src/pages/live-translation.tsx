@@ -211,7 +211,7 @@ const CHAR_MAPS: Record<string, Record<string, string>> = {
   mr: { a:'अ', b:'ब', c:'क', d:'ड', e:'ए', f:'फ', g:'ग', h:'ह', i:'इ', j:'ज', k:'क', l:'ल', m:'म', n:'न', o:'ओ', p:'प', q:'क', r:'र', s:'स', t:'ट', u:'उ', v:'व', w:'व', x:'क्स', y:'य', z:'ज' },
   gu: { a:'અ', b:'બ', c:'ક', d:'ડ', e:'એ', f:'ફ', g:'ગ', h:'હ', i:'ઇ', j:'જ', k:'ક', l:'લ', m:'મ', n:'ન', o:'ઓ', p:'પ', q:'ક', r:'ર', s:'સ', t:'ટ', u:'ઉ', v:'વ', w:'વ', x:'క్స్', y:'ય', z:'ઝ' },
   kn: { a:'ಅ', b:'ಬ', c:'ಕ', d:'ಡ', e:'ಎ', f:'ಫ', g:'ಗ', h:'ಹ', i:'ಇ', j:'ಜ', k:'ಕ', l:'ಲ', m:'ಮ', n:'ನ', o:'ಒ', p:'ಪ', q:'ಕ', r:'ರ', s:'ಸ', t:'ಟ', u:'ಉ', v:'ವ', w:'ವ', x:'ಕ್ಸ್', y:'ಯ', z:'ಜ' },
-  ml: { a:'അ', b:'ബ', c:'ക', d:'ഡ', e:'എ', f:'ഫ', g:'ഗ', h:'ഹ', i:'ഇ', j:'ജ', k:'ക', l:'ല', m:'മ', n:'ന', o:'ഒ', p:'പ', q:'ക', r:'ര', s:'സ', t:'ട', u:'ഉ', v:'వ', w:'వ', x:'ಕ್സ്', y:'യ', z:'ജ' }
+  ml: { a:'അ', b:'ബ', c:'ക', d:'ഡ', e:'എ', f:'ഫ', g:'ഗ', h:'ഹ', i:'ഇ', j:'ജ', k:'ക', l:'ല', m:'മ', n:'ന', o:'ഒ', p:'പ', q:'ക', r:'ര', s:'സ', t:'ട', u:'ഉ', v:'వ', w:'వ', x:'ക്സ്', y:'യ', z:'ജ' }
 };
 
 // Expanded dictionary for common words to simulate better meaning translation
@@ -227,7 +227,8 @@ const WORD_DICTIONARY: Record<string, Record<string, string>> = {
     "run": "दौड़ना", "walk": "चलना", "sleep": "सोना", "talk": "बात करना", "listen": "सुनना", "read": "पढ़ना", "write": "लिखना", "learn": "सीखना", "teach": "सिखाना", "buy": "खरीदना", "sell": "बेचना",
     "city": "शहर", "village": "गाँव", "place": "जगह", "market": "बाज़ार", "hospital": "अस्पताल", "station": "स्टेशन", "office": "दफ्तर", "park": "पार्क", "shop": "दुकान",
     "delhi": "दिल्ली", "mumbai": "मुंबई", "chennai": "चेन्नई", "kolkata": "कोलकाता", "bangalore": "बैंगलोर", "hyderabad": "हैदराबाद", "london": "लंदन", "paris": "पेरिस", "new york": "न्यूयॉर्क",
-    "car": "गाड़ी", "bus": "बस", "train": "ट्रेन", "phone": "फोन", "computer": "कंप्यूटर", "pen": "कलम", "paper": "कागज"
+    "car": "गाड़ी", "bus": "बस", "train": "ट्रेन", "phone": "फोन", "computer": "कंप्यूटर", "pen": "कलम", "paper": "कागज",
+    "from": "से", "in": "में", "to": "को", "for": "के लिए", "on": "पर", "at": "पर", "by": "द्वारा", "with": "साथ", "about": "बारे में"
   },
   fr: { 
     "hello": "salut", "student": "étudiant", "book": "bouquin", "thank": "cimer", "you": "toi", "yes": "ouais", "no": "nan", "please": "s'te plaît", "help": "coup de main", "eat": "bouffer", "drink": "boire", "family": "famille", "school": "bahut",
@@ -240,7 +241,8 @@ const WORD_DICTIONARY: Record<string, Record<string, string>> = {
     "run": "courir", "walk": "marcher", "sleep": "dormir", "talk": "parler", "listen": "écouter", "read": "lire", "write": "écrire", "learn": "apprendre", "teach": "enseigner", "buy": "acheter", "sell": "vendre",
     "city": "ville", "village": "village", "place": "endroit", "market": "marché", "hospital": "hôpital", "station": "gare", "office": "bureau", "park": "parc", "shop": "magasin",
     "delhi": "New Delhi", "mumbai": "Bombay", "chennai": "Madras", "kolkata": "Calcutta", "bangalore": "Bangalore", "hyderabad": "Hyderabad", "london": "Londres", "paris": "Paris", "new york": "New York",
-    "car": "voiture", "bus": "bus", "train": "train", "phone": "téléphone", "computer": "ordinateur", "pen": "stylo", "paper": "papier"
+    "car": "voiture", "bus": "bus", "train": "train", "phone": "téléphone", "computer": "ordinateur", "pen": "stylo", "paper": "papier",
+    "from": "de", "in": "dans", "to": "à", "for": "pour", "on": "sur", "at": "à", "by": "par", "with": "avec", "about": "à propos"
   },
   es: { 
     "hello": "buenas", "student": "estudiante", "book": "libro", "thank": "gracias", "you": "tú", "yes": "simón", "no": "nel", "please": "porfa", "help": "ayuda", "eat": "comer", "drink": "beber", "family": "familia", "school": "cole",
@@ -253,7 +255,8 @@ const WORD_DICTIONARY: Record<string, Record<string, string>> = {
     "run": "correr", "walk": "caminar", "sleep": "dormir", "talk": "hablar", "listen": "escuchar", "read": "leer", "write": "escribir", "learn": "aprender", "teach": "enseñar", "buy": "comprar", "sell": "vender",
     "city": "ciudad", "village": "pueblo", "place": "lugar", "market": "mercado", "hospital": "hospital", "station": "estación", "office": "oficina", "park": "parque", "shop": "tienda",
     "delhi": "Nueva Delhi", "mumbai": "Bombay", "chennai": "Madrás", "kolkata": "Calcuta", "bangalore": "Bangalore", "hyderabad": "Hyderabad", "london": "Londres", "paris": "París", "new york": "Nueva York",
-    "car": "coche", "bus": "autobús", "train": "tren", "phone": "teléfono", "computer": "ordenador", "pen": "bolígrafo", "paper": "papel"
+    "car": "coche", "bus": "autobús", "train": "tren", "phone": "teléfono", "computer": "ordenador", "pen": "bolígrafo", "paper": "papel",
+    "from": "de", "in": "en", "to": "a", "for": "para", "on": "en", "at": "en", "by": "por", "with": "con", "about": "sobre"
   },
   bn: { 
     "hello": "নমস্কার", "student": "ছাত্র", "book": "বই", "thank": "ধন্যবাদ", "yes": "হ্যাঁ গো", "no": "উঁহু", "school": "ইস্কুল", "please": "প্লিজ", "help": "হেল্প",
@@ -264,7 +267,8 @@ const WORD_DICTIONARY: Record<string, Record<string, string>> = {
     "run": "দৌড়ানো", "walk": "হাঁটা", "sleep": "ঘুমানো", "talk": "কথা বলা", "listen": "শোনা", "read": "পড়া", "write": "লেখা", "learn": "শেখা", "teach": "শেখানো", "buy": "কেনা", "sell": "বিক্রি করা",
     "city": "শহর", "village": "গ্রাম", "place": "জায়গা", "market": "বাজার", "hospital": "হাসপাতাল", "station": "স্টেশন", "office": "অফিস", "park": "পার্ক", "shop": "দোকান",
     "delhi": "দিল্লি", "mumbai": "মুম্বাই", "chennai": "চেন্নাই", "kolkata": "কলকাতা", "bangalore": "ব্যাঙ্গালোর", "hyderabad": "হায়দ্রাবাদ", "london": "লন্ডন", "paris": "প্যারিস", "new york": "নিউ ইয়র্ক",
-    "car": "গাড়ি", "bus": "বাস", "train": "ট্রেন", "phone": "ফোন", "computer": "কম্পিউটার", "pen": "কলম", "paper": "কাগজ"
+    "car": "গাড়ি", "bus": "বাস", "train": "ট্রেন", "phone": "ফোন", "computer": "কম্পিউটার", "pen": "কলম", "paper": "কাগজ",
+    "from": "থেকে", "in": "মধ্যে", "to": "তে", "for": "জন্য", "on": "উপর", "at": "তে", "by": "দ্বারা", "with": "সাথে", "about": "সম্পর্কে"
   },
   ta: { 
     "hello": "வணக்கம் பா", "student": "மாணவர்", "book": "புத்தகம்", "thank": "நன்றி மச்சி", "yes": "ஆமா", "no": "இல்ல பா", "school": "பள்ளி", "please": "கொஞ்சம்", "help": "உதவி",
@@ -288,7 +292,9 @@ const WORD_DICTIONARY: Record<string, Record<string, string>> = {
     "run": "ஓடு", "walk": "நட", "sleep": "தூங்கு", "talk": "பேசு", "listen": "கேளு", "read": "படி", "write": "எழுது", "learn": "கத்துக்கோ", "teach": "சொல்லிக்கொடு", "buy": "வாங்கு", "sell": "விற்றுவிடு",
     "city": "நகரம்", "village": "கிராமம்", "place": "இடம்", "market": "சந்தை", "hospital": "மருத்துவமனை", "station": "நிலையம்", "office": "அலுவலகம்", "park": "பூங்கா", "shop": "கடை",
     "delhi": "டெல்லி", "mumbai": "மும்பை", "chennai": "சென்னை", "kolkata": "கொல்கத்தா", "bangalore": "பெங்களூர்", "hyderabad": "ஹைதராபாத்", "london": "லண்டன்", "paris": "பாரிஸ்", "new york": "நியூயார்க்",
-    "car": "கார்", "bus": "பேருந்து", "train": "ரயில்", "phone": "போன்", "computer": "கணினி", "pen": "பேனா", "paper": "காகிதம்"
+    "car": "கார்", "bus": "பேருந்து", "train": "ரயில்", "phone": "போன்", "computer": "கணினி", "pen": "பேனா", "paper": "காகிதம்",
+    "from": "லிருந்து", "in": "இல்", "to": "க்கு", "for": "க்காக", "on": "மேல்", "at": "இல்", "by": "மூலம்", "with": "உடன்", "about": "பற்றி",
+    "want": "வேணும்", "am": "இருக்கிறேன்" // Added for grammar fix
   },
   te: { 
     "hello": "హలో అండి", "student": "స్టూడెంట్", "book": "పుస్తకం", "thank": "థాంక్స్", "yes": "అవునండి", "no": "వద్దులే", "school": "బడి", "please": "ప్లీజ్", "help": "హెల్ప్",
@@ -299,7 +305,9 @@ const WORD_DICTIONARY: Record<string, Record<string, string>> = {
     "run": "పరుగెత్తు", "walk": "నడువు", "sleep": "నిద్రపో", "talk": "మాట్లాడు", "listen": "విను", "read": "చదువు", "write": "రాయి", "learn": "నేర్చుకో", "teach": "నేర్పించు", "buy": "కొను", "sell": "అమ్ము",
     "city": "నగరం", "village": "గ్రామం", "place": "స్థలం", "market": "మార్కెట్", "hospital": "ఆసుపత్రి", "station": "స్టేషన్", "office": "ఆఫీస్", "park": "పార్క్", "shop": "దుకాణం",
     "delhi": "ఢిల్లీ", "mumbai": "ముంబై", "chennai": "చెన్నై", "kolkata": "కోల్‌కతా", "bangalore": "బెంగళూరు", "hyderabad": "హైదరాబాద్", "london": "లండన్", "paris": "పారిస్", "new york": "న్యూయార్క్",
-    "car": "కారు", "bus": "బస్సు", "train": "రైలు", "phone": "ఫోన్", "computer": "కంప్యూటర్", "pen": "పెన్", "paper": "కాగితం"
+    "car": "కారు", "bus": "బస్సు", "train": "రైలు", "phone": "ఫోన్", "computer": "కంప్యూటర్", "pen": "పెన్", "paper": "కాగితం",
+    "from": "నుండి", "in": "లో", "to": "కు", "for": "కోసం", "on": "పై", "at": "వద్ద", "by": "ద్వారా", "with": "తో", "about": "గురించి",
+    "want": "కావాలి", "am": "ఉన్నాను" // Added for grammar fix
   },
   mr: { 
     "hello": "नमस्कार", "student": "विद्यार्थी", "book": "पुस्तक", "thank": "आभारी आहे", "yes": "हो ना", "no": "नको", "school": "शाळा", "please": "जरा", "help": "मदत",
@@ -309,8 +317,9 @@ const WORD_DICTIONARY: Record<string, Record<string, string>> = {
     "name": "नाव",
     "run": "धावणे", "walk": "चालणे", "sleep": "झोपणे", "talk": "बोलणे", "listen": "ऐकणे", "read": "वाचणे", "write": "लिहिणे", "learn": "शिकणे", "teach": "शिकवणे", "buy": "खरेदी करणे", "sell": "विकणे",
     "city": "शहर", "village": "गाव", "place": "जागा", "market": "बाजार", "hospital": "रुग्णालय", "station": "स्थानक", "office": "कार्यालय", "park": "उद्यान", "shop": "दुकान",
-    "delhi": "दिल्ली", "mumbai": "मुंबई", "chennai": "चेन्नई", "kolkata": "कोलकाता", "bangalore": "बंगलोर", "hyderabad": "हैदराबाद", "london": "लंडन", "paris": "पॅरिस", "new york": "न्यूयॉर्क",
-    "car": "गाडी", "bus": "बस", "train": "ट्रेन", "phone": "फोन", "computer": "संगणक", "pen": "पेन", "paper": "कागद"
+    "delhi": "दिल्ली", "mumbai": "मुंबई", "chennai": "चेन्नई", "kolkata": "कोलकाता", "bangalore": "बंगलोर", "hyderabad": "हैदराबाद", "london": "लंदन", "paris": "पॅरिस", "new york": "न्यूयॉर्क",
+    "car": "गाडी", "bus": "बस", "train": "ट्रेन", "phone": "फोन", "computer": "संगणक", "pen": "पेन", "paper": "कागद",
+    "from": "पासून", "in": "मध्ये", "to": "ला", "for": "साठी", "on": "वर", "at": "कडे", "by": "द्वारे", "with": "सोबत", "about": "बद्दल"
   },
   gu: { 
     "hello": "કેમ છો", "student": "વિદ્યાર્થી", "book": "ચોપડી", "thank": "આભાર", "yes": "હા હો", "no": "ના રે", "school": "નિશાળ", "please": "જરા", "help": "મદદ",
@@ -321,7 +330,8 @@ const WORD_DICTIONARY: Record<string, Record<string, string>> = {
     "run": "દોડવું", "walk": "ચાલવું", "sleep": "સૂવું", "talk": "વાત કરવી", "listen": "સાંભળવું", "read": "વાંચવું", "write": "લખવું", "learn": "શીખવું", "teach": "શીખવવું", "buy": "ખરીદવું", "sell": "વેચવું",
     "city": "શહેર", "village": "ગામ", "place": "જગ્યા", "market": "બજાર", "hospital": "હોસ્પિટલ", "station": "સ્ટેશન", "office": "ઓફિસ", "park": "બગીચો", "shop": "દુકાન",
     "delhi": "દિલ્હી", "mumbai": "મુંબઈ", "chennai": "ચેન્નાઈ", "kolkata": "કોલકાતા", "bangalore": "બેંગ્લોર", "hyderabad": "હૈદરાબાદ", "london": "લંડન", "paris": "પેરિસ", "new york": "ન્યુ યોર્ક",
-    "car": "ગાડી", "bus": "બસ", "train": "ટ્રેન", "phone": "ફોન", "computer": "કમ્પ્યુટર", "pen": "પેન", "paper": "કાગળ"
+    "car": "ગાડી", "bus": "બસ", "train": "ટ્રેન", "phone": "ફોન", "computer": "કમ્પ્યુટર", "pen": "પેન", "paper": "કાગળ",
+    "from": "થી", "in": "માં", "to": "ને", "for": "માટે", "on": "પર", "at": "પર", "by": "દ્વારા", "with": "સાથે", "about": "વિશે"
   },
   kn: { 
     "hello": "ನಮಸ್ಕಾರ ರೀ", "student": "ವಿದ್ಯಾರ್ಥಿ", "book": "ಪುಸ್ತಕ", "thank": "ಥ್ಯಾಂಕ್ಸ್", "yes": "ಹೌದು ಕಣ್ರಿ", "no": "ಬೇಡ ಬಿಡಿ", "school": "ಶಾಲೆ", "please": "ಸ್ವಲ್ಪ", "help": "ಸಹಾಯ",
@@ -331,8 +341,9 @@ const WORD_DICTIONARY: Record<string, Record<string, string>> = {
     "name": "ಹೆಸರು",
     "run": "ಓಡು", "walk": "ನಡೆಯಿರಿ", "sleep": "ಮಲಗು", "talk": "ಮಾತನಾಡು", "listen": "ಕೇಳು", "read": "ಓದು", "write": "ಬರೆ", "learn": "ಕಲಿ", "teach": "ಕಲಿಸು", "buy": "ಖರೀದಿಸು", "sell": "ಮಾರಾಟ ಮಾಡು",
     "city": "ನಗರ", "village": "ಹಳ್ಳಿ", "place": "ಸ್ಥಳ", "market": "ಮಾರುಕಟ್ಟೆ", "hospital": "ಆಸ್ಪತ್ರೆ", "station": "ನಿಲ್ದಾಣ", "office": "ಕಚೇರಿ", "park": "ಉದ್ಯಾನವನ", "shop": "ಅಂಗಡಿ",
-    "delhi": "ದೆಹಲಿ", "mumbai": "ಮುಂಬೈ", "chennai": "ಚೆನ್ನೈ", "kolkata": "ಕೋಲ್ಕತ್ತಾ", "bangalore": "ಬೆಂಗಳೂರು", "hyderabad": "ಹೈದರಾಬಾದ್", "london": "ಲಂಡನ್", "paris": "ಪ್ಯಾರಿಸ್", "new york": "ನ್ಯೂಯಾರ್ಕ್",
-    "car": "ಕಾರು", "bus": "ಬಸ್", "train": "ರೈಲು", "phone": "ದೂರವಾಣಿ", "computer": "ಗಣಕಯಂತ್ರ", "pen": "ಪಯಣ", "paper": "ಕಾಗದ"
+    "delhi": "ದೆಹಲಿ", "mumbai": "ಮುಂಬೈ", "chennai": "ಚೆನ್ನೈ", "kolkata": "ಕೋಲ್ಕತ್ತಾ", "bangalore": "ಬೆಂಗಳೂರು", "hyderabad": "ಹೈರಾಬಾದ್", "london": "ಲಂಡನ್", "paris": "ಪ್ಯಾರಿಸ್", "new york": "ನ್ಯೂಯಾರ್ಕ್",
+    "car": "ಕಾರು", "bus": "ಬಸ್", "train": "ರೈಲು", "phone": "ದೂರವಾಣಿ", "computer": "ಗಣಕಯಂತ್ರ", "pen": "ಪಯಣ", "paper": "ಕಾಗದ",
+    "from": "ಇಂದ", "in": "ಅಲ್ಲಿ", "to": "ಗೆ", "for": "ಗಾಗಿ", "on": "ಮೇಲೆ", "at": "ಹತ್ತಿರ", "by": "ಮೂಲಕ", "with": "ಜೊತೆ", "about": "ಬಗ್ಗೆ"
   },
   ml: { 
     "hello": "ഹലോ", "student": "കുട്ടി", "book": "പുസ്തകം", "thank": "നന്ദി", "yes": "അതെ", "no": "വേണ്ട", "school": "സ്കൂൾ", "please": "ഒന്ന്", "help": "സഹായം",
@@ -343,7 +354,8 @@ const WORD_DICTIONARY: Record<string, Record<string, string>> = {
     "run": "ഓടുക", "walk": "നടക്കുക", "sleep": "ഉറങ്ങുക", "talk": "സംസാരിക്കുക", "listen": "ശ്രദ്ധിക്കുക", "read": "വായിക്കുക", "write": "എഴുതുക", "learn": "പഠിക്കുക", "teach": "പഠിപ്പിക്കുക", "buy": "വാങ്ങുക", "sell": "വിൽക്കുക",
     "city": "നഗരം", "village": "ഗ്രാമം", "place": "സ്ഥലം", "market": "മാർക്കറ്റ്", "hospital": "ആശുപത്രി", "station": "സ്റ്റേഷൻ", "office": "ഓഫീസ്", "park": "പാർക്ക്", "shop": "കട",
     "delhi": "ഡൽഹി", "mumbai": "മുംബൈ", "chennai": "ചെന്നൈ", "kolkata": "കൊൽക്കത്ത", "bangalore": "ബാംഗ്ലൂർ", "hyderabad": "ഹൈദരാബാദ്", "london": "ലണ്ടൻ", "paris": "പാരീസ്", "new york": "ന്യൂയോർക്ക്",
-    "car": "കാർ", "bus": "ബസ്", "train": "ട്രെയിൻ", "phone": "ഫോൺ", "computer": "കമ്പ്യൂട്ടർ", "pen": "പേന", "paper": "പേപ്പർ"
+    "car": "കാർ", "bus": "ബസ്", "train": "ട്രെയിൻ", "phone": "ഫോൺ", "computer": "കമ്പ്യൂട്ടർ", "pen": "പേന", "paper": "പേപ്പർ",
+    "from": "നിന്ന്", "in": "ഉള്ളിൽ", "to": "ലേക്ക്", "for": "വേണ്ടി", "on": "മുകളിൽ", "at": "അടുത്ത്", "by": "വഴി", "with": "കൂടെ", "about": "കുറിച്ച്"
   }
 };
 
@@ -550,20 +562,44 @@ export default function LiveTranslation() {
          const charMap = CHAR_MAPS[targetLang] || {};
          const slangDict = SLANG_MAPPINGS[targetLang] || {};
 
-         const words = textToTranslate.split(" ");
+         // Use a more robust word splitting that preserves multi-word phrases if possible
+         // For now, we manually check for specific multi-word phrases we know are in our dictionary
+         // This is a simple "greedy match" attempt
+         let processedText = textToTranslate.toLowerCase();
+         
+         // Pre-process known multi-word entities
+         // This is a simple hack to ensure "new york" stays together if it's in the dict
+         const multiWordKeys = Object.keys(wordDict).filter(k => k.includes(" "));
+         
+         // We'll replace them with a temporary token to prevent splitting
+         const tokenMap: Record<string, string> = {};
+         multiWordKeys.forEach((key, index) => {
+            if (processedText.includes(key)) {
+               const token = `__TOKEN_${index}__`;
+               tokenMap[token] = key;
+               processedText = processedText.replace(new RegExp(key, 'g'), token);
+            }
+         });
+
+         const words = processedText.split(" ");
 
          // Basic Grammar Reordering for Indian Languages (SVO -> SOV attempt)
          // Only apply if length is 3 (Subject Verb Object) e.g., "I eat food"
          const isIndianLang = ['hi', 'bn', 'ta', 'te', 'mr', 'gu', 'kn', 'ml'].includes(targetLang);
          
-         let processedWords = words;
+         let reorderedWords = words;
          if (isIndianLang && words.length === 3) {
             // Swap Verb (index 1) and Object (index 2) -> Subject Object Verb
-            processedWords = [words[0], words[2], words[1]];
+            reorderedWords = [words[0], words[2], words[1]];
          }
          
-         const translatedWords = processedWords.map(w => {
-            const cleanW = w.toLowerCase().replace(/[.,]/g, "");
+         const translatedWords = reorderedWords.map(w => {
+            let cleanW = w.replace(/[.,]/g, ""); // basic cleanup
+            
+            // Check if it's a token
+            if (tokenMap[cleanW]) {
+               cleanW = tokenMap[cleanW]; // Restore original phrase
+            }
             
             // Priority 1: Slang Mapping (for naturalness)
             const slangKey = Object.keys(slangDict).find(k => cleanW === k || cleanW.includes(k));
