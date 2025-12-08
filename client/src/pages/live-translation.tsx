@@ -217,10 +217,10 @@ const CHAR_MAPS: Record<string, Record<string, string>> = {
 // Expanded dictionary for common words to simulate better meaning translation
 const WORD_DICTIONARY: Record<string, Record<string, string>> = {
   hi: { 
-    "hello": "नमस्ते", "student": "छात्र", "book": "किताब", "thank": "शुक्रिया", "you": "आप", "yes": "हाँ जी", "no": "ना", "please": "प्लीज", "help": "मदद", "eat": "खाना", "drink": "पीना", "family": "परिवार", "school": "स्कूल",
+    "hello": "नमस्ते", "hi": "नमस्ते", "student": "छात्र", "book": "किताब", "thank": "शुक्रिया", "you": "आप", "yes": "हाँ जी", "no": "ना", "please": "प्लीज", "help": "मदद", "eat": "खाना", "drink": "पीना", "family": "परिवार", "school": "स्कूल",
     "go": "चलो", "come": "आ जाओ", "see": "देखो", "look": "देखो", "want": "चाहिये", "need": "जरूरत", "love": "प्यार", "like": "पसंद",
     "home": "घर", "water": "पानी", "food": "खाना", "friend": "दोस्त", "teacher": "गुरुजी", "money": "पैसा", "time": "वक़्त", "day": "दिन", "night": "रात",
-    "i": "मैं", "he": "वो", "she": "वो", "we": "हम लोग", "they": "वे", "good": "बढ़िया", "bad": "बेकार", "happy": "खुश", "sad": "उदास", "big": "बड़ा", "small": "छोटा",
+    "i": "मैं", "he": "वो", "she": "वो", "we": "हम", "they": "वे", "good": "बढ़िया", "bad": "बेकार", "happy": "खुश", "sad": "उदास", "big": "बड़ा", "small": "छोटा",
     "my": "मेरा", "your": "आपका", "our": "हमारा", "where": "किधर", "what": "क्या", "why": "क्यूँ", "how": "कैसे", "is": "है", "are": "हैं", "am": "हूँ", "was": "था", "were": "थे",
     "will": "होगा", "can": "सकते", "father": "पापा", "mother": "माँ", "brother": "भैया", "sister": "दीदी", "language": "भाषा", "meaning": "मतलब", "word": "लफ्ज़",
     "name": "नाम",
@@ -233,26 +233,19 @@ const WORD_DICTIONARY: Record<string, Record<string, string>> = {
     "india": "भारत", "usa": "अमेरिका", "uk": "यूके", "china": "चीन", "japan": "जापान", "russia": "रूस", "germany": "जर्मनी", "france": "फ्रांस", "italy": "इटली", "spain": "स्पेन", "australia": "ऑस्ट्रेलिया", "canada": "कनाडा", "brazil": "ब्राजील",
     // Places
     "airport": "हवाई अड्डा", "hotel": "होटल", "restaurant": "रेस्तरां", "beach": "समुद्र तट", "mountain": "पहाड़", "river": "नदी", "temple": "मंदिर", "church": "चर्च", "mosque": "मस्जिद",
-    // 8 Parts of Speech
-    // Nouns
+    // 8 Parts of Speech & Pronouns
     "boy": "लड़का", "girl": "लड़की", "man": "आदमी", "woman": "औरत", "child": "बच्चा", "dog": "कुत्ता", "cat": "बिल्ली", "tree": "पेड़", "flower": "फूल", "sun": "सूरज", "moon": "चाँद",
-    // Pronouns
-    "it": "यह", "this": "यह", "that": "वह", "him": "उसे", "her": "उसे", "us": "हमें", "them": "उन्हें",
-    // Verbs
+    "me": "मुझे", "him": "उसे", "her": "उसे", "us": "हमें", "them": "उन्हें", "mine": "मेरा", "yours": "तुम्हारा", "ours": "हमारा", "theirs": "उनका", "his": "उसका", "its": "इसका",
+    "it": "यह", "this": "यह", "that": "वह", 
     "has": "है", "have": "है", "had": "था", "do": "करना", "does": "करता", "did": "किया", "say": "कहना", "get": "पाना", "make": "बनाना", "know": "जानना", "think": "सोचना", "take": "लेना",
-    // Adjectives
     "hot": "गर्म", "cold": "ठंडा", "fast": "तेज़", "slow": "धीरे", "new": "नया", "old": "पुराना", "red": "लाल", "blue": "नीला", "green": "हरा", "yellow": "पीला", "white": "सफेद", "black": "काला",
-    // Adverbs
     "slowly": "धीरे से", "quickly": "जल्दी से", "very": "बहुत", "now": "अभी", "then": "तब", "here": "यहाँ", "there": "वहाँ", "always": "हमेशा", "never": "कभी नहीं",
-    // Prepositions
     "under": "नीचे", "over": "ऊपर", "between": "बीच में", "behind": "पीछे", "before": "पहले", "after": "बाद में",
-    // Conjunctions
     "and": "और", "but": "लेकिन", "or": "या", "because": "क्योंकि", "so": "इसलिए", "if": "अगर",
-    // Interjections
     "wow": "वाह", "oh": "ओह", "ah": "आह", "hey": "अरे", "alas": "हाय"
   },
   fr: { 
-    "hello": "salut", "student": "étudiant", "book": "bouquin", "thank": "cimer", "you": "toi", "yes": "ouais", "no": "nan", "please": "s'te plaît", "help": "coup de main", "eat": "bouffer", "drink": "boire", "family": "famille", "school": "bahut",
+    "hello": "salut", "hi": "salut", "student": "étudiant", "book": "bouquin", "thank": "cimer", "you": "toi", "yes": "ouais", "no": "nan", "please": "s'te plaît", "help": "coup de main", "eat": "bouffer", "drink": "boire", "family": "famille", "school": "bahut",
     "go": "y aller", "come": "viens", "see": "voir", "look": "regarder", "want": "veux", "need": "besoin", "love": "kiffer", "like": "aimer",
     "home": "baraque", "water": "flotte", "food": "bouffe", "friend": "pote", "teacher": "prof", "money": "fric", "time": "temps", "day": "jour", "night": "nuit",
     "i": "je", "he": "il", "she": "elle", "we": "on", "they": "ils", "good": "cool", "bad": "nul", "happy": "content", "sad": "triste", "big": "grand", "small": "petit",
@@ -264,30 +257,20 @@ const WORD_DICTIONARY: Record<string, Record<string, string>> = {
     "delhi": "New Delhi", "mumbai": "Bombay", "chennai": "Madras", "kolkata": "Calcutta", "bangalore": "Bangalore", "hyderabad": "Hyderabad", "london": "Londres", "paris": "Paris", "new york": "New York",
     "car": "voiture", "bus": "bus", "train": "train", "phone": "téléphone", "computer": "ordinateur", "pen": "stylo", "paper": "papier",
     "from": "de", "in": "dans", "to": "à", "for": "pour", "on": "sur", "at": "à", "by": "par", "with": "avec", "about": "à propos",
-    // Countries
     "india": "Inde", "usa": "États-Unis", "uk": "Royaume-Uni", "china": "Chine", "japan": "Japon", "russia": "Russie", "germany": "Allemagne", "france": "France", "italy": "Italie", "spain": "Espagne", "australia": "Australie", "canada": "Canada", "brazil": "Brésil",
-    // Places
     "airport": "aéroport", "hotel": "hôtel", "restaurant": "restaurant", "beach": "plage", "mountain": "montagne", "river": "rivière", "temple": "temple", "church": "église", "mosque": "mosquée",
-    // 8 Parts of Speech
-    // Nouns
     "boy": "garçon", "girl": "fille", "man": "homme", "woman": "femme", "child": "enfant", "dog": "chien", "cat": "chat", "tree": "arbre", "flower": "fleur", "sun": "soleil", "moon": "lune",
-    // Pronouns
-    "it": "ça", "this": "ceci", "that": "cela", "him": "lui", "her": "elle", "us": "nous", "them": "eux",
-    // Verbs
+    "me": "moi", "him": "lui", "her": "elle", "us": "nous", "them": "eux", "mine": "le mien", "yours": "le tien", "ours": "le nôtre", "theirs": "le leur", "his": "son", "its": "son",
+    "it": "ça", "this": "ceci", "that": "cela",
     "has": "a", "have": "ai", "had": "avais", "do": "faire", "does": "fait", "did": "a fait", "say": "dire", "get": "obtenir", "make": "faire", "know": "savoir", "think": "penser", "take": "prendre",
-    // Adjectives
     "hot": "chaud", "cold": "froid", "fast": "rapide", "slow": "lent", "new": "nouveau", "old": "vieux", "red": "rouge", "blue": "bleu", "green": "vert", "yellow": "jaune", "white": "blanc", "black": "noir",
-    // Adverbs
     "slowly": "lentement", "quickly": "vite", "very": "très", "now": "maintenant", "then": "alors", "here": "ici", "there": "là", "always": "toujours", "never": "jamais",
-    // Prepositions
     "under": "sous", "over": "sur", "between": "entre", "behind": "derrière", "before": "avant", "after": "après",
-    // Conjunctions
     "and": "et", "but": "mais", "or": "ou", "because": "parce que", "so": "donc", "if": "si",
-    // Interjections
     "wow": "wouah", "oh": "oh", "ah": "ah", "hey": "hé", "alas": "hélas"
   },
   es: { 
-    "hello": "buenas", "student": "estudiante", "book": "libro", "thank": "gracias", "you": "tú", "yes": "simón", "no": "nel", "please": "porfa", "help": "ayuda", "eat": "comer", "drink": "beber", "family": "familia", "school": "cole",
+    "hello": "buenas", "hi": "hola", "student": "estudiante", "book": "libro", "thank": "gracias", "you": "tú", "yes": "simón", "no": "nel", "please": "porfa", "help": "ayuda", "eat": "comer", "drink": "beber", "family": "familia", "school": "cole",
     "go": "ir", "come": "venir", "see": "ver", "look": "mirar", "want": "querer", "need": "necesitar", "love": "amar", "like": "gustar",
     "home": "casa", "water": "agua", "food": "comida", "friend": "compadre", "teacher": "profe", "money": "plata", "time": "tiempo", "day": "día", "night": "noche",
     "i": "yo", "he": "él", "she": "ella", "we": "nosotros", "they": "ellos", "good": "chido", "bad": "malo", "happy": "feliz", "sad": "triste", "big": "grande", "small": "chico",
@@ -299,32 +282,22 @@ const WORD_DICTIONARY: Record<string, Record<string, string>> = {
     "delhi": "Nueva Delhi", "mumbai": "Bombay", "chennai": "Madrás", "kolkata": "Calcuta", "bangalore": "Bangalore", "hyderabad": "Hyderabad", "london": "Londres", "paris": "París", "new york": "Nueva York",
     "car": "coche", "bus": "autobús", "train": "tren", "phone": "teléfono", "computer": "ordenador", "pen": "bolígrafo", "paper": "papel",
     "from": "de", "in": "en", "to": "a", "for": "para", "on": "en", "at": "en", "by": "por", "with": "con", "about": "sobre",
-    // Countries
     "india": "India", "usa": "Estados Unidos", "uk": "Reino Unido", "china": "China", "japan": "Japón", "russia": "Rusia", "germany": "Alemania", "france": "Francia", "italy": "Italia", "spain": "España", "australia": "Australia", "canada": "Canadá", "brazil": "Brasil",
-    // Places
     "airport": "aeropuerto", "hotel": "hotel", "restaurant": "restaurante", "beach": "playa", "mountain": "montaña", "river": "río", "temple": "templo", "church": "iglesia", "mosque": "mezquita",
-    // 8 Parts of Speech
-    // Nouns
     "boy": "chico", "girl": "chica", "man": "hombre", "woman": "mujer", "child": "niño", "dog": "perro", "cat": "gato", "tree": "árbol", "flower": "flor", "sun": "sol", "moon": "luna",
-    // Pronouns
-    "it": "eso", "this": "esto", "that": "eso", "him": "él", "her": "ella", "us": "nosotros", "them": "ellos",
-    // Verbs
+    "me": "mí", "him": "él", "her": "ella", "us": "nosotros", "them": "ellos", "mine": "mío", "yours": "tuyo", "ours": "nuestro", "theirs": "suyo", "his": "su", "its": "su",
+    "it": "eso", "this": "esto", "that": "eso",
     "has": "tiene", "have": "tengo", "had": "tenía", "do": "hacer", "does": "hace", "did": "hizo", "say": "decir", "get": "conseguir", "make": "hacer", "know": "saber", "think": "pensar", "take": "tomar",
-    // Adjectives
     "hot": "caliente", "cold": "frío", "fast": "rápido", "slow": "lento", "new": "nuevo", "old": "viejo", "red": "rojo", "blue": "azul", "green": "verde", "yellow": "amarillo", "white": "blanco", "black": "negro",
-    // Adverbs
     "slowly": "despacio", "quickly": "rápido", "very": "muy", "now": "ahora", "then": "entonces", "here": "aquí", "there": "allí", "always": "siempre", "never": "nunca",
-    // Prepositions
     "under": "debajo", "over": "encima", "between": "entre", "behind": "detrás", "before": "antes", "after": "después",
-    // Conjunctions
     "and": "y", "but": "pero", "or": "o", "because": "porque", "so": "así que", "if": "si",
-    // Interjections
     "wow": "guau", "oh": "oh", "ah": "ah", "hey": "oye", "alas": "ay"
   },
   bn: { 
-    "hello": "নমস্কার", "student": "ছাত্র", "book": "বই", "thank": "ধন্যবাদ", "yes": "হ্যাঁ গো", "no": "উঁহু", "school": "ইস্কুল", "please": "প্লিজ", "help": "হেল্প",
+    "hello": "নমস্কার", "hi": "হ্যালো", "student": "ছাত্র", "book": "বই", "thank": "ধন্যবাদ", "yes": "হ্যাঁ গো", "no": "উঁহু", "school": "ইস্কুল", "please": "প্লিজ", "help": "হেল্প",
     "go": "যাও", "come": "এসো", "water": "জল", "food": "খাবার-দাবার", "home": "বাড়ি", "friend": "বন্ধু", "love": "ভালোবাসা", "good": "ফাটাফাটি", "bad": "বাজে",
-    "i": "আমি", "you": "তুমি", "he": "সে", "she": "সে", "we": "আমরা", "they": "ওরা", "my": "আমার", "your": "তোমার", "is": "হয়", "are": "হয়",
+    "i": "আমি", "you": "তুমি", "he": "সে", "she": "সে", "we": "আমরা", "they": "ওরা", "my": "আমার", "your": "তোমার", "is": "হয়", "are": "হয়", "am": "আছি", "was": "ছিল", "were": "ছিল",
     "father": "বাবা", "mother": "মা", "brother": "দাদা", "sister": "দিদি", "language": "ভাষা", "meaning": "মানে", "word": "শব্দ",
     "name": "নাম",
     "run": "দৌড়ানো", "walk": "হাঁটা", "sleep": "ঘুমানো", "talk": "কথা বলা", "listen": "শোনা", "read": "পড়া", "write": "লেখা", "learn": "শেখা", "teach": "শেখানো", "buy": "কেনা", "sell": "বিক্রি করা",
@@ -332,240 +305,170 @@ const WORD_DICTIONARY: Record<string, Record<string, string>> = {
     "delhi": "দিল্লি", "mumbai": "মুম্বাই", "chennai": "চেন্নাই", "kolkata": "কলকাতা", "bangalore": "ব্যাঙ্গালোর", "hyderabad": "হায়দ্রাবাদ", "london": "লন্ডন", "paris": "প্যারিস", "new york": "নিউ ইয়র্ক",
     "car": "গাড়ি", "bus": "বাস", "train": "ট্রেন", "phone": "ফোন", "computer": "কম্পিউটার", "pen": "কলম", "paper": "কাগজ",
     "from": "থেকে", "in": "মধ্যে", "to": "তে", "for": "জন্য", "on": "উপর", "at": "তে", "by": "দ্বারা", "with": "সাথে", "about": "সম্পর্কে",
-    // Countries
     "india": "ভারত", "usa": "আমেরিকা", "uk": "যুক্তরাজ্য", "china": "চীন", "japan": "জাপান", "russia": "রাশিয়া", "germany": "জার্মানি", "france": "ফ্রান্স", "italy": "ইতালি", "spain": "স্পেন", "australia": "অস্ট্রেলিয়া", "canada": "কানাডা", "brazil": "ব্রাজিল",
-    // Places
     "airport": "বিমানবন্দর", "hotel": "হোটেল", "restaurant": "রেস্তোরাঁ", "beach": "সমুদ্র সৈকত", "mountain": "পাহাড়", "river": "নদী", "temple": "মন্দির", "church": "গির্জা", "mosque": "মসজিদ",
-    // 8 Parts of Speech
-    // Nouns
     "boy": "ছেলে", "girl": "মেয়ে", "man": "মানুষ", "woman": "মহিলা", "child": "শিশু", "dog": "কুকুর", "cat": "বিড়াল", "tree": "গাছ", "flower": "ফুল", "sun": "সূর্য", "moon": "চাঁদ",
-    // Pronouns
-    "it": "এটা", "this": "এটা", "that": "ওটা", "him": "তাকে", "her": "তাকে", "us": "আমাদের", "them": "তাদের",
-    // Verbs
+    "me": "আমাকে", "him": "তাকে", "her": "তাকে", "us": "আমাদের", "them": "তাদের", "mine": "আমার", "yours": "তোমার", "ours": "আমাদের", "theirs": "তাদের", "his": "তার", "its": "এটার",
+    "it": "এটা", "this": "এটা", "that": "ওটা",
     "has": "আছে", "have": "আছে", "had": "ছিল", "do": "করা", "does": "করে", "did": "করেছিল", "say": "বলা", "get": "পাওয়া", "make": "তৈরি করা", "know": "জানা", "think": "ভাবা", "take": "নেওয়া",
-    // Adjectives
     "hot": "গরম", "cold": "ঠান্ডা", "fast": "দ্রুত", "slow": "ধীর", "new": "নতুন", "old": "পুরানো", "red": "লাল", "blue": "নীল", "green": "সবুজ", "yellow": "হলুদ", "white": "সাদা", "black": "কালো",
-    // Adverbs
     "slowly": "ধীরে", "quickly": "দ্রুত", "very": "খুব", "now": "এখন", "then": "তখন", "here": "এখানে", "there": "ওখানে", "always": "সবসময়", "never": "কখনও না",
-    // Prepositions
     "under": "নিচে", "over": "উপরে", "between": "মাঝখানে", "behind": "পেছনে", "before": "আগে", "after": "পরে",
-    // Conjunctions
     "and": "এবং", "but": "কিন্তু", "or": "অথবা", "because": "কারণ", "so": "তাই", "if": "যদি",
-    // Interjections
     "wow": "বাহ", "oh": "ওহ", "ah": "আহ", "hey": "এই", "alas": "হায়"
   },
   ta: { 
-    "hello": "வணக்கம் பா", "student": "மாணவர்", "book": "புத்தகம்", "thank": "நன்றி மச்சி", "yes": "ஆமா", "no": "இல்ல பா", "school": "பள்ளி", "please": "கொஞ்சம்", "help": "உதவி",
-    "go": "போ", "come": "வா", "water": "தண்ணி", "food": "சாப்பாடு", "home": "வீடு", "friend": "மச்சி", "love": "லவ்", "good": "செம", "bad": "மோசம்",
-    "i": "நான்", "you": "நீ", "he": "அவன்", "she": "அவ", "we": "நம்ம", "they": "அவங்க", "my": "என்", "your": "உன்",
-    "is": "இருக்கு", "are": "இருக்காங்க", "was": "இருந்தது", "were": "இருந்தாங்க", "will": "இருக்கும்",
-    "have": "வேணும்", "has": "இருக்கு", "had": "இருந்தது", "do": "பண்ணு", "does": "பண்ணுது", "did": "பண்ணுச்சு",
-    "can": "முடியும்", "could": "முடியும்", "would": "வேணும்", "should": "வேணும்", "must": "கண்டிப்பா",
-    "morning": "காலை", "afternoon": "மதியம்", "evening": "சாயங்காலம்", "night": "ராத்திரி", "today": "இன்னிக்கு", "tomorrow": "நாளைக்கு", "yesterday": "நேத்து",
-    "beautiful": "அழகா", "happy": "ஜாலியா", "sad": "சோகமா", "angry": "கோபமா", "tired": "டயர்டா",
-    "big": "பெருசா", "small": "சின்னதா", "new": "புதுசா", "old": "பழசா", "hot": "சூடா", "cold": "ஜில்லுனு",
-    "father": "அப்பா", "mother": "அம்மா", "brother": "அண்ணா", "sister": "அக்கா", "son": "பையன்", "daughter": "பொண்ணு",
-    "work": "வேலை", "study": "படிப்பு", "play": "விளையாடு", "sleep": "தூங்கு", "run": "ஓடு", "walk": "நட",
-    "listen": "கேளு", "speak": "பேசு", "read": "படி", "write": "எழுது", "learn": "கத்துக்கோ", "teach": "சொல்லிக்கொடு",
-    "fluency": "சரளமா", "fluent": "சூப்பரா", "language": "மொழி", "english": "இங்கிலீஷ்", "meaning": "அர்த்தம்", "word": "வார்த்தை",
-    "what": "என்ன", "where": "எங்க", "why": "ஏன்", "how": "எப்படி", "who": "யாரு", "when": "எப்போ",
-    // Thanglish / Conversational fillers
-    "actually": "உண்மையா சொல்லணும்னா", "basically": "முக்கியமா", "super": "செம", "okay": "சரி பா", "correct": "கரெக்ட்", "wrong": "தப்பு",
-    "sorry": "சாரி பா", "wait": "இரும்மா", "stop": "நிறுத்து", "start": "ஆரம்பி",
-    "name": "பேர்",
-    "run": "ஓடு", "walk": "நட", "sleep": "தூங்கு", "talk": "பேசு", "listen": "கேளு", "read": "படி", "write": "எழுது", "learn": "கத்துக்கோ", "teach": "சொல்லிக்கொடு", "buy": "வாங்கு", "sell": "விற்றுவிடு",
+    "hello": "வணக்கம்", "hi": "வணக்கம்", "student": "மாணவர்", "book": "புத்தகம்", "thank": "நன்றி", "yes": "ஆமா", "no": "இல்ல", "school": "பள்ளி", "please": "தயவுசெய்து", "help": "உதவி",
+    "go": "போ", "come": "வா", "water": "தண்ணி", "food": "சாப்பாடு", "home": "வீடு", "friend": "நண்பா", "love": "அன்பு", "good": "நல்ல", "bad": "மோசமான",
+    "i": "நான்", "you": "நீ", "he": "அவன்", "she": "அவள்", "we": "நாம்", "they": "அவர்கள்", "my": "என்", "your": "உன்",
+    "is": "இருக்கிறது", "are": "இருக்கிறார்கள்", "was": "இருந்தது", "were": "இருந்தார்கள்", "will": "இருக்கும்", "am": "இருக்கிறேன்",
+    "morning": "காலை", "afternoon": "மதியம்", "evening": "மாலை", "night": "இரவு", "today": "இன்று", "tomorrow": "நாளை", "yesterday": "நேற்று",
+    "beautiful": "அழகான", "happy": "மகிழ்ச்சி", "sad": "சோகம்", "angry": "கோபம்", "tired": "சோர்வு",
+    "big": "பெரிய", "small": "சிறிய", "new": "புதிய", "old": "பழைய", "hot": "சூடான", "cold": "குளிர்ந்த",
+    "father": "அப்பா", "mother": "அம்மா", "brother": "அண்ணா", "sister": "அக்கா", "son": "மகன்", "daughter": "மகள்",
+    "work": "வேலை", "study": "படி", "play": "விளையாடு", "sleep": "தூங்கு", "run": "ஓடு", "walk": "நட",
+    "listen": "கேளு", "speak": "பேசு", "read": "படி", "write": "எழுது", "learn": "கற்றுக்கொள்", "teach": "கற்றுக்கொடு",
+    "fluency": "சரளமாக", "fluent": "சரளமாக", "language": "மொழி", "english": "ஆங்கிலம்", "meaning": "அர்த்தம்", "word": "வார்த்தை",
+    "what": "என்ன", "where": "எங்கே", "why": "ஏன்", "how": "எப்படி", "who": "யார்", "when": "எப்போது",
+    "actually": "உண்மையில்", "basically": "அடிப்படையில்", "super": "அருமை", "okay": "சரி", "correct": "சரி", "wrong": "தவறு",
+    "sorry": "மன்னிக்கவும்", "wait": "காத்திரு", "stop": "நிறுத்து", "start": "தொடங்கு",
+    "name": "பெயர்",
+    "buy": "வாங்கு", "sell": "விற்க",
     "city": "நகரம்", "village": "கிராமம்", "place": "இடம்", "market": "சந்தை", "hospital": "மருத்துவமனை", "station": "நிலையம்", "office": "அலுவலகம்", "park": "பூங்கா", "shop": "கடை",
     "delhi": "டெல்லி", "mumbai": "மும்பை", "chennai": "சென்னை", "kolkata": "கொல்கத்தா", "bangalore": "பெங்களூர்", "hyderabad": "ஹைதராபாத்", "london": "லண்டன்", "paris": "பாரிஸ்", "new york": "நியூயார்க்",
-    "car": "கார்", "bus": "பேருந்து", "train": "ரயில்", "phone": "போன்", "computer": "கணினி", "pen": "பேனா", "paper": "காகிதம்",
+    "car": "கார்", "bus": "பேருந்து", "train": "ரயில்", "phone": "தொலைபேசி", "computer": "கணினி", "pen": "பேனா", "paper": "காகிதம்",
     "from": "லிருந்து", "in": "இல்", "to": "க்கு", "for": "க்காக", "on": "மேல்", "at": "இல்", "by": "மூலம்", "with": "உடன்", "about": "பற்றி",
-    "want": "வேணும்", "am": "இருக்கிறேன்",
-    // Countries
+    "want": "வேண்டும்",
     "india": "இந்தியா", "usa": "அமெரிக்கா", "uk": "இங்கிலாந்து", "china": "சீனா", "japan": "ஜப்பான்", "russia": "ரஷ்யா", "germany": "ஜெர்மனி", "france": "பிரான்ஸ்", "italy": "இத்தாலி", "spain": "ஸ்பெயின்", "australia": "ஆஸ்திரேலியா", "canada": "கனடா", "brazil": "பிரேசில்",
-    // Places
     "airport": "விமான நிலையம்", "hotel": "ஹோட்டல்", "restaurant": "உணவகம்", "beach": "கடற்கரை", "mountain": "மலை", "river": "நதி", "temple": "கோவில்", "church": "சர்ச்", "mosque": "மசூதி",
-    // 8 Parts of Speech
-    // Nouns
-    "boy": "பையன்", "girl": "பொண்ணு", "man": "ஆண்", "woman": "பெண்", "child": "குழந்தை", "dog": "நாய்", "cat": "பூனை", "tree": "மரம்", "flower": "பூ", "sun": "சூரியன்", "moon": "நிலா",
-    // Pronouns
-    "it": "அது", "this": "இது", "that": "அது", "him": "அவனை", "her": "அவளை", "us": "நம்ம", "them": "அவங்க",
-    // Verbs
-    "say": "சொல்லு", "get": "வாங்கு", "make": "செய்", "know": "தெரியும்", "think": "யோசி", "take": "எடு",
-    // Adjectives
-    // (Already have some, adding colors)
-    "red": "சிவப்பு", "blue": "நீலம்", "green": "பச்சை", "yellow": "மஞ்சள்", "white": "வெள்ளை", "black": "கருப்பு", "fast": "வேகமா", "slow": "மெதுவா",
-    // Adverbs
-    "slowly": "மெதுவா", "quickly": "சீக்கிரம்", "very": "ரொம்ப", "now": "இப்போ", "then": "அப்போ", "here": "இங்க", "there": "அங்க", "always": "எப்பவும்", "never": "எப்பவுமே இல்ல",
-    // Prepositions
-    "under": "கீழே", "over": "மேலே", "between": "நடுவுல", "behind": "பின்னாடி", "before": "முன்னாடி", "after": "அப்புறம்",
-    // Conjunctions
-    "and": "மற்றும்", "but": "ஆனா", "or": "அல்லது", "because": "ஏன்னா", "so": "அதனால", "if": "இருந்தா",
-    // Interjections
-    "wow": "வாவ்", "oh": "ஓ", "ah": "ஆ", "hey": "ஏய்", "alas": "ஐயோ"
+    "boy": "பையன்", "girl": "பெண்", "man": "ஆண்", "woman": "பெண்", "child": "குழந்தை", "dog": "நாய்", "cat": "பூனை", "tree": "மரம்", "flower": "பூ", "sun": "சூரியன்", "moon": "நிலா",
+    "me": "என்னை", "him": "அவனை", "her": "அவளை", "us": "எங்களை", "them": "அவர்களை", "mine": "என்னுடையது", "yours": "உன்னுடையது", "ours": "எங்களுடையது", "theirs": "அவர்களுடையது", "his": "அவனுடைய", "its": "அதனுடைய",
+    "it": "அது", "this": "இது", "that": "அது",
+    "has": "உள்ளது", "have": "உள்ளது", "had": "இருந்தது", "do": "செய்", "does": "செய்கிறது", "did": "செய்தது", "say": "சொல்", "get": "பெறு", "make": "உருவாக்கு", "know": "தெரியும்", "think": "நினை", "take": "எடு",
+    "red": "சிவப்பு", "blue": "நீலம்", "green": "பச்சை", "yellow": "மஞ்சள்", "white": "வெள்ளை", "black": "கருப்பு", "fast": "வேகமாக", "slow": "மெதுவாக",
+    "slowly": "மெதுவாக", "quickly": "விரைவாக", "very": "மிகவும்", "now": "இப்போது", "then": "அப்போது", "here": "இங்கே", "there": "அங்கே", "always": "எப்போதும்", "never": "ஒருபோதும் இல்லை",
+    "under": "கீழே", "over": "மேலே", "between": "நடுவில்", "behind": "பின்னால்", "before": "முன்", "after": "பின்",
+    "and": "மற்றும்", "but": "ஆனால்", "or": "அல்லது", "because": "ஏனென்றால்", "so": "அதனால்", "if": "என்றால்",
+    "wow": "ஆஹா", "oh": "ஓ", "ah": "ஆ", "hey": "ஏய்", "alas": "ஐயோ"
   },
   te: { 
-    "hello": "హలో అండి", "student": "స్టూడెంట్", "book": "పుస్తకం", "thank": "థాంక్స్", "yes": "అవునండి", "no": "వద్దులే", "school": "బడి", "please": "ప్లీజ్", "help": "హెల్ప్",
-    "go": "వెళ్ళు", "come": "రా", "water": "నీళ్ళు", "food": "భోజనం", "home": "ఇల్లు", "friend": "దోస్త్", "love": "ప్రేమ", "good": "బాగుంది", "bad": "బాగోలేదు",
-    "i": "నేను", "you": "నువ్వు", "he": "అతను", "she": "ఆమె", "we": "మనం", "they": "వాళ్లు", "my": "నా", "your": "నీ",
-    "father": "నాన్న", "mother": "అమ్మ", "brother": "అన్నయ్య", "sister": "అక్క", "language": "భాష", "meaning": "అర్థం", "word": "పదం",
+    "hello": "హలో", "hi": "హలో", "student": "స్టూడెంట్", "book": "పుస్తకం", "thank": "ధన్యవాదాలు", "yes": "అవును", "no": "కాదు", "school": "బడి", "please": "దయచేసి", "help": "సహాయం",
+    "go": "వెళ్ళు", "come": "రా", "water": "నీరు", "food": "ఆహారం", "home": "ఇల్లు", "friend": "మిత్రుడు", "love": "ప్రేమ", "good": "మంచి", "bad": "చెడు",
+    "i": "నేను", "you": "నువ్వు", "he": "అతను", "she": "ఆమె", "we": "మేము", "they": "వారు", "my": "నా", "your": "నీ",
+    "father": "నాన్న", "mother": "అమ్మ", "brother": "సోదరుడు", "sister": "సోదరి", "language": "భాష", "meaning": "అర్థం", "word": "పదం",
     "name": "పేరు",
-    "run": "పరుగెత్తు", "walk": "నడువు", "sleep": "నిద్రపో", "talk": "మాట్లాడు", "listen": "విను", "read": "చదువు", "write": "రాయి", "learn": "నేర్చుకో", "teach": "నేర్పించు", "buy": "కొను", "sell": "అమ్ము",
-    "city": "నగరం", "village": "గ్రామం", "place": "స్థలం", "market": "మార్కెట్", "hospital": "ఆసుపత్రి", "station": "స్టేషన్", "office": "ఆఫీస్", "park": "పార్క్", "shop": "దుకాణం",
+    "run": "పరుగెత్తు", "walk": "నడువు", "sleep": "నిద్రపో", "talk": "మాట్లాడు", "listen": "విను", "read": "చదువు", "write": "రాయి", "learn": "నేర్చుకో", "teach": "బోధించు", "buy": "కొను", "sell": "అమ్ము",
+    "city": "నగరం", "village": "గ్రామం", "place": "స్థలం", "market": "మార్కెట్", "hospital": "ఆసుపత్రి", "station": "స్టేషన్", "office": "కార్యాలయం", "park": "పార్క్", "shop": "దుకాణం",
     "delhi": "ఢిల్లీ", "mumbai": "ముంబై", "chennai": "చెన్నై", "kolkata": "కోల్‌కతా", "bangalore": "బెంగళూరు", "hyderabad": "హైదరాబాద్", "london": "లండన్", "paris": "పారిస్", "new york": "న్యూయార్క్",
     "car": "కారు", "bus": "బస్సు", "train": "రైలు", "phone": "ఫోన్", "computer": "కంప్యూటర్", "pen": "పెన్", "paper": "కాగితం",
     "from": "నుండి", "in": "లో", "to": "కు", "for": "కోసం", "on": "పై", "at": "వద్ద", "by": "ద్వారా", "with": "తో", "about": "గురించి",
-    "want": "కావాలి", "am": "ఉన్నాను",
-    // Countries
+    "want": "కావాలి", "am": "ఉన్నాను", "is": "ఉంది", "are": "ఉన్నారు", "was": "ఉండేది", "were": "ఉండేవారు",
     "india": "భారతదేశం", "usa": "అమెరికా", "uk": "బ్రిటన్", "china": "చైనా", "japan": "జపాన్", "russia": "రష్యా", "germany": "జర్మనీ", "france": "ఫ్రాన్స్", "italy": "ఇటలీ", "spain": "స్పెయిన్", "australia": "ఆస్ట్రేలియా", "canada": "కెనడా", "brazil": "బ్రెజిల్",
-    // Places
-    "airport": "విమానాశ్రయం", "hotel": "హోటల్", "restaurant": "రెస్టారెంట్", "beach": "బీచ్", "mountain": "పర్వతం", "river": "నది", "temple": "గుడి", "church": "చర్చి", "mosque": "మసీదు",
-    // 8 Parts of Speech
-    // Nouns
-    "boy": "అబ్బాయి", "girl": "అమ్మాయి", "man": "మనిషి", "woman": "స్త్రీ", "child": "పిల్లవాడు", "dog": "కుక్క", "cat": "పిల్లి", "tree": "చెట్టు", "flower": "పువ్వు", "sun": "సూర్యుడు", "moon": "చంద్రుడు",
-    // Pronouns
-    "it": "ఇది", "this": "ఇది", "that": "అది", "him": "అతనిని", "her": "ఆమెను", "us": "మనల్ని", "them": "వాళ్ళని",
-    // Verbs
-    "has": "ఉంది", "have": "ఉంది", "had": "ఉండేది", "do": "చేయి", "does": "చేస్తాడు", "did": "చేసాడు", "say": "చెప్పు", "get": "పొందు", "make": "చేయి", "know": "తెలుసు", "think": "ఆలోచించు", "take": "తీసుకో",
-    // Adjectives
+    "airport": "విమానాశ్రయం", "hotel": "హోటల్", "restaurant": "రెస్టారెంట్", "beach": "బీచ్", "mountain": "పర్వతం", "river": "నది", "temple": "దేవాలయం", "church": "చర్చి", "mosque": "మసీదు",
+    "boy": "బాలుడు", "girl": "బాలిక", "man": "పురుషుడు", "woman": "స్త్రీ", "child": "బిడ్డ", "dog": "కుక్క", "cat": "పిల్లి", "tree": "చెట్టు", "flower": "పువ్వు", "sun": "సూర్యుడు", "moon": "చంద్రుడు",
+    "me": "నన్ను", "him": "అతనిని", "her": "ఆమెను", "us": "మమ్మల్ని", "them": "వాళ్ళని", "mine": "నాది", "yours": "నీది", "ours": "మాది", "theirs": "వాళ్ళది", "his": "అతని", "its": "దీని",
+    "it": "ఇది", "this": "ఇది", "that": "అది",
+    "has": "కలిగి ఉంది", "have": "కలిగి ఉంది", "had": "కలిగి ఉంది", "do": "చేయి", "does": "చేస్తుంది", "did": "చేసారు", "say": "చెప్పు", "get": "పొందు", "make": "తయారుచేయి", "know": "తెలుసు", "think": "ఆలోచించు", "take": "తీసుకో",
     "hot": "వేడి", "cold": "చల్లని", "fast": "వేగంగా", "slow": "నెమ్మదిగా", "new": "కొత్త", "old": "పాత", "red": "ఎరుపు", "blue": "నీలం", "green": "ఆకుపచ్చ", "yellow": "పసుపు", "white": "తెలుపు", "black": "నలుపు",
-    // Adverbs
     "slowly": "నెమ్మదిగా", "quickly": "త్వరగా", "very": "చాలా", "now": "ఇప్పుడు", "then": "అప్పుడు", "here": "ఇక్కడ", "there": "అక్కడ", "always": "ఎప్పుడూ", "never": "ఎప్పుడూ లేదు",
-    // Prepositions
     "under": "కింద", "over": "పైన", "between": "మధ్య", "behind": "వెనుక", "before": "ముందు", "after": "తరువాత",
-    // Conjunctions
     "and": "మరియు", "but": "కానీ", "or": "లేదా", "because": "ఎందుకంటే", "so": "కాబట్టి", "if": "అయితే",
-    // Interjections
     "wow": "వావ్", "oh": "ఓహో", "ah": "ఆహా", "hey": "ఏయ్", "alas": "అయ్యో"
   },
   mr: { 
-    "hello": "नमस्कार", "student": "विद्यार्थी", "book": "पुस्तक", "thank": "आभारी आहे", "yes": "हो ना", "no": "नको", "school": "शाळा", "please": "जरा", "help": "मदत",
-    "go": "जा", "come": "ये", "water": "पाणी", "food": "जेवण", "home": "घर", "friend": "दोस्त", "love": "प्रेम", "good": "लय भारी", "bad": "बकवास",
-    "i": "मी", "you": "तू", "he": "तो", "she": "ती", "we": "आपण", "they": "ते", "my": "माझं", "your": "तुझं",
-    "father": "बाबा", "mother": "आई", "brother": "दादा", "sister": "ताई", "language": "भाषा", "meaning": "अर्थ", "word": "शब्द",
+    "hello": "नमस्कार", "hi": "हाय", "student": "विद्यार्थी", "book": "पुस्तक", "thank": "आभारी", "yes": "हो", "no": "नाही", "school": "शाळा", "please": "कृपया", "help": "मदत",
+    "go": "जा", "come": "ये", "water": "पाणी", "food": "अन्न", "home": "घर", "friend": "मित्र", "love": "प्रेम", "good": "चांगले", "bad": "वाईट",
+    "i": "मी", "you": "तू", "he": "तो", "she": "ती", "we": "आम्ही", "they": "ते", "my": "माझे", "your": "तुझे",
+    "father": "वडील", "mother": "आई", "brother": "भाऊ", "sister": "बहीण", "language": "भाषा", "meaning": "अर्थ", "word": "शब्द",
     "name": "नाव",
-    "run": "धावणे", "walk": "चालणे", "sleep": "झोपणे", "talk": "बोलणे", "listen": "ऐकणे", "read": "वाचणे", "write": "लिहिणे", "learn": "शिकणे", "teach": "शिकवणे", "buy": "खरेदी करणे", "sell": "विकणे",
-    "city": "शहर", "village": "गाव", "place": "जागा", "market": "बाजार", "hospital": "रुग्णालय", "station": "स्थानक", "office": "कार्यालय", "park": "उद्यान", "shop": "दुकान",
+    "run": "धाव", "walk": "चाल", "sleep": "झोप", "talk": "बोल", "listen": "ऐक", "read": "वाच", "write": "लिही", "learn": "शिक", "teach": "शिकव", "buy": "विकत घे", "sell": "विक",
+    "city": "शहर", "village": "गाव", "place": "ठिकाण", "market": "बाजार", "hospital": "रुग्णालय", "station": "स्थानक", "office": "कार्यालय", "park": "उद्यान", "shop": "दुकान",
     "delhi": "दिल्ली", "mumbai": "मुंबई", "chennai": "चेन्नई", "kolkata": "कोलकाता", "bangalore": "बंगलोर", "hyderabad": "हैदराबाद", "london": "लंदन", "paris": "पॅरिस", "new york": "न्यूयॉर्क",
     "car": "गाडी", "bus": "बस", "train": "ट्रेन", "phone": "फोन", "computer": "संगणक", "pen": "पेन", "paper": "कागद",
     "from": "पासून", "in": "मध्ये", "to": "ला", "for": "साठी", "on": "वर", "at": "कडे", "by": "द्वारे", "with": "सोबत", "about": "बद्दल",
-    // Countries
+    "want": "पाहिजे", "am": "आहे", "is": "आहे", "are": "आहेत", "was": "होता", "were": "होते",
     "india": "भारत", "usa": "अमेरिका", "uk": "इंग्लंड", "china": "चीन", "japan": "जपान", "russia": "रशिया", "germany": "जर्मनी", "france": "फ्रान्स", "italy": "इटली", "spain": "स्पेन", "australia": "ऑस्ट्रेलिया", "canada": "कॅनडा", "brazil": "ब्राझील",
-    // Places
-    "airport": "विमानतळ", "hotel": "हॉटेल", "restaurant": "उपाहारगृह", "beach": "समुद्रकिनारा", "mountain": "डोंगर", "river": "नदी", "temple": "मंदिर", "church": "चर्च", "mosque": "मस्जिद",
-    // 8 Parts of Speech
-    // Nouns
-    "boy": "मुलगा", "girl": "मुलगी", "man": "माणूस", "woman": "बाई", "child": "मूल", "dog": "कुत्रा", "cat": "मांजर", "tree": "झाड", "flower": "फूल", "sun": "सूर्य", "moon": "चंद्र",
-    // Pronouns
-    "it": "ते", "this": "हे", "that": "ते", "him": "त्याला", "her": "तिला", "us": "आम्हाला", "them": "त्यांना",
-    // Verbs
+    "airport": "विमानतळ", "hotel": "हॉटेल", "restaurant": "उपाहारगृह", "beach": "समुद्रकिनारा", "mountain": "पर्वत", "river": "नदी", "temple": "मंदिर", "church": "चर्च", "mosque": "मस्जिद",
+    "boy": "मुलगा", "girl": "मुलगी", "man": "पुरुष", "woman": "स्त्री", "child": "मूल", "dog": "कुत्रा", "cat": "मांजर", "tree": "झाड", "flower": "फूल", "sun": "सूर्य", "moon": "चंद्र",
+    "me": "मला", "him": "त्याला", "her": "तिला", "us": "आम्हाला", "them": "त्यांना", "mine": "माझे", "yours": "तुझे", "ours": "आमचे", "theirs": "त्यांचे", "his": "त्याचा", "its": "त्याचा",
+    "it": "ते", "this": "हे", "that": "ते",
     "has": "आहे", "have": "आहे", "had": "होते", "do": "कर", "does": "करतो", "did": "केले", "say": "सांग", "get": "मिळव", "make": "बनव", "know": "माहीत", "think": "विचार कर", "take": "घे",
-    // Adjectives
-    "hot": "गरम", "cold": "थंड", "fast": "वेगात", "slow": "हळू", "new": "नवीन", "old": "जुने", "red": "लाल", "blue": "निळा", "green": "हिरवा", "yellow": "पिवळा", "white": "पांढरा", "black": "काळा",
-    // Adverbs
+    "hot": "गरम", "cold": "थंड", "fast": "जलद", "slow": "हळू", "new": "नवीन", "old": "जुने", "red": "लाल", "blue": "निळा", "green": "हिरवा", "yellow": "पिवळा", "white": "पांढरा", "black": "काळा",
     "slowly": "हळू", "quickly": "लवकर", "very": "खूप", "now": "आत्ता", "then": "तेव्हा", "here": "इथे", "there": "तिथे", "always": "नेहमी", "never": "कधीच नाही",
-    // Prepositions
     "under": "खाली", "over": "वर", "between": "मध्ये", "behind": "मागे", "before": "आधी", "after": "नंतर",
-    // Conjunctions
     "and": "आणि", "but": "पण", "or": "किंवा", "because": "कारण", "so": "म्हणून", "if": "जर",
-    // Interjections
     "wow": "वा", "oh": "अरे", "ah": "अरेरे", "hey": "ए", "alas": "अरेरे"
   },
   gu: { 
-    "hello": "કેમ છો", "student": "વિદ્યાર્થી", "book": "ચોપડી", "thank": "આભાર", "yes": "હા હો", "no": "ના રે", "school": "નિશાળ", "please": "જરા", "help": "મદદ",
-    "go": "જાઓ", "come": "આવો", "water": "પાણી", "food": "ખાવાનું", "home": "ઘર", "friend": "ભાઈબંધ", "love": "પ્રેમ", "good": "સરસ", "bad": "ખરાબ",
-    "i": "હું", "you": "તમે", "he": "એ", "she": "એ", "we": "આપણે", "they": "તેઓ", "my": "મારું", "your": "તમારું",
-    "father": "પપ્પા", "mother": "મમ્મી", "brother": "ભાઈ", "sister": "બેન", "language": "ભાષા", "meaning": "અર્થ", "word": "શબ્દ",
+    "hello": "નમસ્તે", "hi": "નમસ્તે", "student": "વિદ્યાર્થી", "book": "ચોપડી", "thank": "આભાર", "yes": "હા", "no": "ના", "school": "શાળા", "please": "કૃપા કરીને", "help": "મદદ",
+    "go": "જાઓ", "come": "આવો", "water": "પાણી", "food": "ખોરાક", "home": "ઘર", "friend": "મિત્ર", "love": "પ્રેમ", "good": "સારું", "bad": "ખરાબ",
+    "i": "હું", "you": "તમે", "he": "તે", "she": "તેણી", "we": "અમે", "they": "તેઓ", "my": "મારું", "your": "તમારું",
+    "father": "પિતા", "mother": "માતા", "brother": "ભાઈ", "sister": "બહેન", "language": "ભાષા", "meaning": "અર્થ", "word": "શબ્દ",
     "name": "નામ",
     "run": "દોડવું", "walk": "ચાલવું", "sleep": "સૂવું", "talk": "વાત કરવી", "listen": "સાંભળવું", "read": "વાંચવું", "write": "લખવું", "learn": "શીખવું", "teach": "શીખવવું", "buy": "ખરીદવું", "sell": "વેચવું",
     "city": "શહેર", "village": "ગામ", "place": "જગ્યા", "market": "બજાર", "hospital": "હોસ્પિટલ", "station": "સ્ટેશન", "office": "ઓફિસ", "park": "બગીચો", "shop": "દુકાન",
     "delhi": "દિલ્હી", "mumbai": "મુંબઈ", "chennai": "ચેન્નાઈ", "kolkata": "કોલકાતા", "bangalore": "બેંગ્લોર", "hyderabad": "હૈદરાબાદ", "london": "લંડન", "paris": "પેરિસ", "new york": "ન્યુ યોર્ક",
     "car": "ગાડી", "bus": "બસ", "train": "ટ્રેન", "phone": "ફોન", "computer": "કમ્પ્યુટર", "pen": "પેન", "paper": "કાગળ",
     "from": "થી", "in": "માં", "to": "ને", "for": "માટે", "on": "પર", "at": "પર", "by": "દ્વારા", "with": "સાથે", "about": "વિશે",
-    // Countries
+    "want": "જોઈએ", "am": "છું", "is": "છે", "are": "છીએ", "was": "હતો", "were": "હતા",
     "india": "ભારત", "usa": "અમેરિકા", "uk": "યુકે", "china": "ચીન", "japan": "જાપાન", "russia": "રશિયા", "germany": "જર્મની", "france": "ફ્રાન્સ", "italy": "ઈટાલી", "spain": "સ્પેન", "australia": "ઓસ્ટ્રેલિયા", "canada": "કેનેડા", "brazil": "બ્રાઝિલ",
-    // Places
     "airport": "એરપોર્ટ", "hotel": "હોટેલ", "restaurant": "રેસ્ટોરન્ટ", "beach": "દરિયાકિનારો", "mountain": "પર્વત", "river": "નદી", "temple": "મંદિર", "church": "ચર્ચ", "mosque": "મસ્જિદ",
-    // 8 Parts of Speech
-    // Nouns
     "boy": "છોકરો", "girl": "છોકરી", "man": "પુરુષ", "woman": "સ્ત્રી", "child": "બાળક", "dog": "કૂતરો", "cat": "બિલાડી", "tree": "ઝાડ", "flower": "ફૂલ", "sun": "સૂર્ય", "moon": "ચંદ્ર",
-    // Pronouns
-    "it": "તે", "this": "આ", "that": "પેલું", "him": "તેને", "her": "તેણીને", "us": "અમને", "them": "તેમને",
-    // Verbs
+    "me": "મને", "him": "તેને", "her": "તેણીને", "us": "અમને", "them": "તેમને", "mine": "મારું", "yours": "તમારું", "ours": "અમારું", "theirs": "તેમનું", "his": "તેનું", "its": "તેનું",
+    "it": "તે", "this": "આ", "that": "પેલું",
     "has": "પાસે છે", "have": "પાસે છે", "had": "હતું", "do": "કરવું", "does": "કરે છે", "did": "કર્યું", "say": "કહેવું", "get": "મેળવવું", "make": "બનાવવું", "know": "જાણવું", "think": "વિચારવું", "take": "લેવું",
-    // Adjectives
     "hot": "ગરમ", "cold": "ઠંડુ", "fast": "ઝડપી", "slow": "ધીમું", "new": "નવું", "old": "જૂનું", "red": "લાલ", "blue": "વાદળી", "green": "લીલું", "yellow": "પીળું", "white": "સફેદ", "black": "કાળું",
-    // Adverbs
     "slowly": "ધીમેથી", "quickly": "ઝડપથી", "very": "ખૂબ", "now": "હવે", "then": "ત્યારે", "here": "અહીં", "there": "ત્યાં", "always": "હંમેશા", "never": "ક્યારેય નહીં",
-    // Prepositions
     "under": "નીચે", "over": "ઉપર", "between": "વચ્ચે", "behind": "પાછળ", "before": "પહેલાં", "after": "પછી",
-    // Conjunctions
     "and": "અને", "but": "પણ", "or": "અથવા", "because": "કારણ કે", "so": "તેથી", "if": "જો",
-    // Interjections
     "wow": "વાહ", "oh": "અરે", "ah": "આહ", "hey": "હેય", "alas": "અરેરે"
   },
   kn: { 
-    "hello": "ನಮಸ್ಕಾರ ರೀ", "student": "ವಿದ್ಯಾರ್ಥಿ", "book": "ಪುಸ್ತಕ", "thank": "ಥ್ಯಾಂಕ್ಸ್", "yes": "ಹೌದು ಕಣ್ರಿ", "no": "ಬೇಡ ಬಿಡಿ", "school": "ಶಾಲೆ", "please": "ಸ್ವಲ್ಪ", "help": "ಸಹಾಯ",
-    "go": "ಹೋಗಿ", "come": "ಬನ್ನಿ", "water": "ನೀರು", "food": "ಊಟ", "home": "ಮನೆ", "friend": "ದೋಸ್ತ", "love": "ಪ್ರೀತಿ", "good": "ಸಖತ್ತಾಗಿದೆ", "bad": "ಚೆನ್ನಾಗಿಲ್ಲ",
+    "hello": "ನಮಸ್ಕಾರ", "hi": "ಹಾಯ್", "student": "ವಿದ್ಯಾರ್ಥಿ", "book": "ಪುಸ್ತಕ", "thank": "ಧನ್ಯವಾದಗಳು", "yes": "ಹೌದು", "no": "ಇಲ್ಲ", "school": "ಶಾಲೆ", "please": "ದಯವಿಟ್ಟು", "help": "ಸಹಾಯ",
+    "go": "ಹೋಗಿ", "come": "ಬನ್ನಿ", "water": "ನೀರು", "food": "ಆಹಾರ", "home": "ಮನೆ", "friend": "ಸ್ನೇಹಿತ", "love": "ಪ್ರೀತಿ", "good": "ಒಳ್ಳೆಯ", "bad": "ಕೆಟ್ಟ",
     "i": "ನಾನು", "you": "ನೀವು", "he": "ಅವನು", "she": "ಅವಳು", "we": "ನಾವು", "they": "ಅವರು", "my": "ನನ್ನ", "your": "ನಿಮ್ಮ",
-    "father": "ಅಪ್ಪ", "mother": "ಅಮ್ಮ", "brother": "ಅಣ್ಣ", "sister": "ಅಕ್ಕ", "language": "ಭಾಷೆ", "meaning": "ಅರ್ಥ", "word": "ಪದ",
+    "father": "ತಂದೆ", "mother": "ತಾಯಿ", "brother": "ಸಹೋದರ", "sister": "ಸಹೋದರಿ", "language": "ಭಾಷೆ", "meaning": "ಅರ್ಥ", "word": "ಪದ",
     "name": "ಹೆಸರು",
     "run": "ಓಡು", "walk": "ನಡೆಯಿರಿ", "sleep": "ಮಲಗು", "talk": "ಮಾತನಾಡು", "listen": "ಕೇಳು", "read": "ಓದು", "write": "ಬರೆ", "learn": "ಕಲಿ", "teach": "ಕಲಿಸು", "buy": "ಖರೀದಿಸು", "sell": "ಮಾರಾಟ ಮಾಡು",
     "city": "ನಗರ", "village": "ಹಳ್ಳಿ", "place": "ಸ್ಥಳ", "market": "ಮಾರುಕಟ್ಟೆ", "hospital": "ಆಸ್ಪತ್ರೆ", "station": "ನಿಲ್ದಾಣ", "office": "ಕಚೇರಿ", "park": "ಉದ್ಯಾನವನ", "shop": "ಅಂಗಡಿ",
     "delhi": "ದೆಹಲಿ", "mumbai": "ಮುಂಬೈ", "chennai": "ಚೆನ್ನೈ", "kolkata": "ಕೋಲ್ಕತ್ತಾ", "bangalore": "ಬೆಂಗಳೂರು", "hyderabad": "ಹೈದರಾಬಾದ್", "london": "ಲಂಡನ್", "paris": "ಪ್ಯಾರಿಸ್", "new york": "ನ್ಯೂಯಾರ್ಕ್",
-    "car": "ಕಾರು", "bus": "ಬಸ್", "train": "ರೈಲು", "phone": "ದೂರವಾಣಿ", "computer": "ಗಣಕಯಂತ್ರ", "pen": "ಪಯಣ", "paper": "ಕಾಗದ",
+    "car": "ಕಾರು", "bus": "ಬಸ್", "train": "ರೈಲು", "phone": "ದೂರವಾಣಿ", "computer": "ಗಣಕಯಂತ್ರ", "pen": "ಲೇಖನಿ", "paper": "ಕಾಗದ",
     "from": "ಇಂದ", "in": "ಅಲ್ಲಿ", "to": "ಗೆ", "for": "ಗಾಗಿ", "on": "ಮೇಲೆ", "at": "ಹತ್ತಿರ", "by": "ಮೂಲಕ", "with": "ಜೊತೆ", "about": "ಬಗ್ಗೆ",
-    // Countries
+    "want": "ಬೇಕು", "am": "ಆಗಿದ್ದೇನೆ", "is": "ಆಗಿದೆ", "are": "ಆಗಿದ್ದಾರೆ", "was": "ಆಗಿತ್ತು", "were": "ಆಗಿದ್ದರು",
     "india": "ಭಾರತ", "usa": "ಅಮೇರಿಕಾ", "uk": "ಬ್ರಿಟನ್", "china": "ಚೀನಾ", "japan": "ಜಪಾನ್", "russia": "ರಷ್ಯಾ", "germany": "ಜರ್ಮನಿ", "france": "ಫ್ರಾನ್ಸ್", "italy": "ಇಟಲಿ", "spain": "ಸ್ಪೇನ್", "australia": "ಆಸ್ಟ್ರೇಲಿಯಾ", "canada": "ಕೆನಡಾ", "brazil": "ಬ್ರೆಜಿಲ್",
-    // Places
     "airport": "ವಿಮಾನ ನಿಲ್ದಾಣ", "hotel": "ಹೋಟೆಲ್", "restaurant": "ಉಪಹಾರ ಗೃಹ", "beach": "ಕಡಲತೀರ", "mountain": "ಬೆಟ್ಟ", "river": "ನದಿ", "temple": "ದೇವಸ್ಥಾನ", "church": "ಚರ್ಚ್", "mosque": "ಮಸೀದಿ",
-    // 8 Parts of Speech
-    // Nouns
     "boy": "ಹುಡುಗ", "girl": "ಹುಡುಗಿ", "man": "ಗಂಡಸು", "woman": "ಹೆಂಗಸು", "child": "ಮಗು", "dog": "ನಾಯಿ", "cat": "ಬೆಕ್ಕು", "tree": "ಮರ", "flower": "ಹೂವು", "sun": "ಸೂರ್ಯ", "moon": "ಚಂದ್ರ",
-    // Pronouns
-    "it": "ಅದು", "this": "ಇದು", "that": "ಅದು", "him": "ಅವನನ್ನು", "her": "ಅವಳನ್ನು", "us": "ನಮ್ಮನ್ನು", "them": "ಅವರನ್ನು",
-    // Verbs
+    "me": "ನನಗೆ", "him": "ಅವನಿಗೆ", "her": "ಅವಳಿಗೆ", "us": "ನಮಗೆ", "them": "ಅವರಿಗೆ", "mine": "ನನ್ನದು", "yours": "ನಿಮ್ಮದು", "ours": "ನಮ್ಮದು", "theirs": "ಅವರದು", "his": "ಅವನ", "its": "ಅದರ",
+    "it": "ಅದು", "this": "ಇದು", "that": "ಅದು",
     "has": "ಹೊಂದಿದೆ", "have": "ಹೊಂದಿದೆ", "had": "ಹೊಂದಿತ್ತು", "do": "ಮಾಡು", "does": "ಮಾಡುತ್ತದೆ", "did": "ಮಾಡಿದರು", "say": "ಹೇಳು", "get": "ಪಡೆ", "make": "ಮಾಡು", "know": "ತಿಳಿ", "think": "ಯೋಚಿಸು", "take": "ತೆಗೆದುಕೋ",
-    // Adjectives
     "hot": "ಬಿಸಿ", "cold": "ತಂಪು", "fast": "ವೇಗ", "slow": "ನಿಧಾನ", "new": "ಹೊಸ", "old": "ಹಳೆ", "red": "ಕೆಂಪು", "blue": "ನೀಲಿ", "green": "ಹಸಿರು", "yellow": "ಹಳದಿ", "white": "ಬಿಳಿ", "black": "ಕಪ್ಪು",
-    // Adverbs
     "slowly": "ನಿಧಾನವಾಗಿ", "quickly": "ವೇಗವಾಗಿ", "very": "ತುಂಬಾ", "now": "ಈಗ", "then": "ಆಗ", "here": "ಇಲ್ಲಿ", "there": "ಅಲ್ಲಿ", "always": "ಯಾವಾಗಲೂ", "never": "ಎಂದಿಗೂ ಇಲ್ಲ",
-    // Prepositions
     "under": "ಕೆಳಗೆ", "over": "ಮೇಲೆ", "between": "ನಡುವೆ", "behind": "ಹಿಂದೆ", "before": "ಮುಂಚೆ", "after": "ನಂತರ",
-    // Conjunctions
     "and": "ಮತ್ತು", "but": "ಆದರೆ", "or": "ಅಥವಾ", "because": "ಏಕೆಂದರೆ", "so": "ಹಾಗಾಗಿ", "if": "ಒಂದು ವೇಳೆ",
-    // Interjections
     "wow": "ವಾವ್", "oh": "ಓಹ್", "ah": "ಆಹಾ", "hey": "ಹೇ", "alas": "ಅಯ್ಯೋ"
   },
   ml: { 
-    "hello": "ഹലോ", "student": "കുട്ടി", "book": "പുസ്തകം", "thank": "നന്ദി", "yes": "അതെ", "no": "വേണ്ട", "school": "സ്കൂൾ", "please": "ഒന്ന്", "help": "സഹായം",
-    "go": "പോകൂ", "come": "വരൂ", "water": "വെള്ളം", "food": "ഭക്ഷണം", "home": "വീട്", "friend": "ചങ്ങാതി", "love": "സ്നേഹം", "good": "കൊള്ളാം", "bad": "മോശം",
+    "hello": "ഹലോ", "hi": "ഹായ്", "student": "വിദ്യാർത്ഥി", "book": "പുസ്തകം", "thank": "നന്ദി", "yes": "അതെ", "no": "അല്ല", "school": "സ്കൂൾ", "please": "ദയവായി", "help": "സഹായം",
+    "go": "പോകൂ", "come": "വരൂ", "water": "വെള്ളം", "food": "ഭക്ഷണം", "home": "വീട്", "friend": "സുഹൃത്ത്", "love": "സ്നേഹം", "good": "നല്ല", "bad": "മോശം",
     "i": "ഞാൻ", "you": "നീ", "he": "അവൻ", "she": "അവൾ", "we": "നമ്മൾ", "they": "അവർ", "my": "എന്റെ", "your": "നിങ്ങളുടെ",
-    "father": "അച്ഛൻ", "mother": "അമ്മ", "brother": "ചേട്ടൻ", "sister": "ചേച്ചി", "language": "ഭാഷ", "meaning": "അർത്ഥം", "word": "വാക്ക്",
+    "father": "അച്ഛൻ", "mother": "അമ്മ", "brother": "സഹോദരൻ", "sister": "സഹോദരി", "language": "ഭാഷ", "meaning": "അർത്ഥം", "word": "വാക്ക്",
     "name": "പേര്",
     "run": "ഓടുക", "walk": "നടക്കുക", "sleep": "ഉറങ്ങുക", "talk": "സംസാരിക്കുക", "listen": "ശ്രദ്ധിക്കുക", "read": "വായിക്കുക", "write": "എഴുതുക", "learn": "പഠിക്കുക", "teach": "പഠിപ്പിക്കുക", "buy": "വാങ്ങുക", "sell": "വിൽക്കുക",
     "city": "നഗരം", "village": "ഗ്രാമം", "place": "സ്ഥലം", "market": "മാർക്കറ്റ്", "hospital": "ആശുപത്രി", "station": "സ്റ്റേഷൻ", "office": "ഓഫീസ്", "park": "പാർക്ക്", "shop": "കട",
     "delhi": "ഡൽഹി", "mumbai": "മുംബൈ", "chennai": "ചെന്നൈ", "kolkata": "കൊൽക്കത്ത", "bangalore": "ബാംഗ്ലൂർ", "hyderabad": "ഹൈദരാബാദ്", "london": "ലണ്ടൻ", "paris": "പാരീസ്", "new york": "ന്യൂയോർക്ക്",
     "car": "കാർ", "bus": "ബസ്", "train": "ട്രെയിൻ", "phone": "ഫോൺ", "computer": "കമ്പ്യൂട്ടർ", "pen": "പേന", "paper": "പേപ്പർ",
     "from": "നിന്ന്", "in": "ഉള്ളിൽ", "to": "ലേക്ക്", "for": "വേണ്ടി", "on": "മുകളിൽ", "at": "അടുത്ത്", "by": "വഴി", "with": "കൂടെ", "about": "കുറിച്ച്",
-    // Countries
+    "want": "വേണം", "am": "ആണ്", "is": "ആണ്", "are": "ആണ്", "was": "ആയിരുന്നു", "were": "ആയിരുന്നു",
     "india": "ഇന്ത്യ", "usa": "അമേരിക്ക", "uk": "ബ്രിട്ടൻ", "china": "ചൈന", "japan": "ജപ്പാൻ", "russia": "റഷ്യ", "germany": "ജർമ്മനി", "france": "ഫ്രാൻസ്", "italy": "ഇറ്റലി", "spain": "സ്പെയിൻ", "australia": "ഓസ്ട്രേലിയ", "canada": "കാനഡ", "brazil": "ബ്രസീൽ",
-    // Places
     "airport": "വിമാനത്താവളം", "hotel": "ഹോട്ടൽ", "restaurant": "റസ്റ്റോറന്റ്", "beach": "ബീച്ച്", "mountain": "മല", "river": "പുഴ", "temple": "അമ്പലം", "church": "പള്ളി", "mosque": "പള്ളി",
-    // 8 Parts of Speech
-    // Nouns
     "boy": "ആൺകുട്ടി", "girl": "പെൺകുട്ടി", "man": "പുരുഷൻ", "woman": "സ്ത്രീ", "child": "കുട്ടി", "dog": "പട്ടി", "cat": "പൂച്ച", "tree": "മരം", "flower": "പൂവ്", "sun": "സൂര്യൻ", "moon": "ചന്ദ്രൻ",
-    // Pronouns
-    "it": "അത്", "this": "ഇത്", "that": "അത്", "him": "അവനെ", "her": "അവളെ", "us": "നമ്മളെ", "them": "അവരെ",
-    // Verbs
+    "me": "എന്നെ", "him": "അവനെ", "her": "അവളെ", "us": "നമ്മളെ", "them": "അവരെ", "mine": "എന്റേത്", "yours": "നിങ്ങളുടേത്", "ours": "നമ്മുടേത്", "theirs": "അവരുടേത്", "his": "അവന്റെ", "its": "അതിന്റെ",
+    "it": "അത്", "this": "ഇത്", "that": "അത്",
     "has": "ഉണ്ട്", "have": "ഉണ്ട്", "had": "ഉണ്ടായിരുന്നു", "do": "ചെയ്യുക", "does": "ചെയ്യുന്നു", "did": "ചെയ്തു", "say": "പറയുക", "get": "ലഭിക്കുക", "make": "ഉണ്ടാക്കുക", "know": "അറിയുക", "think": "ചിന്തിക്കുക", "take": "എടുക്കുക",
-    // Adjectives
     "hot": "ചൂടുള്ള", "cold": "തണുത്ത", "fast": "വേഗത്തിൽ", "slow": "പതുക്കെ", "new": "പുതിയ", "old": "പഴയ", "red": "ചുവപ്പ്", "blue": "നീലം", "green": "പച്ച", "yellow": "മഞ്ഞ", "white": "വെള്ള", "black": "കറുപ്പ്",
-    // Adverbs
     "slowly": "പതുക്കെ", "quickly": "വേഗത്തിൽ", "very": "വളരെ", "now": "ഇപ്പോൾ", "then": "അപ്പോൾ", "here": "ഇവിടെ", "there": "അവിടെ", "always": "എപ്പോഴും", "never": "ഒരിക്കലുമില്ല",
-    // Prepositions
     "under": "താഴെ", "over": "മുകളിൽ", "between": "ഇടയിൽ", "behind": "പുറകിൽ", "before": "മുമ്പ്", "after": "ശേഷം",
-    // Conjunctions
     "and": "ഉം", "but": "പക്ഷെ", "or": "അല്ലെങ്കിൽ", "because": "കാരണം", "so": "അതുകൊണ്ട്", "if": "എങ്കിൽ",
-    // Interjections
     "wow": "വൗ", "oh": "ഓ", "ah": "ആ", "hey": "ഹേ", "alas": "കഷ്ടം"
   }
 };
