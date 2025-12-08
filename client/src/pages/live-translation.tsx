@@ -111,13 +111,13 @@ const MOCK_TRANSLATIONS: Record<string, Record<string, string>> = {
 // Simple phonetic char map for mock transliteration of unknown words
 const CHAR_MAPS: Record<string, Record<string, string>> = {
   hi: { a:'अ', b:'ब', c:'क', d:'ड', e:'ए', f:'फ', g:'ग', h:'ह', i:'इ', j:'ज', k:'क', l:'ल', m:'म', n:'न', o:'ओ', p:'प', q:'क', r:'र', s:'स', t:'ट', u:'उ', v:'व', w:'व', x:'क्स', y:'य', z:'ज' },
-  bn: { a:'অ', b:'ব', c:'ক', d:'ড', e:'এ', f:'ফ', g:'গ', h:'হ', i:'ই', j:'জ', k:'ক', l:'ল', m:'ম', n:'ন', o:'ও', p:'প', q:'ক', r:'র', s:'স', t:'ট', u:'উ', v:'ভ', w:'ও', x:'ক্স', y:'য', z:'জ' },
+  bn: { a:'অ', b:'ব', c:'ক', d:'ড', e:'এ', f:'ফ', g:'গ', h:'হ', i:'ই', j:'জ', k:'ক', l:'ল', m:'ম', n:'ন', o:'ও', p:'প', q:'ক', r:'র', s:'ஸ', t:'ট', u:'উ', v:'ভ', w:'ও', x:'ক্স', y:'য', z:'জ' },
   ta: { a:'அ', b:'ப', c:'க', d:'ட', e:'எ', f:'ப', g:'க', h:'ஹ', i:'இ', j:'ஜ', k:'க', l:'ல', m:'ம', n:'ந', o:'ஒ', p:'ப', q:'க', r:'ர', s:'ஸ', t:'ட', u:'உ', v:'வ', w:'வ', x:'க்ஸ்', y:'ய', z:'ஜ' },
   te: { a:'అ', b:'బ', c:'క', d:'డ', e:'ఎ', f:'ఫ', g:'గ', h:'హ', i:'ఇ', j:'జ', k:'క', l:'ల', m:'మ', n:'న', o:'ఒ', p:'ప', q:'క', r:'ర', s:'స', t:'ట', u:'ఉ', v:'వ', w:'వ', x:'క్స్', y:'య', z:'జ' },
   mr: { a:'अ', b:'ब', c:'क', d:'ड', e:'ए', f:'फ', g:'ग', h:'ह', i:'इ', j:'ज', k:'क', l:'ल', m:'म', n:'न', o:'ओ', p:'प', q:'क', r:'र', s:'स', t:'ट', u:'उ', v:'व', w:'व', x:'क्स', y:'य', z:'ज' },
   gu: { a:'અ', b:'બ', c:'ક', d:'ડ', e:'એ', f:'ફ', g:'ગ', h:'હ', i:'ઇ', j:'જ', k:'ક', l:'લ', m:'મ', n:'ન', o:'ઓ', p:'પ', q:'ક', r:'ર', s:'સ', t:'ટ', u:'ઉ', v:'વ', w:'વ', x:'ક્સ', y:'ય', z:'ઝ' },
   kn: { a:'ಅ', b:'ಬ', c:'ಕ', d:'ಡ', e:'ಎ', f:'ಫ', g:'ಗ', h:'ಹ', i:'ಇ', j:'ಜ', k:'ಕ', l:'ಲ', m:'ಮ', n:'ನ', o:'ಒ', p:'ಪ', q:'ಕ', r:'ರ', s:'ಸ', t:'ಟ', u:'ಉ', v:'ವ', w:'ವ', x:'ಕ್ಸ್', y:'ಯ', z:'ಜ' },
-  ml: { a:'അ', b:'ബ', c:'ക', d:'ഡ', e:'എ', f:'ഫ', g:'ഗ', h:'ഹ', i:'ഇ', j:'ജ', k:'ക', l:'ല', m:'മ', n:'ന', o:'ഒ', p:'പ', q:'ക', r:'ര', s:'സ', t:'ട', u:'ഉ', v:'వ', w:'വ', x:'ക്സ്', y:'യ', z:'ജ' }
+  ml: { a:'അ', b:'ബ', c:'ക', d:'ഡ', e:'എ', f:'ഫ', g:'ഗ', h:'ഹ', i:'ഇ', j:'ജ', k:'ക', l:'ല', m:'മ', n:'ന', o:'ഒ', p:'പ', q:'ക', r:'ര', s:'സ', t:'ട', u:'ഉ', v:'వ', w:'వ', x:'ക്സ്', y:'യ', z:'ജ' }
 };
 
 // Expanded dictionary for common words to simulate better meaning translation
@@ -351,12 +351,22 @@ export default function LiveTranslation() {
        if (matchingKey) {
          finalTranslation = langDict[matchingKey];
        } else {
-         // 2. Fallback: Word-by-word mock translation for common words
+         // 2. Grammar-Aware Translation
          const wordDict = WORD_DICTIONARY[targetLang] || {};
          const charMap = CHAR_MAPS[targetLang] || {};
          const words = textToTranslate.split(" ");
+
+         // Basic Grammar Reordering for Indian Languages (SVO -> SOV attempt)
+         // Only apply if length is 3 (Subject Verb Object) e.g., "I eat food"
+         const isIndianLang = ['hi', 'bn', 'ta', 'te', 'mr', 'gu', 'kn', 'ml'].includes(targetLang);
          
-         const translatedWords = words.map(w => {
+         let processedWords = words;
+         if (isIndianLang && words.length === 3) {
+            // Swap Verb (index 1) and Object (index 2) -> Subject Object Verb
+            processedWords = [words[0], words[2], words[1]];
+         }
+         
+         const translatedWords = processedWords.map(w => {
             const cleanW = w.toLowerCase().replace(/[.,]/g, "");
             // A: Check Dictionary
             const foundKey = Object.keys(wordDict).find(k => cleanW === k || cleanW.includes(k));
