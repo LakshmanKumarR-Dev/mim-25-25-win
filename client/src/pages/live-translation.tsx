@@ -1,10 +1,12 @@
 import { Layout } from "@/components/layout";
 import { useState, useEffect, useRef } from "react";
-import { Mic, Pause, Volume2, Globe, Hand, Activity, Zap, Clock, VolumeX } from "lucide-react";
+import { Mic, Pause, Volume2, Globe, Hand, Activity, Zap, Clock, VolumeX, Sparkles, BookOpen } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Badge } from "@/components/ui/badge";
 
 // Import generated signs
 import signHello from "@assets/generated_images/sign_language_gesture_hello.png";
@@ -117,7 +119,7 @@ const CHAR_MAPS: Record<string, Record<string, string>> = {
   mr: { a:'अ', b:'ब', c:'क', d:'ड', e:'ए', f:'फ', g:'ग', h:'ह', i:'इ', j:'ज', k:'क', l:'ल', m:'म', n:'न', o:'ओ', p:'प', q:'क', r:'र', s:'स', t:'ट', u:'उ', v:'व', w:'व', x:'क्स', y:'य', z:'ज' },
   gu: { a:'અ', b:'બ', c:'ક', d:'ડ', e:'એ', f:'ફ', g:'ગ', h:'હ', i:'ઇ', j:'જ', k:'ક', l:'લ', m:'મ', n:'ન', o:'ઓ', p:'પ', q:'ક', r:'ર', s:'સ', t:'ટ', u:'ઉ', v:'વ', w:'વ', x:'ક્સ', y:'ય', z:'ઝ' },
   kn: { a:'ಅ', b:'ಬ', c:'ಕ', d:'ಡ', e:'ಎ', f:'ಫ', g:'ಗ', h:'ಹ', i:'ಇ', j:'ಜ', k:'ಕ', l:'ಲ', m:'ಮ', n:'ನ', o:'ಒ', p:'ಪ', q:'ಕ', r:'ರ', s:'ಸ', t:'ಟ', u:'ಉ', v:'ವ', w:'ವ', x:'ಕ್ಸ್', y:'ಯ', z:'ಜ' },
-  ml: { a:'അ', b:'ബ', c:'ക', d:'ഡ', e:'എ', f:'ഫ', g:'ഗ', h:'ഹ', i:'ഇ', j:'ജ', k:'ക', l:'ല', m:'മ', n:'ന', o:'ഒ', p:'പ', q:'ക', r:'ര', s:'സ', t:'ട', u:'ഉ', v:'വ', w:'വ', x:'ക്സ്', y:'യ', z:'ജ' }
+  ml: { a:'അ', b:'ബ', c:'ക', d:'ഡ', e:'എ', f:'ഫ', g:'ഗ', h:'ഹ', i:'ഇ', j:'ജ', k:'ക', l:'ല', m:'മ', n:'ന', o:'ഒ', p:'പ', q:'ക', r:'ര', s:'സ', t:'ട', u:'ഉ', v:'వ', w:'వ', x:'ക്സ്', y:'യ', z:'ജ' }
 };
 
 // Expanded dictionary for common words to simulate better meaning translation
@@ -166,7 +168,10 @@ const WORD_DICTIONARY: Record<string, Record<string, string>> = {
     "work": "வேலை", "study": "படிப்பு", "play": "விளையாட்டு", "sleep": "தூக்கம்", "run": "ஓடு", "walk": "நட",
     "listen": "கேள்", "speak": "பேசு", "read": "வாசி", "write": "எழுது", "learn": "கற்றுக்கொள்", "teach": "கற்பி",
     "fluency": "சரளமாக", "fluent": "சரளமாக", "language": "மொழி", "english": "ஆங்கிலம்", "meaning": "பொருள்", "word": "வார்த்தை",
-    "what": "என்ன", "where": "எங்கே", "why": "ஏன்", "how": "எப்படி", "who": "யார்", "when": "எப்போது"
+    "what": "என்ன", "where": "எங்கே", "why": "ஏன்", "how": "எப்படி", "who": "யார்", "when": "எப்போது",
+    // Thanglish / Conversational fillers
+    "actually": "உண்மையில்", "basically": "அடிப்படையில்", "super": "சூப்பர்", "okay": "சரி", "correct": "சரி", "wrong": "தவறு",
+    "sorry": "மன்னிக்கவும்", "please": "தயவுசெய்து", "wait": "காத்திரு", "stop": "நிறுத்து", "start": "தொடங்கு"
   },
   te: { 
     "hello": "హలో", "student": "విద్యార్థి", "book": "పుస్తకం", "thank": "ధన్యవాదాలు", "yes": "అవును", "no": "వద్దు", "school": "పాఠశాల", "please": "దయచేసి", "help": "సహాయం",
@@ -214,6 +219,7 @@ export default function LiveTranslation() {
   const { toast } = useToast();
   const [targetLang, setTargetLang] = useState("fr");
   const [isMuted, setIsMuted] = useState(false);
+  const [analysisData, setAnalysisData] = useState<{word: string, translation: string, type: string}[]>([]);
 
   // Chunking State
   const [currentChunk, setCurrentChunk] = useState("");
@@ -344,8 +350,12 @@ export default function LiveTranslation() {
        );
 
        let finalTranslation = "";
+       let analysis = [];
+
        if (matchingKey) {
          finalTranslation = langDict[matchingKey];
+         // Basic analysis for pre-canned phrase
+         analysis = [{ word: "Full Phrase", translation: finalTranslation, type: "Phrase" }];
        } else {
          // 2. Fallback: Word-by-word mock translation for common words
          const wordDict = WORD_DICTIONARY[targetLang] || {};
@@ -356,21 +366,29 @@ export default function LiveTranslation() {
             const cleanW = w.toLowerCase().replace(/[.,]/g, "");
             // A: Check Dictionary
             const foundKey = Object.keys(wordDict).find(k => cleanW === k || cleanW.includes(k));
-            if (foundKey) return wordDict[foundKey];
-
-            // B: Mock Transliteration (Character Mapping) for unknown words
-            // This ensures NO English characters remain in the output
-            if (Object.keys(charMap).length > 0) {
-               return cleanW.split('').map(char => charMap[char] || char).join('');
+            if (foundKey) {
+              const trans = wordDict[foundKey];
+              analysis.push({ word: w, translation: trans, type: "Vocabulary" });
+              return trans;
             }
 
-            return w; // Fallback to original if no char map (e.g. French/Spanish don't need transliteration)
+            // B: Mock Transliteration (Character Mapping) for unknown words
+            if (Object.keys(charMap).length > 0) {
+               const transliterated = cleanW.split('').map(char => charMap[char] || char).join('');
+               analysis.push({ word: w, translation: transliterated, type: "Phonetic" });
+               return transliterated;
+            }
+
+            // Fallback: Use original (Thanglish style)
+            analysis.push({ word: w, translation: w, type: "Thanglish" });
+            return w; 
          });
          
          finalTranslation = translatedWords.join(" ");
        }
 
        setTranslation(finalTranslation);
+       setAnalysisData(analysis);
        speakText(finalTranslation, targetLang); 
        
        setLastProcessedText(textToTranslate); // Update last processed to prevent loop
@@ -403,6 +421,7 @@ export default function LiveTranslation() {
       setTimer(BATCH_DELAY_SECONDS);
       setCurrentChunk("");
       setLastProcessedText(""); // Reset history when stopping
+      setAnalysisData([]);
     }
   };
 
@@ -526,9 +545,9 @@ export default function LiveTranslation() {
             )}
           </div>
 
-          {/* Target */}
-          <div className="bg-primary/5 rounded-3xl p-6 shadow-sm border border-primary/10 relative flex flex-col">
-            <div className="flex justify-between items-center mb-4 w-full">
+          {/* Target + Vocabulary Analysis */}
+          <div className="bg-primary/5 rounded-3xl p-6 shadow-sm border border-primary/10 relative flex flex-col gap-4">
+            <div className="flex justify-between items-center w-full">
               <span className="text-xs font-bold uppercase tracking-wider text-primary flex items-center gap-2">
                  Translated Output
               </span>
@@ -542,7 +561,7 @@ export default function LiveTranslation() {
               </Button>
             </div>
             
-            <div className="flex-1 flex items-center justify-center text-center">
+            <div className="flex items-center justify-center text-center py-4 border-b border-primary/10">
               <AnimatePresence mode="wait">
                 <motion.p 
                   key={translation}
@@ -553,6 +572,40 @@ export default function LiveTranslation() {
                   {translation}
                 </motion.p>
               </AnimatePresence>
+            </div>
+
+            {/* Vocabulary Analysis Section */}
+            <div className="flex-1 overflow-hidden flex flex-col">
+              <div className="flex items-center gap-2 mb-2">
+                <BookOpen className="w-4 h-4 text-primary/60" />
+                <span className="text-xs font-bold uppercase tracking-wider text-primary/60">Vocabulary Analysis</span>
+              </div>
+              <ScrollArea className="flex-1 pr-4">
+                <div className="space-y-2">
+                  {analysisData.map((item, index) => (
+                    <motion.div 
+                      key={index}
+                      initial={{ opacity: 0, x: -10 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: index * 0.1 }}
+                      className="flex items-center justify-between bg-white/50 p-2 rounded-lg text-sm"
+                    >
+                      <span className="font-medium text-slate-700">{item.word}</span>
+                      <div className="flex items-center gap-2">
+                        <span className="text-primary font-bold">{item.translation}</span>
+                        <Badge variant="outline" className="text-[10px] h-5 px-1.5 bg-white border-primary/20 text-primary/80">
+                          {item.type}
+                        </Badge>
+                      </div>
+                    </motion.div>
+                  ))}
+                  {analysisData.length === 0 && (
+                     <div className="text-center text-primary/40 text-sm py-4 italic">
+                       Speak to see vocabulary breakdown...
+                     </div>
+                  )}
+                </div>
+              </ScrollArea>
             </div>
           </div>
 
