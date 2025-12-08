@@ -143,7 +143,9 @@ const MOCK_TRANSLATIONS: Record<string, Record<string, string>> = {
      "Where are you from": "நீங்க எந்த ஊரு?",
      "How are you": "எப்படி இருக்கீங்க?",
      "Nice to meet you": "உங்களை சந்தித்ததில் மகிழ்ச்சி",
-     "I am fine": "நான் நல்லா இருக்கேன்"
+     "I am fine": "நான் நல்லா இருக்கேன்",
+     "hello i am from india": "வணக்கம், நான் இந்தியாவைச் சேர்ந்தவன்",
+     "i am from india": "நான் இந்தியாவைச் சேர்ந்தவன்"
   },
   te: { 
      "Hello student please help": "హలో బాబు, కాస్త సహాయం చేస్తావా",
