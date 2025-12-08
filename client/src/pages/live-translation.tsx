@@ -514,7 +514,6 @@ export default function LiveTranslation() {
   const [audioLevel, setAudioLevel] = useState(0);
   const { toast } = useToast();
   const [targetLang, setTargetLang] = useState("fr");
-  const [selectedModel, setSelectedModel] = useState("google-nmt");
   const [isMuted, setIsMuted] = useState(false);
 
   // Chunking State
@@ -893,21 +892,6 @@ export default function LiveTranslation() {
                 </SelectContent>
               </Select>
             </div>
-            
-            <div className="flex items-center gap-2 bg-purple-50 px-4 py-2 rounded-lg border border-purple-100">
-              <BrainCircuit className="w-4 h-4 text-purple-600" />
-              <Select value={selectedModel} onValueChange={setSelectedModel}>
-                <SelectTrigger className="w-[160px] border-none shadow-none bg-transparent font-medium text-purple-700">
-                  <SelectValue placeholder="AI Model" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="google-nmt">Google Neural (v2)</SelectItem>
-                  <SelectItem value="whisper-large">OpenAI Whisper</SelectItem>
-                  <SelectItem value="gpt-4">GPT-4 Turbo</SelectItem>
-                  <SelectItem value="meta-nllb">Meta NLLB-200</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
           </div>
 
           <div className="flex items-center gap-4 mr-4">
@@ -988,14 +972,7 @@ export default function LiveTranslation() {
                      </div>
                      <div className="flex flex-col items-center">
                         <span className="text-sm font-bold text-primary animate-pulse">{aiContext}</span>
-                        <div className="flex items-center gap-2 mt-1">
-                           <span className="text-xs text-muted-foreground bg-purple-100 text-purple-700 px-2 py-0.5 rounded-full font-medium">
-                              {selectedModel === 'google-nmt' ? 'Google NMT' : 
-                               selectedModel === 'whisper-large' ? 'Whisper v3' :
-                               selectedModel === 'gpt-4' ? 'GPT-4 Turbo' : 'Meta NLLB'}
-                           </span>
-                           <span className="text-xs text-muted-foreground">Processing...</span>
-                        </div>
+                        <span className="text-xs text-muted-foreground">Neural Translation Engine v2.0</span>
                      </div>
                   </div>
                </div>
