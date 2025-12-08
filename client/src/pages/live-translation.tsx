@@ -120,18 +120,54 @@ const CHAR_MAPS: Record<string, Record<string, string>> = {
   ml: { a:'അ', b:'ബ', c:'ക', d:'ഡ', e:'എ', f:'ഫ', g:'ഗ', h:'ഹ', i:'ഇ', j:'ജ', k:'ക', l:'ല', m:'മ', n:'ന', o:'ഒ', p:'പ', q:'ക', r:'ര', s:'സ', t:'ട', u:'ഉ', v:'വ', w:'വ', x:'ക്സ്', y:'യ', z:'ജ' }
 };
 
-// Fallback dictionary for common words to simulate translation when full phrase match fails
+// Expanded dictionary for common words to simulate better meaning translation
 const WORD_DICTIONARY: Record<string, Record<string, string>> = {
-  hi: { "hello": "नमस्ते", "student": "छात्र", "book": "किताब", "thank": "धन्यवाद", "you": "आप", "yes": "हाँ", "no": "नहीं", "please": "कृपया", "help": "मदद", "eat": "खाना", "drink": "पीना", "family": "परिवार", "school": "स्कूल" },
-  fr: { "hello": "bonjour", "student": "étudiant", "book": "livre", "thank": "merci", "you": "vous", "yes": "oui", "no": "non", "please": "s'il vous plaît", "help": "aider", "eat": "manger", "drink": "boire", "family": "famille", "school": "école" },
-  es: { "hello": "hola", "student": "estudiante", "book": "libro", "thank": "gracias", "you": "tú", "yes": "sí", "no": "no", "please": "por favor", "help": "ayuda", "eat": "comer", "drink": "beber", "family": "familia", "school": "escuela" },
-  bn: { "hello": "হ্যালো", "student": "ছাত্র", "book": "বই", "thank": "ধন্যবাদ", "yes": "হ্যাঁ", "no": "না", "school": "স্কুল" },
-  ta: { "hello": "வணக்கம்", "student": "மாணவர்", "book": "புத்தகம்", "thank": "நன்றி", "yes": "ஆம்", "no": "இல்லை", "school": "பள்ளி" },
-  te: { "hello": "హలో", "student": "విద్యార్థి", "book": "పుస్తకం", "thank": "ధన్యవాదాలు", "yes": "అవును", "no": "వద్దు", "school": "పాఠశాల" },
-  mr: { "hello": "नमस्कार", "student": "विद्यार्थी", "book": "पुस्तक", "thank": "धन्यवाद", "yes": "हो", "no": "नाही", "school": "शाळा" },
-  gu: { "hello": "નમસ્તે", "student": "વિદ્યાર્થી", "book": "પુસ્તક", "thank": "આભાર", "yes": "હા", "no": "ના", "school": "શાળા" },
-  kn: { "hello": "ನಮಸ್ಕಾರ", "student": "ವಿದ್ಯಾರ್ಥಿ", "book": "ಪುಸ್ತಕ", "thank": "ಧನ್ಯವಾದಗಳು", "yes": "ಹೌದು", "no": "ಇಲ್ಲ", "school": "ಶಾಲೆ" },
-  ml: { "hello": "ഹലോ", "student": "വിദ്യാർത്ഥി", "book": "പുസ്തകം", "thank": "നന്ദി", "yes": "അതെ", "no": "ഇല്ല", "school": "സ്കൂൾ" }
+  hi: { 
+    "hello": "नमस्ते", "student": "छात्र", "book": "किताब", "thank": "धन्यवाद", "you": "आप", "yes": "हाँ", "no": "नहीं", "please": "कृपया", "help": "मदद", "eat": "खाना", "drink": "पीना", "family": "परिवार", "school": "स्कूल",
+    "go": "जाओ", "come": "आओ", "see": "देखो", "look": "देखो", "want": "चाहते", "need": "जरूरत", "love": "प्यार", "like": "पसंद",
+    "home": "घर", "water": "पानी", "food": "खाना", "friend": "दोस्त", "teacher": "शिक्षक", "money": "पैसा", "time": "समय", "day": "दिन", "night": "रात",
+    "i": "मैं", "he": "वह", "she": "वह", "we": "हम", "they": "वे", "good": "अच्छा", "bad": "बुरा", "happy": "खुश", "sad": "दुखी", "big": "बड़ा", "small": "छोटा"
+  },
+  fr: { 
+    "hello": "bonjour", "student": "étudiant", "book": "livre", "thank": "merci", "you": "vous", "yes": "oui", "no": "non", "please": "s'il vous plaît", "help": "aider", "eat": "manger", "drink": "boire", "family": "famille", "school": "école",
+    "go": "aller", "come": "venir", "see": "voir", "look": "regarder", "want": "vouloir", "need": "besoin", "love": "aimer", "like": "aimer",
+    "home": "maison", "water": "eau", "food": "nourriture", "friend": "ami", "teacher": "enseignant", "money": "argent", "time": "temps", "day": "jour", "night": "nuit",
+    "i": "je", "he": "il", "she": "elle", "we": "nous", "they": "ils", "good": "bon", "bad": "mauvais", "happy": "heureux", "sad": "triste", "big": "grand", "small": "petit"
+  },
+  es: { 
+    "hello": "hola", "student": "estudiante", "book": "libro", "thank": "gracias", "you": "tú", "yes": "sí", "no": "no", "please": "por favor", "help": "ayuda", "eat": "comer", "drink": "beber", "family": "familia", "school": "escuela",
+    "go": "ir", "come": "venir", "see": "ver", "look": "mirar", "want": "querer", "need": "necesitar", "love": "amar", "like": "gustar",
+    "home": "casa", "water": "agua", "food": "comida", "friend": "amigo", "teacher": "maestro", "money": "dinero", "time": "tiempo", "day": "día", "night": "noche",
+    "i": "yo", "he": "él", "she": "ella", "we": "nosotros", "they": "ellos", "good": "bueno", "bad": "malo", "happy": "feliz", "sad": "triste", "big": "grande", "small": "pequeño"
+  },
+  bn: { 
+    "hello": "হ্যালো", "student": "ছাত্র", "book": "বই", "thank": "ধন্যবাদ", "yes": "হ্যাঁ", "no": "না", "school": "স্কুল", "please": "দয়া করে", "help": "সাহায্য",
+    "go": "যাও", "come": "এসো", "water": "জল", "food": "খাবার", "home": "বাড়ি", "friend": "বন্ধু", "love": "ভালোবাসা", "good": "ভালো", "bad": "খারাপ"
+  },
+  ta: { 
+    "hello": "வணக்கம்", "student": "மாணவர்", "book": "புத்தகம்", "thank": "நன்றி", "yes": "ஆம்", "no": "இல்லை", "school": "பள்ளி", "please": "தயவுசெய்து", "help": "உதவி",
+    "go": "செல்", "come": "வா", "water": "தண்ணீர்", "food": "உணவு", "home": "வீடு", "friend": "நண்பன்", "love": "அன்பு", "good": "நல்ல", "bad": "கெட்ட"
+  },
+  te: { 
+    "hello": "హలో", "student": "విద్యార్థి", "book": "పుస్తకం", "thank": "ధన్యవాదాలు", "yes": "అవును", "no": "వద్దు", "school": "పాఠశాల", "please": "దయచేసి", "help": "సహాయం",
+    "go": "వెళ్ళు", "come": "రా", "water": "నీరు", "food": "ఆహారం", "home": "ఇల్లు", "friend": "స్నేహితుడు", "love": "ప్రేమ", "good": "మంచి", "bad": "చెడు"
+  },
+  mr: { 
+    "hello": "नमस्कार", "student": "विद्यार्थी", "book": "पुस्तक", "thank": "धन्यवाद", "yes": "हो", "no": "नाही", "school": "शाळा", "please": "कृपया", "help": "मदत",
+    "go": "जा", "come": "ये", "water": "पाणी", "food": "अन्न", "home": "घर", "friend": "मित्र", "love": "प्रेम", "good": "चांगले", "bad": "वाईट"
+  },
+  gu: { 
+    "hello": "નમસ્તે", "student": "વિદ્યાર્થી", "book": "પુસ્તક", "thank": "આભાર", "yes": "હા", "no": "ના", "school": "શાળા", "please": "કૃપા કરીને", "help": "મદદ",
+    "go": "જાઓ", "come": "આવો", "water": "પાણી", "food": "ખોરાક", "home": "ઘર", "friend": "મિત્ર", "love": "પ્રેમ", "good": "સારું", "bad": "ખરાબ"
+  },
+  kn: { 
+    "hello": "ನಮಸ್ಕಾರ", "student": "ವಿದ್ಯಾರ್ಥಿ", "book": "ಪುಸ್ತಕ", "thank": "ಧನ್ಯವಾದಗಳು", "yes": "ಹೌದು", "no": "ಇಲ್ಲ", "school": "ಶಾಲೆ", "please": "ದಯವಿಟ್ಟು", "help": "ಸಹಾಯ",
+    "go": "ಹೋಗಿ", "come": "ಬನ್ನಿ", "water": "ನೀರು", "food": "ಆಹಾರ", "home": "ಮನೆ", "friend": "ಸ್ನೇಹಿತ", "love": "ಪ್ರೀತಿ", "good": "ಒಳ್ಳೆಯ", "bad": "ಕೆಟ್ಟ"
+  },
+  ml: { 
+    "hello": "ഹലോ", "student": "വിദ്യാർത്ഥി", "book": "പുസ്തകം", "thank": "നന്ദി", "yes": "അതെ", "no": "ഇല്ല", "school": "സ്കൂൾ", "please": "ദയവായി", "help": "സഹായിക്കൂ",
+    "go": "പോകൂ", "come": "വരൂ", "water": "വെള്ളം", "food": "ഭക്ഷണം", "home": "വീട്", "friend": "സുഹൃത്ത്", "love": "സ്നേഹം", "good": "നല്ല", "bad": "മോശം"
+  }
 };
 
 const BATCH_DELAY_SECONDS = 2;
