@@ -1549,7 +1549,7 @@ export default function LiveTranslation() {
                   </>
                 )}
                 {!isRecording && !isProcessing && <p className="text-slate-600 italic ml-4">... [IDLE] Monitoring ports for connection events ...</p>}
-                {isProcessing && <p className="text-yellow-500 animate-pulse ml-4">> [SYSTEM] Scanning hardware ports for active signal...</p>}
+                {isProcessing && <p className="text-yellow-500 animate-pulse ml-4">&gt; [SYSTEM] Scanning hardware ports for active signal...</p>}
               </div>
            </div>
            
