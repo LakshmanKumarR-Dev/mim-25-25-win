@@ -1156,13 +1156,25 @@ export default function LiveTranslation() {
               />
             ) : (
               <div className="absolute inset-0 flex items-center justify-center bg-slate-900">
-                <div className="text-center text-slate-500">
-                   <div className="w-20 h-20 rounded-full bg-slate-800 flex items-center justify-center mx-auto mb-4 animate-pulse">
-                     <div className="w-3 h-3 bg-red-500 rounded-full absolute top-0 right-0" />
-                     <Mic className="w-8 h-8 opacity-50" />
+                <div className="text-center text-slate-500 max-w-xs mx-auto">
+                   <div className="w-24 h-24 rounded-full bg-slate-800 flex items-center justify-center mx-auto mb-6 animate-pulse border-4 border-slate-700">
+                     <div className="absolute inset-0 border-t-4 border-slate-600 rounded-full animate-spin duration-3000" />
+                     <div className="flex flex-col items-center gap-1 opacity-50">
+                        <Smartphone className="w-8 h-8" />
+                        <div className="w-1 h-3 bg-slate-600/50" />
+                        <div className="w-8 h-8 border-2 border-slate-600/50 rounded flex items-center justify-center">
+                           <div className="w-1.5 h-1.5 bg-slate-600/50 rounded-full" />
+                        </div>
+                     </div>
                    </div>
-                   <p className="font-medium text-lg">Waiting for Source...</p>
-                   <p className="text-xs mt-2 opacity-60">Connect HDMI or Camera Input</p>
+                   <h3 className="font-bold text-xl text-slate-300 mb-2">Connect Device</h3>
+                   <p className="text-sm text-slate-400 leading-relaxed">
+                      Connect your Phone or Laptop via HDMI/Aux Cable to the Box.
+                   </p>
+                   <div className="mt-6 flex items-center justify-center gap-2 text-xs font-mono text-slate-600 bg-black/20 py-2 rounded-lg">
+                      <span className="w-2 h-2 rounded-full bg-red-500/50" />
+                      WAITING FOR CABLE SIGNAL...
+                   </div>
                 </div>
               </div>
             )}
@@ -1176,12 +1188,13 @@ export default function LiveTranslation() {
                    {isRecording ? (
                       <>
                          <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
-                         Input: HDMI 1 (1080p)
+                         <Smartphone className="w-3 h-3 text-white/70" />
+                         Source: External Device (Wired)
                       </>
                    ) : (
                       <>
                          <div className="w-2 h-2 bg-red-500 rounded-full" />
-                         Input: No Signal
+                         Input: No Cable Detected
                       </>
                    )}
                  </span>
@@ -1189,7 +1202,7 @@ export default function LiveTranslation() {
                  {isRecording && (
                     <span className="text-xs font-bold uppercase tracking-wider text-white/80 bg-black/40 px-3 py-1 rounded-full backdrop-blur-md border border-white/10 flex items-center gap-2 w-fit">
                        <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
-                       Audio: Device Line-In
+                       Audio: Line-In (Cable)
                        <div className="flex gap-0.5 items-end h-3 ml-2">
                           {[...Array(5)].map((_, i) => (
                              <motion.div 
