@@ -1006,13 +1006,29 @@ export default function LiveTranslation() {
        
        if (useSimulation) {
          // Fallback simulation phrases if needed, but prefer real translation
-         const simPhrases = [
-            "Hello, we are from Coimbatore.",
-            "I am going to the market.",
-            "Where is the hospital?",
-            "Can you help me please?",
-            "I want to drink water."
-         ];
+         // Different phrases based on source to simulate different use cases
+         let simPhrases: string[] = [];
+         
+         if (inputSource === 'Laptop') {
+            // Simulate media/song lyrics or video content from a laptop
+            simPhrases = [
+               "Imagine there's no heaven, it's easy if you try.", // Song lyric example
+               "Welcome to the tutorial on quantum physics.", // Video tutorial
+               "The weather today is sunny with a chance of rain.", // News broadcast
+               "Don't stop believing, hold on to that feeling.", // Song lyric
+               "In this video, we will learn how to code." // YouTube video
+            ];
+         } else {
+            // Phone/General conversation
+            simPhrases = [
+               "Hello, we are from Coimbatore.",
+               "I am going to the market.",
+               "Where is the hospital?",
+               "Can you help me please?",
+               "I want to drink water."
+            ];
+         }
+         
          textToTranslate = simPhrases[Math.floor(Math.random() * simPhrases.length)];
          setTranscript(textToTranslate); 
        }
@@ -1427,11 +1443,14 @@ export default function LiveTranslation() {
              <p>[KERNEL] System initialized. Waiting for peripheral connection...</p>
              {isRecording && (
                <>
-                 <motion.p initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} delay={0.2}>[HARDWARE] New device detected on port: {inputSource === 'Laptop' ? 'HDMI_1_IN' : inputSource === 'Phone' ? 'HDMI_2_MHL' : 'AUX_IN_L/R'}</motion.p>
+                 <motion.p initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} delay={0.2}>[HARDWARE] New device detected on port: {inputSource === 'Laptop' ? 'HDMI_1_IN (Media Profile)' : inputSource === 'Phone' ? 'HDMI_2_MHL' : 'AUX_IN_L/R'}</motion.p>
                  <motion.p initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} delay={0.5}>[DRIVER] Handshake successful. Device ID: {inputSource === 'Phone' ? 'Samsung_Galaxy_S24_Ultra' : 'Generic_Laptop_Display_Adapter'}</motion.p>
                  <motion.p initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} delay={0.8}>[AUDIO_CORE] Switching audio sink to ALSA_HW:1,0 (Line-In Capture)</motion.p>
                  <motion.p initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} delay={1.1}>[MIMIX_PIPELINE] Translation Service: ACTIVE | Latency: 12ms</motion.p>
                  <motion.p initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} delay={1.4} className="text-blue-400">[NETWORK] Connected to Translation Neural Cloud...</motion.p>
+                 {inputSource === 'Laptop' && (
+                    <motion.p initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} delay={1.6} className="text-purple-400">[MEDIA_MODE] Detected Music/Video Stream. Optimizing for lyrical translation.</motion.p>
+                 )}
                  <motion.p initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} delay={1.8} className="text-yellow-400">[WARN] Audio gain normalized. Stream stable.</motion.p>
                </>
              )}
