@@ -58,7 +58,7 @@ const translateText = async (text: string, targetLang: string): Promise<string> 
   }
 };
 
-const BATCH_DELAY_SECONDS = 0.8;
+const BATCH_DELAY_SECONDS = 0.3;
 
 const SIMULATION_PHRASES = [
   "Hello student please help",
@@ -1071,7 +1071,7 @@ export default function LiveTranslation() {
     setIsProcessing(true);
     setAiContext("Translating...");
     
-    // Slight delay to allow for complete sentence capture
+    // Ultra-low latency processing
     setTimeout(async () => {
        let textToTranslate = currentChunk;
        
@@ -1121,7 +1121,7 @@ export default function LiveTranslation() {
        setLastProcessedText(textToTranslate); 
        setIsProcessing(false);
        setAiContext("");
-    }, 600); 
+    }, 100); 
   };
 
   const videoRef = useRef<HTMLVideoElement>(null);
