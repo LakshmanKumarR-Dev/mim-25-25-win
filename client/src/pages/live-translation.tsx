@@ -1108,14 +1108,17 @@ export default function LiveTranslation() {
 
   return (
     <Layout title="Live Translation">
-      <div className="h-full flex flex-col gap-6">
-        {/* Controls */}
-        <div className="bg-white rounded-2xl p-4 shadow-sm border flex flex-wrap gap-4 items-center justify-between">
+      <div className="h-full flex flex-col gap-6 bg-slate-50/50 p-2">
+        {/* Controls - Hardware Bar Style */}
+        <div className="bg-white rounded-2xl p-4 shadow-lg border border-slate-200/60 flex flex-wrap gap-4 items-center justify-between backdrop-blur-xl relative overflow-hidden">
+          {/* Decorative accent line */}
+          <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 opacity-80" />
+          
           <div className="flex items-center gap-4 flex-1">
-            <div className="flex items-center gap-2 bg-muted px-4 py-2 rounded-lg">
-              <Globe className="w-4 h-4 text-muted-foreground" />
+            <div className="flex items-center gap-2 bg-slate-100/80 px-4 py-2 rounded-lg border border-slate-200">
+              <Globe className="w-4 h-4 text-slate-500" />
               <Select defaultValue="en">
-                <SelectTrigger className="w-[140px] border-none shadow-none bg-transparent font-medium">
+                <SelectTrigger className="w-[140px] border-none shadow-none bg-transparent font-bold text-slate-700">
                   <SelectValue placeholder="Source" />
                 </SelectTrigger>
                 <SelectContent>
@@ -1124,11 +1127,17 @@ export default function LiveTranslation() {
                 </SelectContent>
               </Select>
             </div>
-            <span className="text-muted-foreground">→</span>
-            <div className="flex items-center gap-2 bg-primary/10 px-4 py-2 rounded-lg">
+            
+            <div className="flex flex-col items-center px-2">
+              <div className="w-16 h-[2px] bg-slate-200 rounded-full mb-1" />
+              <ArrowRight className="w-4 h-4 text-slate-400" />
+              <div className="w-16 h-[2px] bg-slate-200 rounded-full mt-1" />
+            </div>
+
+            <div className="flex items-center gap-2 bg-primary/10 px-4 py-2 rounded-lg border border-primary/20 shadow-sm shadow-primary/5">
               <Globe className="w-4 h-4 text-primary" />
               <Select value={targetLang} onValueChange={setTargetLang}>
-                <SelectTrigger className="w-[140px] border-none shadow-none bg-transparent font-medium text-primary">
+                <SelectTrigger className="w-[140px] border-none shadow-none bg-transparent font-bold text-primary">
                   <SelectValue placeholder="Target" />
                 </SelectTrigger>
                 <SelectContent>
@@ -1149,7 +1158,7 @@ export default function LiveTranslation() {
 
           <div className="flex items-center gap-4 mr-4">
              {/* Port Selection Dropdown */}
-             <div className="flex items-center gap-2 bg-slate-100 p-1 rounded-lg">
+             <div className="flex items-center gap-2 bg-slate-100 p-1.5 rounded-lg border border-slate-200 shadow-inner">
                 <Select
                    disabled={isRecording}
                    value={selectedDeviceId}
@@ -1163,7 +1172,7 @@ export default function LiveTranslation() {
                       }
                    }}
                 >
-                   <SelectTrigger className="h-7 text-xs font-bold border-none bg-white shadow-sm w-[200px]">
+                   <SelectTrigger className="h-8 text-xs font-bold border-none bg-white shadow-sm w-[200px] rounded-md">
                       <SelectValue placeholder="Select Input Device" />
                    </SelectTrigger>
                    <SelectContent>
@@ -1178,9 +1187,13 @@ export default function LiveTranslation() {
              </div>
 
              <Button
-                variant={isRecording && !useSimulation ? "destructive" : "outline"}
+                variant={isRecording && !useSimulation ? "destructive" : "default"}
                 size="sm"
-                className={`text-xs font-bold gap-2 ${isRecording && !useSimulation ? 'animate-pulse' : ''}`}
+                className={`text-xs font-bold gap-2 h-9 px-4 shadow-md transition-all duration-300 ${
+                   isRecording && !useSimulation 
+                   ? 'bg-red-500 hover:bg-red-600 shadow-red-500/20' 
+                   : 'bg-slate-900 hover:bg-slate-800 shadow-slate-900/20'
+                }`}
                 onClick={() => {
                    if (isRecording) {
                       // Disconnect logic
@@ -1212,36 +1225,35 @@ export default function LiveTranslation() {
              >
                 {isRecording && !useSimulation ? (
                    <>
-                      <div className="w-2 h-2 bg-white rounded-full animate-pulse" />
-                      Disconnect Port
+                      <div className="w-2 h-2 bg-white rounded-full animate-pulse shadow-[0_0_8px_rgba(255,255,255,0.8)]" />
+                      DISCONNECT PORT
                    </>
                 ) : (
                    <>
-                      <div className="w-2 h-2 bg-slate-400 rounded-full" />
-                      {isProcessing ? "Scanning..." : "Activate Port"}
+                      <div className="w-2 h-2 bg-emerald-400 rounded-full shadow-[0_0_8px_rgba(52,211,153,0.8)]" />
+                      {isProcessing ? "SCANNING..." : "ACTIVATE PORT"}
                    </>
                 )}
              </Button>
 
              {isRecording && (
-               <div className="flex items-center gap-2 text-xs font-bold bg-slate-100 px-3 py-1.5 rounded-full text-slate-600 w-32 justify-center">
+               <div className="flex items-center gap-2 text-xs font-bold bg-slate-900 text-slate-200 px-4 py-2 rounded-lg border border-slate-700 shadow-lg w-32 justify-center">
                  <Clock className="w-3 h-3 animate-pulse text-orange-500" />
-                 <span>Sync: {Math.ceil(timer)}s</span>
+                 <span className="font-mono tracking-wider">SYNC:{Math.ceil(timer)}s</span>
                </div>
              )}
 
              <Button 
-               variant={useSimulation ? "secondary" : "ghost"} 
+               variant="outline"
                size="sm"
                onClick={() => setUseSimulation(!useSimulation)}
-               className="text-xs font-bold gap-2"
+               className={`text-xs font-bold gap-2 h-9 border-slate-200 ${useSimulation ? 'bg-orange-50 text-orange-600 border-orange-200' : 'text-slate-500'}`}
              >
-               <Zap className={`w-3 h-3 ${useSimulation ? 'text-orange-500 fill-orange-500' : 'text-slate-400'}`} />
-               Simulation Mode
+               <Zap className={`w-3 h-3 ${useSimulation ? 'fill-current' : ''}`} />
+               SIMULATION
              </Button>
           </div>
           
-          {/* Removed the duplicate big start/stop button as connection is now handled above for external feel */}
           <div className="hidden">
              <Button size="lg" onClick={toggleRecording}>Hidden</Button>
           </div>
@@ -1250,7 +1262,11 @@ export default function LiveTranslation() {
         {/* Display Area */}
         <div className="flex-1 grid grid-cols-1 md:grid-cols-3 gap-6">
           {/* Source - Video Input */}
-          <div className="bg-black rounded-3xl overflow-hidden shadow-sm border relative flex flex-col aspect-[3/4] md:aspect-auto">
+          <div className="bg-black rounded-3xl overflow-hidden shadow-2xl shadow-black/20 border-4 border-slate-800 relative flex flex-col aspect-[3/4] md:aspect-auto group">
+            
+            {/* Scanlines Effect */}
+            <div className="absolute inset-0 bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.25)_50%),linear-gradient(90deg,rgba(255,0,0,0.06),rgba(0,255,0,0.02),rgba(0,0,255,0.06))] z-[5] bg-[length:100%_4px,3px_100%] pointer-events-none opacity-20" />
+            
             {/* Video Feed */}
             {isRecording && !useSimulation ? (
               <video 
@@ -1261,61 +1277,64 @@ export default function LiveTranslation() {
                 className="absolute inset-0 w-full h-full object-cover transform scale-x-[-1]" 
               />
             ) : (
-              <div className="absolute inset-0 flex items-center justify-center bg-slate-900">
-                <div className="text-center text-slate-500 max-w-xs mx-auto">
-                   <div className="w-24 h-24 rounded-full bg-slate-800 flex items-center justify-center mx-auto mb-6 animate-pulse border-4 border-slate-700">
-                     <div className="absolute inset-0 border-t-4 border-slate-600 rounded-full animate-spin duration-3000" />
-                     <div className="flex flex-col items-center gap-1 opacity-50">
-                        <Smartphone className="w-8 h-8" />
-                        <div className="w-1 h-3 bg-slate-600/50" />
-                        <div className="w-8 h-8 border-2 border-slate-600/50 rounded flex items-center justify-center">
-                           <div className="w-1.5 h-1.5 bg-slate-600/50 rounded-full" />
+              <div className="absolute inset-0 flex items-center justify-center bg-slate-950">
+                <div className="text-center text-slate-500 max-w-xs mx-auto relative z-10">
+                   <div className="w-32 h-32 rounded-full bg-slate-900 flex items-center justify-center mx-auto mb-8 animate-pulse border-4 border-slate-800 shadow-[0_0_40px_rgba(0,0,0,0.5)] relative">
+                     <div className="absolute inset-0 border-t-4 border-emerald-500/50 rounded-full animate-spin duration-[3s]" />
+                     <div className="flex flex-col items-center gap-2 opacity-50">
+                        {inputSource === 'Phone' ? <Smartphone className="w-10 h-10 text-slate-400" /> : <Laptop className="w-10 h-10 text-slate-400" />}
+                        <div className="w-1 h-4 bg-slate-700" />
+                        <div className="w-10 h-10 border-2 border-slate-700 rounded flex items-center justify-center bg-slate-800">
+                           <div className="w-2 h-2 bg-emerald-500/50 rounded-full animate-ping" />
                         </div>
                      </div>
                    </div>
-                   <h3 className="font-bold text-xl text-slate-300 mb-2">Connect Device</h3>
-                   <p className="text-sm text-slate-400 leading-relaxed">
+                   <h3 className="font-bold text-2xl text-slate-200 mb-3 tracking-tight">Connect Device</h3>
+                   <p className="text-sm text-slate-400 leading-relaxed font-medium">
                       Connect your Phone or Laptop via HDMI/Aux Cable to the Box.
                    </p>
-                   <div className="mt-6 flex items-center justify-center gap-2 text-xs font-mono text-slate-600 bg-black/20 py-2 rounded-lg">
-                      <span className="w-2 h-2 rounded-full bg-red-500/50" />
+                   <div className="mt-8 flex items-center justify-center gap-3 text-[10px] font-mono font-bold text-emerald-500/70 bg-emerald-500/5 py-2 px-4 rounded-full border border-emerald-500/10">
+                      <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
                       WAITING FOR CABLE SIGNAL...
                    </div>
                 </div>
+                
+                {/* Background Grid */}
+                <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px] opacity-20" />
               </div>
             )}
 
             {/* Overlays */}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/20 pointer-events-none" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-black/40 pointer-events-none z-10" />
             
-            <div className="absolute top-6 left-6 right-6 flex justify-between items-start z-10">
+            <div className="absolute top-6 left-6 right-6 flex justify-between items-start z-20">
                <div className="flex flex-col gap-2">
-                 <span className="text-xs font-bold uppercase tracking-wider text-white/80 bg-black/40 px-3 py-1 rounded-full backdrop-blur-md border border-white/10 flex items-center gap-2 w-fit">
+                 <span className="text-[10px] font-bold uppercase tracking-widest text-white/90 bg-black/60 px-4 py-1.5 rounded-sm backdrop-blur-md border-l-2 border-emerald-500 flex items-center gap-2 w-fit shadow-lg">
                    {isRecording ? (
                       <>
-                         <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
-                         {inputSource === 'Phone' ? <Smartphone className="w-3 h-3 text-white/70" /> : <Laptop className="w-3 h-3 text-white/70" />}
-                         Source: {inputSource} (HDMI-IN)
+                         <div className="w-1.5 h-1.5 bg-emerald-400 rounded-full animate-pulse shadow-[0_0_8px_rgba(52,211,153,0.8)]" />
+                         {inputSource === 'Phone' ? <Smartphone className="w-3 h-3 text-emerald-400" /> : <Laptop className="w-3 h-3 text-emerald-400" />}
+                         SOURCE: {inputSource.toUpperCase()} (HDMI-IN)
                       </>
                    ) : (
                       <>
-                         <div className="w-2 h-2 bg-red-500 rounded-full" />
-                         Port Status: Disconnected
+                         <div className="w-1.5 h-1.5 bg-red-500 rounded-full" />
+                         PORT STATUS: DISCONNECTED
                       </>
                    )}
                  </span>
                  
                  {isRecording && (
-                    <span className="text-xs font-bold uppercase tracking-wider text-white/80 bg-black/40 px-3 py-1 rounded-full backdrop-blur-md border border-white/10 flex items-center gap-2 w-fit">
-                       <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
-                       Audio: {inputSource} Line-In
-                       <div className="flex gap-0.5 items-end h-3 ml-2">
+                    <span className="text-[10px] font-bold uppercase tracking-widest text-white/80 bg-black/60 px-4 py-1.5 rounded-sm backdrop-blur-md border-l-2 border-blue-500 flex items-center gap-2 w-fit shadow-lg">
+                       <div className="w-1.5 h-1.5 bg-blue-400 rounded-full animate-pulse" />
+                       AUDIO: {inputSource.toUpperCase()} LINE-IN
+                       <div className="flex gap-0.5 items-end h-3 ml-3">
                           {[...Array(5)].map((_, i) => (
                              <motion.div 
                                 key={i}
                                 animate={{ height: [4, Math.random() * 12 + 4, 4] }}
                                 transition={{ duration: 0.2, repeat: Infinity }}
-                                className="w-0.5 bg-green-400 rounded-full"
+                                className="w-0.5 bg-blue-400 rounded-full shadow-[0_0_4px_rgba(96,165,250,0.8)]"
                              />
                           ))}
                        </div>
@@ -1324,108 +1343,167 @@ export default function LiveTranslation() {
                </div>
 
                {isRecording && (
-                 <div className="flex items-center gap-2 text-xs font-bold bg-red-500 text-white px-3 py-1 rounded-full animate-pulse shadow-lg shadow-red-500/20">
-                    <Activity className="w-3 h-3" /> LIVE FEED
+                 <div className="flex items-center gap-2 text-[10px] font-bold bg-red-600 text-white px-3 py-1 rounded-sm animate-pulse shadow-lg shadow-red-500/20 tracking-widest border border-red-400">
+                    <div className="w-2 h-2 bg-white rounded-full animate-ping" />
+                    LIVE FEED
                  </div>
                )}
             </div>
 
             {/* Transcript Overlay (Subtitle Style) */}
-            <div className="absolute bottom-0 left-0 right-0 p-8 pt-24 z-10">
+            <div className="absolute bottom-0 left-0 right-0 p-8 pt-24 z-20">
               <div className="text-center">
                 <AnimatePresence mode="wait">
-                  <motion.p 
+                  <motion.div 
                     key={transcript}
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="text-2xl font-bold text-white leading-snug drop-shadow-md"
+                    initial={{ opacity: 0, y: 20, scale: 0.95 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -20, scale: 0.95 }}
+                    className="relative inline-block"
                   >
-                    "{transcript}"
-                  </motion.p>
+                     <p className="text-2xl md:text-3xl font-bold text-white leading-tight drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] bg-black/40 px-6 py-3 rounded-xl backdrop-blur-sm border border-white/10">
+                       "{transcript}"
+                     </p>
+                  </motion.div>
                 </AnimatePresence>
-                <p className="text-white/50 text-sm mt-2 font-medium">Detected Audio Transcript</p>
+                <div className="flex justify-center mt-3">
+                   <p className="text-emerald-400/80 text-[10px] font-mono uppercase tracking-[0.2em] bg-black/60 px-3 py-1 rounded-full border border-emerald-500/20">
+                      Audio Stream Detected
+                   </p>
+                </div>
               </div>
             </div>
 
             {isProcessing && (
-               <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 flex flex-col items-center gap-2 z-20">
-                  <div className="w-12 h-12 border-4 border-white/30 border-t-white rounded-full animate-spin" />
-                  <span className="text-xs font-bold text-white/80 tracking-widest uppercase">{aiContext}</span>
+               <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 flex flex-col items-center gap-3 z-30 bg-black/80 p-6 rounded-2xl backdrop-blur-md border border-white/10 shadow-2xl">
+                  <div className="relative">
+                     <div className="w-12 h-12 border-4 border-emerald-500/30 border-t-emerald-500 rounded-full animate-spin" />
+                     <div className="absolute inset-0 flex items-center justify-center">
+                        <BrainCircuit className="w-5 h-5 text-emerald-500 animate-pulse" />
+                     </div>
+                  </div>
+                  <span className="text-[10px] font-bold text-emerald-400 tracking-[0.2em] uppercase animate-pulse">{aiContext}</span>
                </div>
             )}
           </div>
 
           {/* Target */}
-          <div className="bg-primary/5 rounded-3xl p-6 shadow-sm border border-primary/10 relative flex flex-col gap-4">
+          <div className="bg-white rounded-3xl p-8 shadow-xl border border-slate-100 relative flex flex-col gap-6 group hover:shadow-2xl transition-all duration-500">
+             <div className="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-primary via-purple-500 to-pink-500 rounded-t-3xl opacity-80" />
+             
             <div className="flex justify-between items-center w-full">
-              <span className="text-xs font-bold uppercase tracking-wider text-primary flex items-center gap-2">
-                 <Sparkles className="w-4 h-4" /> AI Translated Output
+              <span className="text-xs font-bold uppercase tracking-widest text-slate-400 flex items-center gap-2">
+                 <div className="p-1.5 bg-primary/10 rounded-md">
+                   <Sparkles className="w-3.5 h-3.5 text-primary" />
+                 </div>
+                 AI Translated Output
               </span>
               <div className="flex items-center gap-2">
-                 <div className="flex items-center gap-1.5 px-2 py-1 bg-white rounded-md border text-[10px] font-bold text-slate-500 uppercase">
-                    <Volume2 className="w-3 h-3" /> Box Speaker Output
+                 <div className="flex items-center gap-2 px-3 py-1.5 bg-slate-100 rounded-lg border border-slate-200 text-[10px] font-bold text-slate-600 uppercase tracking-wide">
+                    <Volume2 className="w-3 h-3 text-slate-400" /> 
+                    <span>Box Speaker Output</span>
+                    {isSpeaking && (
+                       <div className="flex gap-0.5 items-end h-2 ml-1">
+                          {[...Array(3)].map((_, i) => (
+                             <motion.div 
+                                key={i}
+                                animate={{ height: [2, 8, 2] }}
+                                transition={{ duration: 0.2, repeat: Infinity, delay: i * 0.1 }}
+                                className="w-0.5 bg-primary rounded-full"
+                             />
+                          ))}
+                       </div>
+                    )}
                  </div>
                  <Button
                     variant="ghost"
                     size="sm"
                     onClick={() => setIsMuted(!isMuted)}
-                    className="h-6 w-6 p-0 rounded-full hover:bg-primary/20"
+                    className="h-8 w-8 p-0 rounded-full hover:bg-slate-100 border border-transparent hover:border-slate-200 transition-all"
                  >
-                   {isMuted ? <VolumeX className="w-4 h-4 text-primary" /> : <Volume2 className={`w-4 h-4 text-primary ${isSpeaking ? 'animate-pulse' : ''}`} />}
+                   {isMuted ? <VolumeX className="w-4 h-4 text-slate-400" /> : <Volume2 className={`w-4 h-4 text-primary ${isSpeaking ? 'animate-pulse' : ''}`} />}
                  </Button>
               </div>
             </div>
             
-            <div className="flex-1 flex items-center justify-center text-center">
+            <div className="flex-1 flex items-center justify-center text-center p-4">
               <AnimatePresence mode="wait">
-                <motion.p 
+                <motion.div 
                   key={translation}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="text-2xl font-medium text-primary leading-snug"
+                  initial={{ opacity: 0, scale: 0.9, filter: "blur(10px)" }}
+                  animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
+                  transition={{ duration: 0.4, ease: "easeOut" }}
+                  className="relative"
                 >
-                  {translation}
-                </motion.p>
+                  <p className="text-3xl md:text-4xl font-bold text-slate-800 leading-tight tracking-tight">
+                    {translation}
+                  </p>
+                  <div className="absolute -inset-4 bg-primary/5 blur-xl rounded-full -z-10 opacity-50" />
+                </motion.div>
               </AnimatePresence>
+            </div>
+
+            <div className="mt-auto border-t border-slate-100 pt-4 flex justify-between items-center">
+               <span className="text-[10px] font-mono text-slate-400 uppercase">Target Language: <span className="text-primary font-bold">{targetLang.toUpperCase()}</span></span>
+               <div className="flex gap-1">
+                  <div className="w-1.5 h-1.5 rounded-full bg-slate-200" />
+                  <div className="w-1.5 h-1.5 rounded-full bg-slate-200" />
+                  <div className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
+               </div>
             </div>
           </div>
 
           {/* Sign Language Live */}
-          <div className="bg-blue-50 rounded-3xl p-6 shadow-sm border border-blue-100 relative flex flex-col h-[380px]">
-             <span className="text-xs font-bold uppercase tracking-wider text-blue-600 mb-4 flex items-center gap-2">
-               <Hand className="w-4 h-4" /> Live Sign Language
+          <div className="bg-gradient-to-b from-blue-50 to-white rounded-3xl p-6 shadow-lg border border-blue-100 relative flex flex-col h-[380px] overflow-hidden group">
+             <div className="absolute top-0 right-0 p-6 opacity-10 pointer-events-none group-hover:opacity-20 transition-opacity duration-500">
+                <Hand className="w-32 h-32 text-blue-600" />
+             </div>
+             
+             <span className="text-xs font-bold uppercase tracking-widest text-blue-600 mb-6 flex items-center gap-2 relative z-10">
+               <div className="p-1.5 bg-blue-100 rounded-md">
+                  <Hand className="w-3.5 h-3.5 text-blue-600" />
+               </div>
+               Live Sign Language
              </span>
-             <div className="flex-1 flex flex-col items-center justify-center">
-                <div className="w-full aspect-square bg-white rounded-2xl shadow-inner p-4 flex items-center justify-center overflow-hidden relative max-h-[220px]">
+             
+             <div className="flex-1 flex flex-col items-center justify-center relative z-10">
+                <div className="w-full aspect-square bg-white rounded-2xl shadow-[inset_0_2px_8px_rgba(0,0,0,0.05)] border border-blue-50 p-6 flex items-center justify-center overflow-hidden relative max-h-[220px] group-hover:shadow-[inset_0_2px_12px_rgba(37,99,235,0.1)] transition-shadow duration-500">
                    {isRecording ? (
                      <motion.img 
                        key={currentSign}
                        src={currentSign} 
-                       initial={{ opacity: 0.8, scale: 0.95 }}
-                       animate={{ opacity: 1, scale: 1 }}
-                       transition={{ duration: 0.2 }}
-                       className="w-full h-full object-contain"
+                       initial={{ opacity: 0, scale: 0.8, rotate: -5 }}
+                       animate={{ opacity: 1, scale: 1, rotate: 0 }}
+                       transition={{ type: "spring", stiffness: 200, damping: 20 }}
+                       className="w-full h-full object-contain drop-shadow-xl"
                      />
                    ) : (
-                     <div className="text-center text-blue-300">
-                        <Hand className="w-12 h-12 mx-auto mb-2 opacity-50" />
-                        <p className="text-sm">Waiting for audio...</p>
+                     <div className="text-center text-blue-300/60 flex flex-col items-center">
+                        <div className="w-16 h-16 rounded-full bg-blue-50 flex items-center justify-center mb-3">
+                           <Hand className="w-8 h-8 opacity-50" />
+                        </div>
+                        <p className="text-xs font-bold tracking-wider">WAITING FOR AUDIO...</p>
                      </div>
                    )}
                    
                    {/* Live Indicator */}
                    {isRecording && (
-                     <div className="absolute top-2 right-2 bg-red-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full animate-pulse flex items-center gap-1">
-                       <Activity className="w-3 h-3" /> LIVE
+                     <div className="absolute top-3 right-3 bg-red-500 text-white text-[9px] font-bold px-2 py-0.5 rounded-full animate-pulse flex items-center gap-1 shadow-md shadow-red-500/20">
+                       <Activity className="w-2.5 h-2.5" /> LIVE
                      </div>
                    )}
                 </div>
-                <div className="mt-4 w-full px-4">
-                  <p className="text-blue-800/60 text-xs text-center font-bold uppercase mb-2">Confidence Match</p>
-                  <div className="h-1.5 w-full bg-blue-200 rounded-full overflow-hidden">
+                
+                <div className="mt-6 w-full px-2">
+                  <div className="flex justify-between items-center mb-2">
+                     <p className="text-blue-900/40 text-[10px] font-bold uppercase tracking-wider">Confidence Match</p>
+                     <p className="text-blue-600 text-[10px] font-bold">{isRecording ? '98%' : '0%'}</p>
+                  </div>
+                  <div className="h-2 w-full bg-blue-100 rounded-full overflow-hidden shadow-inner">
                     <motion.div 
-                       animate={{ width: isRecording ? `${Math.random() * 20 + 80}%` : '0%' }}
-                       className="h-full bg-blue-500"
+                       animate={{ width: isRecording ? `${Math.random() * 15 + 85}%` : '0%' }}
+                       transition={{ duration: 0.5 }}
+                       className="h-full bg-gradient-to-r from-blue-400 to-blue-600 rounded-full shadow-[0_0_10px_rgba(37,99,235,0.4)]"
                     />
                   </div>
                 </div>
@@ -1434,29 +1512,49 @@ export default function LiveTranslation() {
         </div>
 
         {/* OS Kernel / Hardware Monitor Log */}
-        <div className="bg-black/90 rounded-xl p-4 font-mono text-xs text-green-400 h-32 overflow-hidden relative shadow-lg border border-slate-800">
-           <div className="absolute top-2 right-4 text-[10px] text-slate-500 font-bold uppercase tracking-widest flex items-center gap-2">
-             <div className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse" />
-             MIMIX OS KERNEL v4.2.0
+        <div className="bg-[#0c0c0c] rounded-xl p-0 font-mono text-xs text-green-400 h-40 overflow-hidden relative shadow-2xl border border-slate-800 flex flex-col">
+           {/* Terminal Header */}
+           <div className="bg-slate-900/80 px-4 py-2 border-b border-slate-800 flex justify-between items-center">
+              <div className="flex items-center gap-2">
+                 <div className="flex gap-1.5">
+                    <div className="w-2.5 h-2.5 rounded-full bg-red-500/20 border border-red-500/50" />
+                    <div className="w-2.5 h-2.5 rounded-full bg-yellow-500/20 border border-yellow-500/50" />
+                    <div className="w-2.5 h-2.5 rounded-full bg-green-500/20 border border-green-500/50" />
+                 </div>
+                 <span className="text-[10px] font-bold text-slate-500 ml-2">MIMIX_OS_KERNEL_DIAGNOSTICS</span>
+              </div>
+              <div className="text-[10px] text-slate-600 font-bold uppercase tracking-widest flex items-center gap-2">
+                <span className="animate-pulse text-green-500/50">●</span> ONLINE
+                <span className="text-slate-700">|</span>
+                v4.2.0-STABLE
+              </div>
            </div>
-           <div className="flex flex-col gap-1 opacity-90">
-             <p>[KERNEL] System initialized. Waiting for peripheral connection...</p>
-             {isRecording && (
-               <>
-                 <motion.p initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} delay={0.2}>[HARDWARE] New device detected on port: {inputSource === 'Laptop' ? 'HDMI_1_IN (Media Profile)' : inputSource === 'Phone' ? 'HDMI_2_MHL' : 'AUX_IN_L/R'}</motion.p>
-                 <motion.p initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} delay={0.5}>[DRIVER] Handshake successful. Device ID: {inputSource === 'Phone' ? 'Samsung_Galaxy_S24_Ultra' : 'Generic_Laptop_Display_Adapter'}</motion.p>
-                 <motion.p initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} delay={0.8}>[AUDIO_CORE] Switching audio sink to ALSA_HW:1,0 (Line-In Capture)</motion.p>
-                 <motion.p initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} delay={1.1}>[MIMIX_PIPELINE] Translation Service: ACTIVE | Latency: 12ms</motion.p>
-                 <motion.p initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} delay={1.4} className="text-blue-400">[NETWORK] Connected to Translation Neural Cloud...</motion.p>
-                 {inputSource === 'Laptop' && (
-                    <motion.p initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} delay={1.6} className="text-purple-400">[MEDIA_MODE] Detected Music/Video Stream. Optimizing for lyrical translation.</motion.p>
-                 )}
-                 <motion.p initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} delay={1.8} className="text-yellow-400">[WARN] Audio gain normalized. Stream stable.</motion.p>
-               </>
-             )}
-             {!isRecording && !isProcessing && <p className="text-slate-500">[IDLE] Monitoring ports for connection events...</p>}
-             {isProcessing && <p className="text-yellow-500 animate-pulse">[SYSTEM] Scanning hardware ports for active signal...</p>}
+
+           {/* Terminal Content */}
+           <div className="p-4 overflow-y-auto custom-scrollbar flex-1 font-medium tracking-tight bg-black/50 backdrop-blur-sm">
+              <div className="flex flex-col gap-1.5 opacity-90">
+                <p className="text-slate-500">root@mimix-box:~$ ./init_translation_core.sh</p>
+                <p className="border-l-2 border-green-900 pl-2 ml-1">[KERNEL] System initialized. Waiting for peripheral connection...</p>
+                {isRecording && (
+                  <>
+                    <motion.p initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} delay={0.2} className="border-l-2 border-blue-900 pl-2 ml-1 text-blue-300">[HARDWARE] New device detected on port: <span className="text-white">{inputSource === 'Laptop' ? 'HDMI_1_IN (Media Profile)' : inputSource === 'Phone' ? 'HDMI_2_MHL' : 'AUX_IN_L/R'}</span></motion.p>
+                    <motion.p initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} delay={0.5} className="border-l-2 border-purple-900 pl-2 ml-1 text-purple-300">[DRIVER] Handshake successful. Device ID: <span className="text-white">{inputSource === 'Phone' ? 'Samsung_Galaxy_S24_Ultra' : 'Generic_Laptop_Display_Adapter'}</span></motion.p>
+                    <motion.p initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} delay={0.8} className="border-l-2 border-green-900 pl-2 ml-1">[AUDIO_CORE] Switching audio sink to <span className="text-yellow-500">ALSA_HW:1,0</span> (Line-In Capture)</motion.p>
+                    <motion.p initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} delay={1.1} className="border-l-2 border-green-900 pl-2 ml-1">[MIMIX_PIPELINE] Translation Service: <span className="text-green-400 bg-green-900/30 px-1 rounded">ACTIVE</span> | Latency: 12ms</motion.p>
+                    <motion.p initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} delay={1.4} className="border-l-2 border-blue-900 pl-2 ml-1 text-blue-400">[NETWORK] Connected to Translation Neural Cloud...</motion.p>
+                    {inputSource === 'Laptop' && (
+                       <motion.p initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} delay={1.6} className="border-l-2 border-pink-900 pl-2 ml-1 text-pink-400 font-bold glow-text">[MEDIA_MODE] Detected Music/Video Stream. Optimizing for lyrical translation.</motion.p>
+                    )}
+                    <motion.p initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} delay={1.8} className="border-l-2 border-yellow-900 pl-2 ml-1 text-yellow-400">[WARN] Audio gain normalized. Stream stable.</motion.p>
+                  </>
+                )}
+                {!isRecording && !isProcessing && <p className="text-slate-600 italic ml-4">... [IDLE] Monitoring ports for connection events ...</p>}
+                {isProcessing && <p className="text-yellow-500 animate-pulse ml-4">> [SYSTEM] Scanning hardware ports for active signal...</p>}
+              </div>
            </div>
+           
+           {/* Terminal Scanline */}
+           <div className="absolute inset-0 bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.25)_50%),linear-gradient(90deg,rgba(255,0,0,0.06),rgba(0,255,0,0.02),rgba(0,0,255,0.06))] z-[5] bg-[length:100%_4px,3px_100%] pointer-events-none opacity-10" />
         </div>
       </div>
     </Layout>
