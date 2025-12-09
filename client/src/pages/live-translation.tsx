@@ -828,11 +828,18 @@ export default function LiveTranslation() {
 
     // Smart Voice Selection
     // 1. Exact match for language and region
-    // 2. Match for language only
-    // 3. Prefer "Google" or "Natural" voices for better quality
+    // 2. Prefer "Premium", "Enhanced", or "Natural" voices for high quality
+    // 3. Match for language only
     const availableVoices = voices.length > 0 ? voices : window.speechSynthesis.getVoices();
     
-    let selectedVoice = availableVoices.find(v => v.lang === targetLangCode && (v.name.includes("Google") || v.name.includes("Natural")));
+    let selectedVoice = availableVoices.find(v => 
+      v.lang === targetLangCode && (
+        v.name.includes("Premium") || 
+        v.name.includes("Enhanced") || 
+        v.name.includes("Natural") || 
+        v.name.includes("Google")
+      )
+    );
     
     if (!selectedVoice) {
       selectedVoice = availableVoices.find(v => v.lang === targetLangCode);
@@ -849,22 +856,30 @@ export default function LiveTranslation() {
       
       // --- ADVANCED TTS ENGINE ADJUSTMENTS ---
       
-      // Base settings
-      let rate = 1.0;
+      // Base settings for natural flow
+      let rate = 1.0; 
       let pitch = 1.0;
 
       // 1. Voice Type Adjustment
-      if (selectedVoice.name.includes("Google") || selectedVoice.name.includes("Natural")) {
-        rate = 0.95; // Slight slow down for clarity
+      if (selectedVoice.name.includes("Premium") || selectedVoice.name.includes("Enhanced")) {
+         // High quality voices handle standard rates well
+         rate = 1.0;
+         pitch = 1.0;
+      } else if (selectedVoice.name.includes("Google") || selectedVoice.name.includes("Natural")) {
+        rate = 0.95; // Slight slow down for clarity on Google voices
+        pitch = 0.98; // slightly deeper for less robotic feel
       } else {
-        rate = 0.9; // Older voices need more slowing
-        pitch = 1.05; // Brighten dull voices
+        // Older/System voices
+        rate = 0.9; 
+        pitch = 1.0; 
       }
 
       // 2. Dynamic Pacing based on Content
-      // Slow down for long sentences to simulate thoughtful speech
-      if (text.length > 50) {
-         rate -= 0.05; 
+      // Conversational adjustment
+      if (text.length < 20) {
+         rate += 0.05; // Short phrases are spoken slightly faster (conversational)
+      } else if (text.length > 100) {
+         rate -= 0.05; // Long passages slower for clarity
       }
 
       // 3. Intonation for Sentence Types
@@ -872,7 +887,7 @@ export default function LiveTranslation() {
          pitch += 0.05; // Rising intonation for questions
       } else if (text.includes("!")) {
          rate += 0.05; // Excitement = faster
-         pitch += 0.1;
+         pitch += 0.05;
       }
 
       utterance.rate = Math.max(0.5, Math.min(1.5, rate)); // Clamp
