@@ -1716,17 +1716,23 @@ export default function LiveTranslation() {
        content += `${session.studyMaterial.summary}\n\n`;
        
        content += `[KEY CONCEPTS]\n`;
-       session.studyMaterial.keyPoints.forEach(p => content += `• ${p}\n`);
+       if (session.studyMaterial.keyPoints && Array.isArray(session.studyMaterial.keyPoints)) {
+          session.studyMaterial.keyPoints.forEach(p => content += `• ${p}\n`);
+       }
        content += `\n`;
        
        content += `[PRACTICE QUIZ]\n`;
-       session.studyMaterial.quiz.forEach((q, i) => {
-          content += `Q${i+1}: ${q.question}\n`;
-          content += `A: ${q.answer}\n\n`;
-       });
+       if (session.studyMaterial.quiz && Array.isArray(session.studyMaterial.quiz)) {
+          session.studyMaterial.quiz.forEach((q, i) => {
+             content += `Q${i+1}: ${q.question}\n`;
+             content += `A: ${q.answer}\n\n`;
+          });
+       }
        
        content += `[RECOMMENDED RESOURCES]\n`;
-       session.studyMaterial.relatedResources.forEach(r => content += `-> ${r}\n`);
+       if (session.studyMaterial.relatedResources && Array.isArray(session.studyMaterial.relatedResources)) {
+          session.studyMaterial.relatedResources.forEach(r => content += `-> ${r}\n`);
+       }
        content += `\n========================================\n\n`;
     }
     
