@@ -813,32 +813,48 @@ type TranscriptSegment = {
   time: string;
 };
 
-// AI Study Material Generator (Mock)
-type StudyMaterial = {
-  topic: string;
-  summary: string;
-  keyPoints: string[];
-  quiz: { question: string, options: string[], answer: string }[];
-  relatedResources: string[];
+// Wikipedia API Helper (Free, No Key)
+const fetchWikipediaSummary = async (topic: string): Promise<string> => {
+  try {
+    const response = await fetch(
+      `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(topic)}`
+    );
+    if (!response.ok) return "";
+    const data = await response.json();
+    return data.extract || "";
+  } catch (error) {
+    console.error("Wikipedia API error:", error);
+    return "";
+  }
 };
 
-const generateAIStudyMaterial = (segments: TranscriptSegment[]): StudyMaterial => {
+// AI Study Material Generator (Enhanced with Wikipedia)
+const generateAIStudyMaterial = async (segments: TranscriptSegment[]): Promise<StudyMaterial> => {
   const fullText = segments.map(s => s.target).join(" ").toLowerCase();
   
   // Keyword-based topic deduction
   let topic = "General Conversation";
-  if (fullText.includes("integral") || fullText.includes("derivative") || fullText.includes("calculus")) topic = "Calculus (Mathematics)";
-  else if (fullText.includes("atom") || fullText.includes("molecule") || fullText.includes("reaction")) topic = "Chemistry (Science)";
-  else if (fullText.includes("war") || fullText.includes("history") || fullText.includes("king")) topic = "World History";
-  else if (fullText.includes("code") || fullText.includes("function") || fullText.includes("variable")) topic = "Computer Programming";
-  else if (fullText.includes("market") || fullText.includes("price") || fullText.includes("economy")) topic = "Economics";
+  let wikiSearchTerm = "Education";
 
-  // Mock Generation
+  if (fullText.includes("integral") || fullText.includes("derivative") || fullText.includes("calculus")) { topic = "Calculus"; wikiSearchTerm = "Calculus"; }
+  else if (fullText.includes("atom") || fullText.includes("molecule") || fullText.includes("reaction")) { topic = "Chemistry"; wikiSearchTerm = "Chemistry"; }
+  else if (fullText.includes("war") || fullText.includes("history") || fullText.includes("king")) { topic = "World History"; wikiSearchTerm = "History"; }
+  else if (fullText.includes("code") || fullText.includes("function") || fullText.includes("variable")) { topic = "Computer Programming"; wikiSearchTerm = "Computer_programming"; }
+  else if (fullText.includes("market") || fullText.includes("price") || fullText.includes("economy")) { topic = "Economics"; wikiSearchTerm = "Economics"; }
+  
+  // Fetch real summary from Wikipedia
+  const realSummary = await fetchWikipediaSummary(wikiSearchTerm);
+  
+  const summaryText = realSummary 
+    ? `AI-Generated Summary for ${topic}: ${realSummary}`
+    : `AI-Generated Summary for ${topic}: The session covered key concepts related to ${topic.toLowerCase()}. The speaker discussed fundamental principles, practical applications, and relevant examples. Key terminology was introduced and explained in context.`;
+
+  // Mock Generation for other parts (since Wikipedia doesn't give quizzes easily)
   return {
     topic: topic,
-    summary: `AI-Generated Summary for ${topic}: The session covered key concepts related to ${topic.toLowerCase()}. The speaker discussed fundamental principles, practical applications, and relevant examples. Key terminology was introduced and explained in context.`,
+    summary: summaryText,
     keyPoints: [
-       "Core definition and scope of the subject.",
+       `Core definition and scope of ${topic}.`,
        "Critical analysis of the primary arguments.",
        "Real-world examples and case studies.",
        "Future implications and advanced concepts."
@@ -909,7 +925,7 @@ export default function LiveTranslation() {
      setBotInput("");
      
      // Simulate AI Response based on context
-     setTimeout(() => {
+     setTimeout(async () => {
         let response = "I'm not sure about that context yet. Let me listen a bit more.";
         const lowerInput = userMsg.toLowerCase();
         
@@ -920,22 +936,34 @@ export default function LiveTranslation() {
            response = "Sure! Here's a quick question based on the live audio: What was the main argument presented in the last sentence? (A) Theory X (B) Theory Y";
         } 
         
-        // 2. General Knowledge / Educational Fallback (Simulated "General AI")
+        // 2. Wikipedia Integration for General Knowledge
+        else if (lowerInput.startsWith("what is") || lowerInput.startsWith("who is") || lowerInput.startsWith("define") || lowerInput.includes("explain")) {
+           // Extract the term to search (simple heuristic)
+           let term = userMsg.replace(/what is|who is|define|explain/gi, "").replace(/\?/g, "").trim();
+           if (term) {
+              const wikiSummary = await fetchWikipediaSummary(term);
+              if (wikiSummary) {
+                 response = `${wikiSummary} (Source: Wikipedia)`;
+              } else {
+                 response = `I couldn't find a direct definition for "${term}" in my database. Could you rephrase or ask about a related concept?`;
+              }
+           }
+        }
+        
+        // 3. Fallback to existing logic if Wikipedia fails or query is generic
         else if (lowerInput.includes("math") || lowerInput.includes("calculus") || lowerInput.includes("integral")) {
-           response = "In mathematics, an integral assigns numbers to functions in a way that describes displacement, area, volume, and other concepts that arise by combining infinitesimal data. Do you have a specific problem to solve?";
+           response = "In mathematics, an integral assigns numbers to functions in a way that describes displacement, area, volume, and other concepts that arise by combining infinitesimal data.";
         } else if (lowerInput.includes("physics") || lowerInput.includes("atom") || lowerInput.includes("energy")) {
-           response = "Physics is the natural science that studies matter, its fundamental constituents, its motion and behavior through space and time, and the related entities of energy and force. An atom is the smallest unit of ordinary matter.";
+           response = "Physics is the natural science that studies matter, its fundamental constituents, its motion and behavior through space and time. An atom is the smallest unit of ordinary matter.";
         } else if (lowerInput.includes("history") || lowerInput.includes("war") || lowerInput.includes("king")) {
            response = "History is the study of the past. Are you interested in a specific era, like World War II, the Roman Empire, or the Industrial Revolution?";
         } else if (lowerInput.includes("code") || lowerInput.includes("programming") || lowerInput.includes("python")) {
-           response = "Coding (or programming) is the process of creating instructions for computers using programming languages. Python is a great language to start with! Do you need help with a specific syntax?";
+           response = "Coding (or programming) is the process of creating instructions for computers using programming languages. Python is a great language to start with!";
         } else if (lowerInput.includes("biology") || lowerInput.includes("cell") || lowerInput.includes("dna")) {
-           response = "Biology is the scientific study of life. The cell is the basic structural, functional, and biological unit of all known organisms. DNA carries genetic instructions for development and functioning.";
-        } else if (lowerInput.includes("how to") || lowerInput.includes("explain")) {
-           response = `That's a great question about "${userMsg}". While I'm listening to the translation, I can also explain general concepts. Could you be a bit more specific so I can give you a better answer?`;
+           response = "Biology is the scientific study of life. The cell is the basic structural, functional, and biological unit of all known organisms.";
         } else {
            // Default Educational Chatbot Persona
-           response = "That's an interesting point! As your AI Tutor, I can help you with both the live lesson and general educational questions. Feel free to ask about Math, Science, History, or any other subject!";
+           response = "That's an interesting point! As your AI Tutor, I can help you with both the live lesson and general educational questions. Try asking 'What is Photosynthesis?' or 'Explain Gravity'!";
         }
         
         setBotMessages(prev => [...prev, { role: 'ai', text: response }]);
