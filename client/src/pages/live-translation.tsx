@@ -1126,8 +1126,46 @@ const fetchDictionaryDefinition = async (term: string): Promise<string> => {
   }
 };
 
-// Unified Knowledge Fetcher (Combines Math, Local Knowledge Base, Wikipedia + Dictionary)
-const fetchKnowledge = async (query: string): Promise<string> => {
+// Google Gemini API Helper
+const fetchGeminiResponse = async (query: string, apiKey: string): Promise<string> => {
+  if (!apiKey) return "";
+
+  try {
+    const response = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          contents: [{
+            parts: [{
+              text: `You are an intelligent educational AI tutor for students. Answer the following question clearly, accurately, and concisely. If it's a complex topic, break it down. Question: ${query}`
+            }]
+          }]
+        })
+      }
+    );
+
+    if (!response.ok) {
+      console.error("Gemini API Error:", response.statusText);
+      return "";
+    }
+
+    const data = await response.json();
+    if (data.candidates && data.candidates[0] && data.candidates[0].content) {
+      return data.candidates[0].content.parts[0].text + "\n\n(Source: Google Gemini AI)";
+    }
+    return "";
+  } catch (error) {
+    console.error("Gemini API Request Failed:", error);
+    return "";
+  }
+};
+
+// Unified Knowledge Fetcher (Combines Math, Local Knowledge Base, Wikipedia + Dictionary, and Gemini)
+const fetchKnowledge = async (query: string, geminiKey: string): Promise<string> => {
    // 1. Try Local Knowledge Base First (Simulated Training Data) - FASTEST & MOST ACCURATE for known topics
    const localAnswer = queryKnowledgeBase(query);
    if (localAnswer) {
@@ -1156,10 +1194,16 @@ const fetchKnowledge = async (query: string): Promise<string> => {
       }
    }
 
-   // 3. Try Dictionary First for simple words (faster, more precise for definitions)
+   // 3. Try Gemini API (If Key is provided) - The "Smart" Layer
+   if (geminiKey) {
+      const geminiAnswer = await fetchGeminiResponse(query, geminiKey);
+      if (geminiAnswer) return geminiAnswer;
+   }
+
+   // 4. Try Dictionary First for simple words (faster, more precise for definitions)
    const definition = await fetchDictionaryDefinition(query);
    
-   // 4. Try Wikipedia (for concepts, people, history)
+   // 5. Try Wikipedia (for concepts, people, history)
    const wikiSummary = await fetchWikipediaSummary(query);
    
    if (wikiSummary && definition) {
@@ -1288,6 +1332,20 @@ export default function LiveTranslation() {
   ]);
   const [botInput, setBotInput] = useState("");
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  
+  // Gemini Integration State
+  const [geminiApiKey, setGeminiApiKey] = useState("");
+  const [showApiKeyInput, setShowApiKeyInput] = useState(false);
+
+  useEffect(() => {
+    const storedKey = localStorage.getItem("gemini_api_key");
+    if (storedKey) setGeminiApiKey(storedKey);
+  }, []);
+
+  const handleApiKeyChange = (key: string) => {
+    setGeminiApiKey(key);
+    localStorage.setItem("gemini_api_key", key);
+  };
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -1320,8 +1378,7 @@ export default function LiveTranslation() {
            response = "Sure! Here's a quick question based on the live audio: What was the main argument presented in the last sentence? (A) Theory X (B) Theory Y";
         } 
         
-        // 2. Wikipedia Integration for General Knowledge (Improved Trigger)
-        // Checks for questions or explicit requests for definitions
+        // 2. Educational Knowledge Engine (Local KB + Math + Gemini + Wiki + Dict)
         else if (
             lowerInput.includes("what is") || 
             lowerInput.includes("who is") || 
@@ -1329,20 +1386,24 @@ export default function LiveTranslation() {
             lowerInput.includes("explain") ||
             lowerInput.includes("tell me about") ||
             lowerInput.endsWith("?") ||
-            // Also check for math triggers if they didn't match specific math keywords earlier
-            /[0-9]/.test(lowerInput) 
+            /[0-9]/.test(lowerInput) || // Math trigger
+            geminiApiKey // If Gemini Key is present, try to answer everything
         ) {
            // Extract the term to search (Improved Heuristic)
-           // Remove common question phrases to isolate the subject
-           let term = userMsg
+           let term = userMsg;
+           
+           // Only clean up query if it's NOT a math expression (to preserve "2+2")
+           if (!/[0-9]/.test(term)) {
+             term = userMsg
               .replace(/what is|who is|define|explain|tell me about|can you/gi, "")
-              .replace(/the|a|an/gi, "") // Remove articles for better search
+              .replace(/the|a|an/gi, "") 
               .replace(/\?/g, "")
               .trim();
+           }
               
-           if (term.length > 0) { // Changed from > 1 to allow single digit math like "2+2"
-              // Use unified knowledge fetcher
-              const combinedKnowledge = await fetchKnowledge(term);
+           if (term.length > 0) { 
+              // Use unified knowledge fetcher with Gemini Key
+              const combinedKnowledge = await fetchKnowledge(term, geminiApiKey);
               
               if (combinedKnowledge) {
                  response = combinedKnowledge;
@@ -1350,14 +1411,14 @@ export default function LiveTranslation() {
                  // Try a fallback search if exact match fails
                  const fallbackTerm = term.split(" ").pop(); // Try just the last word
                  if (fallbackTerm && fallbackTerm !== term) {
-                    const fallbackKnowledge = await fetchKnowledge(fallbackTerm);
+                    const fallbackKnowledge = await fetchKnowledge(fallbackTerm, geminiApiKey);
                     if (fallbackKnowledge) {
                        response = `I couldn't find "${term}", but here is information about "${fallbackTerm}":\n\n${fallbackKnowledge}`;
                     } else {
-                        response = `I couldn't find a direct definition for "${term}" in my database. Could you check the spelling or ask about a related concept?`;
+                        response = `I couldn't find a direct definition for "${term}" in my database. ${!geminiApiKey ? "Add a Gemini API Key in settings for smarter answers!" : "Could you check the spelling?"}`;
                     }
                  } else {
-                    response = `I couldn't find a direct definition for "${term}" in my database. Could you check the spelling or ask about a related concept?`;
+                    response = `I couldn't find a direct definition for "${term}" in my database. ${!geminiApiKey ? "Add a Gemini API Key in settings for smarter answers!" : "Could you check the spelling?"}`;
                  }
               }
            } else {
@@ -1365,7 +1426,7 @@ export default function LiveTranslation() {
            }
         }
         
-        // 3. Fallback to existing logic if Wikipedia fails or query is generic
+        // 3. Fallback to existing logic if Knowledge Engine fails (and no Gemini Key)
         else if (lowerInput.includes("math") || lowerInput.includes("calculus") || lowerInput.includes("integral")) {
            response = "In mathematics, an integral assigns numbers to functions in a way that describes displacement, area, volume, and other concepts that arise by combining infinitesimal data.";
         } else if (lowerInput.includes("physics") || lowerInput.includes("atom") || lowerInput.includes("energy")) {
@@ -1378,7 +1439,7 @@ export default function LiveTranslation() {
            response = "Biology is the scientific study of life. The cell is the basic structural, functional, and biological unit of all known organisms.";
         } else {
            // Default Educational Chatbot Persona
-           response = "That's an interesting point! As your AI Tutor, I can help you with both the live lesson and general educational questions. Try asking 'What is Photosynthesis?' or 'Explain Gravity'!";
+           response = "That's an interesting point! As your AI Tutor, I can help you with both the live lesson and general educational questions. Try asking 'What is Photosynthesis?' or 'Calculate 25*4'!";
         }
         
         setBotMessages(prev => [...prev, { role: 'ai', text: response }]);
@@ -2544,11 +2605,33 @@ export default function LiveTranslation() {
                      </p>
                   </div>
                </div>
-               <Button size="icon" variant="ghost" className="h-6 w-6 text-indigo-200 hover:text-white hover:bg-white/10" onClick={() => setShowBot(false)}>
-                  <span className="sr-only">Close</span>
-                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-               </Button>
+               <div className="flex items-center gap-1">
+                 <Button size="icon" variant="ghost" className="h-6 w-6 text-indigo-200 hover:text-white hover:bg-white/10" onClick={() => setShowApiKeyInput(!showApiKeyInput)} title="Configure AI Key">
+                    <Zap className={`w-4 h-4 ${geminiApiKey ? 'text-yellow-400 fill-yellow-400' : ''}`} />
+                 </Button>
+                 <Button size="icon" variant="ghost" className="h-6 w-6 text-indigo-200 hover:text-white hover:bg-white/10" onClick={() => setShowBot(false)}>
+                    <span className="sr-only">Close</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                 </Button>
+               </div>
             </div>
+            
+            {/* API Key Input Section */}
+            {showApiKeyInput && (
+              <div className="bg-indigo-700 p-3 shadow-inner border-b border-indigo-500/30">
+                <p className="text-[10px] text-indigo-200 mb-2 font-medium flex justify-between">
+                   <span>Add Google Gemini API Key (Free Version):</span>
+                   <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noreferrer" className="underline hover:text-white">Get Key</a>
+                </p>
+                <Input 
+                  value={geminiApiKey}
+                  onChange={(e) => handleApiKeyChange(e.target.value)}
+                  placeholder="Paste AI Studio Key here..."
+                  className="h-8 text-xs bg-indigo-800/50 border-indigo-500/50 text-white placeholder:text-indigo-400 focus-visible:ring-indigo-400"
+                  type="password"
+                />
+              </div>
+            )}
             
             {/* Chat Area */}
             <div className="flex-1 bg-slate-50 p-4 overflow-y-auto custom-scrollbar space-y-4">
