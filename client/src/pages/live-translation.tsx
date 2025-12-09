@@ -1240,14 +1240,19 @@ export default function LiveTranslation() {
               <span className="text-xs font-bold uppercase tracking-wider text-primary flex items-center gap-2">
                  <Sparkles className="w-4 h-4" /> AI Translated Output
               </span>
-              <Button
-                 variant="ghost"
-                 size="sm"
-                 onClick={() => setIsMuted(!isMuted)}
-                 className="h-6 w-6 p-0 rounded-full hover:bg-primary/20"
-              >
-                {isMuted ? <VolumeX className="w-4 h-4 text-primary" /> : <Volume2 className={`w-4 h-4 text-primary ${isSpeaking ? 'animate-pulse' : ''}`} />}
-              </Button>
+              <div className="flex items-center gap-2">
+                 <div className="flex items-center gap-1.5 px-2 py-1 bg-white rounded-md border text-[10px] font-bold text-slate-500 uppercase">
+                    <Volume2 className="w-3 h-3" /> Box Speaker Output
+                 </div>
+                 <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setIsMuted(!isMuted)}
+                    className="h-6 w-6 p-0 rounded-full hover:bg-primary/20"
+                 >
+                   {isMuted ? <VolumeX className="w-4 h-4 text-primary" /> : <Volume2 className={`w-4 h-4 text-primary ${isSpeaking ? 'animate-pulse' : ''}`} />}
+                 </Button>
+              </div>
             </div>
             
             <div className="flex-1 flex items-center justify-center text-center">
