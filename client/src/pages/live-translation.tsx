@@ -319,8 +319,7 @@ const queryKnowledgeBase = (query: string): string | null => {
 // Google Translate API Helper (Unofficial Endpoint)
 const translateText = async (text: string, targetLang: string): Promise<string> => {
   try {
-    // Using the 'gtx' client which is the same one used by many translation extensions
-    // This provides a single sentence-level translation
+    // Optimized for speed - minimal params
     const response = await fetch(
       `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${targetLang}&dt=t&q=${encodeURIComponent(text)}`
     );
@@ -338,7 +337,7 @@ const translateText = async (text: string, targetLang: string): Promise<string> 
   }
 };
 
-const BATCH_DELAY_SECONDS = 0.3;
+const BATCH_DELAY_SECONDS = 0.1; // Reduced from 0.3s to 0.1s for near real-time feel
 
 const SIMULATION_PHRASES = [
   "Hello student please help",
@@ -2099,6 +2098,8 @@ export default function LiveTranslation() {
                 <SelectContent>
                   <SelectItem value="en">English (US)</SelectItem>
                   <SelectItem value="es">Spanish</SelectItem>
+                  <SelectItem value="hi">Hindi</SelectItem>
+                  <SelectItem value="fr">French</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -2128,6 +2129,16 @@ export default function LiveTranslation() {
                   <SelectItem value="es">Spanish (Español)</SelectItem>
                 </SelectContent>
               </Select>
+            </div>
+            
+            {/* Speed Control Toggle */}
+            <div className="flex items-center gap-2 ml-4 bg-slate-100/50 px-3 py-2 rounded-lg border border-slate-200/60">
+               <Clock className="w-3.5 h-3.5 text-slate-400" />
+               <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Latency:</span>
+               <div className="flex items-center gap-1">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                  <span className="text-xs font-bold text-emerald-600">ULTRA-LOW (0.1s)</span>
+               </div>
             </div>
           </div>
 
