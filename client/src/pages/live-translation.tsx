@@ -813,15 +813,57 @@ type TranscriptSegment = {
   time: string;
 };
 
-// Wikipedia API Helper (Free, No Key)
-const fetchWikipediaSummary = async (topic: string): Promise<string> => {
+// Wikipedia Search Helper (for typos/partial matches)
+const searchWikipedia = async (term: string): Promise<string> => {
   try {
     const response = await fetch(
-      `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(topic)}`
+      `https://en.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(term)}&limit=1&namespace=0&format=json&origin=*`
     );
     if (!response.ok) return "";
     const data = await response.json();
-    return data.extract || "";
+    // data[1] contains the titles of the search results
+    if (data && data[1] && data[1].length > 0) {
+      return data[1][0];
+    }
+    return "";
+  } catch (error) {
+    console.error("Wikipedia Search API error:", error);
+    return "";
+  }
+};
+
+// Wikipedia API Helper (Enhanced with Search fallback)
+const fetchWikipediaSummary = async (topic: string): Promise<string> => {
+  try {
+    // 1. Try direct summary fetch first (fastest)
+    let response = await fetch(
+      `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(topic)}`
+    );
+    
+    if (response.ok) {
+       const data = await response.json();
+       if (data.type !== 'https://mediawiki.org/wiki/HyperSwitch/errors/not_found' && data.extract) {
+          return data.extract;
+       }
+    }
+
+    // 2. If direct fetch fails, try searching for the term (handles typos like "grvity")
+    const searchResult = await searchWikipedia(topic);
+    
+    if (searchResult) {
+       // If we found a better match (e.g., "Gravity" for "grvity"), fetch summary for that
+       response = await fetch(
+         `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(searchResult)}`
+       );
+       if (response.ok) {
+          const data = await response.json();
+          // Add a friendly note if it was a correction
+          const prefix = searchResult.toLowerCase() !== topic.toLowerCase() ? `(Did you mean "${searchResult}"?)\n\n` : "";
+          return `${prefix}${data.extract}`;
+       }
+    }
+    
+    return "";
   } catch (error) {
     console.error("Wikipedia API error:", error);
     return "";
