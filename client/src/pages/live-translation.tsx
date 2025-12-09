@@ -1091,47 +1091,31 @@ export default function LiveTranslation() {
           </div>
 
           <div className="flex items-center gap-4 mr-4">
-             {/* New Input Source Toggle */}
-             <div className="flex items-center gap-2 bg-slate-100 p-1 rounded-lg">
-                <Button
-                   variant={videoRef.current?.src ? "ghost" : "secondary"}
-                   size="sm"
-                   className={`text-xs font-bold px-3 h-7 rounded-md shadow-sm ${!videoRef.current?.src ? 'bg-white text-primary' : 'text-slate-500'}`}
-                   onClick={() => {
-                      if (videoRef.current) {
-                         videoRef.current.src = "";
-                         videoRef.current.srcObject = null;
-                      }
-                      setUseSimulation(false);
-                   }}
-                >
-                   HDMI / Camera
-                </Button>
-                <div className="relative">
-                   <input 
-                      type="file" 
-                      accept="video/*" 
-                      className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-                      onChange={(e) => {
-                         const file = e.target.files?.[0];
-                         if (file && videoRef.current) {
-                            const url = URL.createObjectURL(file);
-                            videoRef.current.srcObject = null;
-                            videoRef.current.src = url;
-                            videoRef.current.play();
-                            setIsRecording(true); // Auto start
-                         }
-                      }}
-                   />
-                   <Button
-                      variant={videoRef.current?.src ? "secondary" : "ghost"}
-                      size="sm"
-                      className={`text-xs font-bold px-3 h-7 rounded-md shadow-sm ${videoRef.current?.src ? 'bg-white text-primary' : 'text-slate-500'}`}
-                   >
-                      Connect Device
-                   </Button>
-                </div>
-             </div>
+             <Button
+                variant={isRecording && !useSimulation ? "destructive" : "outline"}
+                size="sm"
+                className={`text-xs font-bold gap-2 ${isRecording && !useSimulation ? 'animate-pulse' : ''}`}
+                onClick={() => {
+                   if (videoRef.current) {
+                      videoRef.current.src = "";
+                      videoRef.current.srcObject = null;
+                   }
+                   setUseSimulation(false);
+                   toggleRecording();
+                }}
+             >
+                {isRecording && !useSimulation ? (
+                   <>
+                      <div className="w-2 h-2 bg-white rounded-full animate-pulse" />
+                      Disconnect Source
+                   </>
+                ) : (
+                   <>
+                      <div className="w-2 h-2 bg-slate-400 rounded-full" />
+                      Connect External Source
+                   </>
+                )}
+             </Button>
 
              {isRecording && (
                <div className="flex items-center gap-2 text-xs font-bold bg-slate-100 px-3 py-1.5 rounded-full text-slate-600 w-32 justify-center">
@@ -1151,24 +1135,10 @@ export default function LiveTranslation() {
              </Button>
           </div>
           
-          <Button 
-            size="lg"
-            onClick={toggleRecording}
-            className={`
-              h-12 px-8 rounded-full font-bold text-lg transition-all
-              ${isRecording ? 'bg-red-500 hover:bg-red-600 animate-pulse' : 'bg-primary hover:bg-primary/90'}
-            `}
-          >
-            {isRecording ? (
-              <>
-                <Pause className="w-5 h-5 mr-2" /> Stop
-              </>
-            ) : (
-              <>
-                <Mic className="w-5 h-5 mr-2" /> Start Listening
-              </>
-            )}
-          </Button>
+          {/* Removed the duplicate big start/stop button as connection is now handled above for external feel */}
+          <div className="hidden">
+             <Button size="lg" onClick={toggleRecording}>Hidden</Button>
+          </div>
         </div>
 
         {/* Display Area */}
@@ -1187,10 +1157,12 @@ export default function LiveTranslation() {
             ) : (
               <div className="absolute inset-0 flex items-center justify-center bg-slate-900">
                 <div className="text-center text-slate-500">
-                   <div className="w-20 h-20 rounded-full bg-slate-800 flex items-center justify-center mx-auto mb-4">
+                   <div className="w-20 h-20 rounded-full bg-slate-800 flex items-center justify-center mx-auto mb-4 animate-pulse">
+                     <div className="w-3 h-3 bg-red-500 rounded-full absolute top-0 right-0" />
                      <Mic className="w-8 h-8 opacity-50" />
                    </div>
-                   <p className="font-medium">Waiting for video input...</p>
+                   <p className="font-medium text-lg">Waiting for Source...</p>
+                   <p className="text-xs mt-2 opacity-60">Connect HDMI or Camera Input</p>
                 </div>
               </div>
             )}
@@ -1199,8 +1171,18 @@ export default function LiveTranslation() {
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/20 pointer-events-none" />
             
             <div className="absolute top-6 left-6 right-6 flex justify-between items-start z-10">
-               <span className="text-xs font-bold uppercase tracking-wider text-white/80 bg-black/40 px-3 py-1 rounded-full backdrop-blur-md border border-white/10">
-                 Video Input Source
+               <span className="text-xs font-bold uppercase tracking-wider text-white/80 bg-black/40 px-3 py-1 rounded-full backdrop-blur-md border border-white/10 flex items-center gap-2">
+                 {isRecording ? (
+                    <>
+                       <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
+                       Input: HDMI 1 (1080p)
+                    </>
+                 ) : (
+                    <>
+                       <div className="w-2 h-2 bg-red-500 rounded-full" />
+                       Input: No Signal
+                    </>
+                 )}
                </span>
                {isRecording && (
                  <div className="flex items-center gap-2 text-xs font-bold bg-red-500 text-white px-3 py-1 rounded-full animate-pulse shadow-lg shadow-red-500/20">
