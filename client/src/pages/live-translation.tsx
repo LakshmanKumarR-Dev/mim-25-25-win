@@ -1164,8 +1164,50 @@ const fetchGeminiResponse = async (query: string, apiKey: string): Promise<strin
   }
 };
 
-// Unified Knowledge Fetcher (Combines Math, Local Knowledge Base, Wikipedia + Dictionary, and Gemini)
-const fetchKnowledge = async (query: string, geminiKey: string): Promise<string> => {
+// Hugging Face API Helper (Access to Open Source Models like Llama 3, Mistral)
+const fetchHuggingFaceResponse = async (query: string, token: string): Promise<string> => {
+  if (!token) return "";
+
+  try {
+    // Using Mistral-7B-Instruct as a reliable, fast open-source model
+    const response = await fetch(
+      "https://api-inference.huggingface.co/models/mistralai/Mistral-7B-Instruct-v0.2",
+      {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          inputs: `[INST] You are an intelligent educational AI tutor. Answer the following question clearly and concisely. Question: ${query} [/INST]`,
+          parameters: {
+             max_new_tokens: 250,
+             temperature: 0.7,
+             return_full_text: false
+          }
+        })
+      }
+    );
+
+    if (!response.ok) {
+      console.error("Hugging Face API Error:", response.statusText);
+      return "";
+    }
+
+    const data = await response.json();
+    // Hugging Face Inference API returns an array with generated_text
+    if (Array.isArray(data) && data[0] && data[0].generated_text) {
+      return data[0].generated_text + "\n\n(Source: Open Source AI - Mistral via HF)";
+    }
+    return "";
+  } catch (error) {
+    console.error("Hugging Face API Request Failed:", error);
+    return "";
+  }
+};
+
+// Unified Knowledge Fetcher (Combines Math, Local Knowledge Base, Wikipedia + Dictionary, Gemini, and Hugging Face)
+const fetchKnowledge = async (query: string, apiKeys: { gemini?: string, huggingface?: string }, provider: 'gemini' | 'huggingface' = 'gemini'): Promise<string> => {
    // 1. Try Local Knowledge Base First (Simulated Training Data) - FASTEST & MOST ACCURATE for known topics
    const localAnswer = queryKnowledgeBase(query);
    if (localAnswer) {
@@ -1194,10 +1236,13 @@ const fetchKnowledge = async (query: string, geminiKey: string): Promise<string>
       }
    }
 
-   // 3. Try Gemini API (If Key is provided) - The "Smart" Layer
-   if (geminiKey) {
-      const geminiAnswer = await fetchGeminiResponse(query, geminiKey);
+   // 3. Try Selected AI Provider (The "Smart" Layer)
+   if (provider === 'gemini' && apiKeys.gemini) {
+      const geminiAnswer = await fetchGeminiResponse(query, apiKeys.gemini);
       if (geminiAnswer) return geminiAnswer;
+   } else if (provider === 'huggingface' && apiKeys.huggingface) {
+      const hfAnswer = await fetchHuggingFaceResponse(query, apiKeys.huggingface);
+      if (hfAnswer) return hfAnswer;
    }
 
    // 4. Try Dictionary First for simple words (faster, more precise for definitions)
@@ -1335,16 +1380,35 @@ export default function LiveTranslation() {
   
   // Gemini Integration State
   const [geminiApiKey, setGeminiApiKey] = useState("");
+  // Hugging Face Integration State
+  const [huggingFaceToken, setHuggingFaceToken] = useState("");
+  const [aiProvider, setAiProvider] = useState<'gemini' | 'huggingface'>('gemini');
   const [showApiKeyInput, setShowApiKeyInput] = useState(false);
 
   useEffect(() => {
-    const storedKey = localStorage.getItem("gemini_api_key");
-    if (storedKey) setGeminiApiKey(storedKey);
+    const storedGeminiKey = localStorage.getItem("gemini_api_key");
+    if (storedGeminiKey) setGeminiApiKey(storedGeminiKey);
+    
+    const storedHfToken = localStorage.getItem("huggingface_token");
+    if (storedHfToken) setHuggingFaceToken(storedHfToken);
+    
+    const storedProvider = localStorage.getItem("ai_provider") as 'gemini' | 'huggingface';
+    if (storedProvider) setAiProvider(storedProvider);
   }, []);
 
   const handleApiKeyChange = (key: string) => {
-    setGeminiApiKey(key);
-    localStorage.setItem("gemini_api_key", key);
+    if (aiProvider === 'gemini') {
+       setGeminiApiKey(key);
+       localStorage.setItem("gemini_api_key", key);
+    } else {
+       setHuggingFaceToken(key);
+       localStorage.setItem("huggingface_token", key);
+    }
+  };
+
+  const handleProviderChange = (provider: 'gemini' | 'huggingface') => {
+     setAiProvider(provider);
+     localStorage.setItem("ai_provider", provider);
   };
 
   const scrollToBottom = () => {
@@ -1378,7 +1442,7 @@ export default function LiveTranslation() {
            response = "Sure! Here's a quick question based on the live audio: What was the main argument presented in the last sentence? (A) Theory X (B) Theory Y";
         } 
         
-        // 2. Educational Knowledge Engine (Local KB + Math + Gemini + Wiki + Dict)
+        // 2. Educational Knowledge Engine (Local KB + Math + Gemini + Wiki + Dict + Hugging Face)
         else if (
             lowerInput.includes("what is") || 
             lowerInput.includes("who is") || 
@@ -1387,7 +1451,8 @@ export default function LiveTranslation() {
             lowerInput.includes("tell me about") ||
             lowerInput.endsWith("?") ||
             /[0-9]/.test(lowerInput) || // Math trigger
-            geminiApiKey // If Gemini Key is present, try to answer everything
+            (aiProvider === 'gemini' && geminiApiKey) || // If Gemini Key is present
+            (aiProvider === 'huggingface' && huggingFaceToken) // If HF Token is present
         ) {
            // Extract the term to search (Improved Heuristic)
            let term = userMsg;
@@ -1402,8 +1467,12 @@ export default function LiveTranslation() {
            }
               
            if (term.length > 0) { 
-              // Use unified knowledge fetcher with Gemini Key
-              const combinedKnowledge = await fetchKnowledge(term, geminiApiKey);
+              // Use unified knowledge fetcher with API Keys
+              const combinedKnowledge = await fetchKnowledge(
+                 term, 
+                 { gemini: geminiApiKey, huggingface: huggingFaceToken }, 
+                 aiProvider
+              );
               
               if (combinedKnowledge) {
                  response = combinedKnowledge;
@@ -1411,14 +1480,18 @@ export default function LiveTranslation() {
                  // Try a fallback search if exact match fails
                  const fallbackTerm = term.split(" ").pop(); // Try just the last word
                  if (fallbackTerm && fallbackTerm !== term) {
-                    const fallbackKnowledge = await fetchKnowledge(fallbackTerm, geminiApiKey);
+                    const fallbackKnowledge = await fetchKnowledge(
+                       fallbackTerm, 
+                       { gemini: geminiApiKey, huggingface: huggingFaceToken }, 
+                       aiProvider
+                    );
                     if (fallbackKnowledge) {
                        response = `I couldn't find "${term}", but here is information about "${fallbackTerm}":\n\n${fallbackKnowledge}`;
                     } else {
-                        response = `I couldn't find a direct definition for "${term}" in my database. ${!geminiApiKey ? "Add a Gemini API Key in settings for smarter answers!" : "Could you check the spelling?"}`;
+                        response = `I couldn't find a direct definition for "${term}" in my database. ${(!geminiApiKey && !huggingFaceToken) ? "Add an AI API Key (Gemini or Hugging Face) in settings for smarter answers!" : "Could you check the spelling?"}`;
                     }
                  } else {
-                    response = `I couldn't find a direct definition for "${term}" in my database. ${!geminiApiKey ? "Add a Gemini API Key in settings for smarter answers!" : "Could you check the spelling?"}`;
+                    response = `I couldn't find a direct definition for "${term}" in my database. ${(!geminiApiKey && !huggingFaceToken) ? "Add an AI API Key (Gemini or Hugging Face) in settings for smarter answers!" : "Could you check the spelling?"}`;
                  }
               }
            } else {
@@ -2619,17 +2692,56 @@ export default function LiveTranslation() {
             {/* API Key Input Section */}
             {showApiKeyInput && (
               <div className="bg-indigo-700 p-3 shadow-inner border-b border-indigo-500/30">
-                <p className="text-[10px] text-indigo-200 mb-2 font-medium flex justify-between">
-                   <span>Add Google Gemini API Key (Free Version):</span>
-                   <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noreferrer" className="underline hover:text-white">Get Key</a>
-                </p>
-                <Input 
-                  value={geminiApiKey}
-                  onChange={(e) => handleApiKeyChange(e.target.value)}
-                  placeholder="Paste AI Studio Key here..."
-                  className="h-8 text-xs bg-indigo-800/50 border-indigo-500/50 text-white placeholder:text-indigo-400 focus-visible:ring-indigo-400"
-                  type="password"
-                />
+                
+                {/* Provider Selector */}
+                <div className="flex gap-2 mb-3">
+                   <Button 
+                      size="sm" 
+                      variant="ghost" 
+                      className={`flex-1 text-[10px] h-7 ${aiProvider === 'gemini' ? 'bg-white/20 text-white font-bold' : 'text-indigo-200 hover:text-white'}`}
+                      onClick={() => handleProviderChange('gemini')}
+                   >
+                      Google Gemini
+                   </Button>
+                   <Button 
+                      size="sm" 
+                      variant="ghost" 
+                      className={`flex-1 text-[10px] h-7 ${aiProvider === 'huggingface' ? 'bg-white/20 text-white font-bold' : 'text-indigo-200 hover:text-white'}`}
+                      onClick={() => handleProviderChange('huggingface')}
+                   >
+                      Hugging Face (Open Source)
+                   </Button>
+                </div>
+
+                {aiProvider === 'gemini' ? (
+                   <>
+                     <p className="text-[10px] text-indigo-200 mb-2 font-medium flex justify-between">
+                        <span>Add Google Gemini API Key (Free Version):</span>
+                        <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noreferrer" className="underline hover:text-white">Get Key</a>
+                     </p>
+                     <Input 
+                       value={geminiApiKey}
+                       onChange={(e) => handleApiKeyChange(e.target.value)}
+                       placeholder="Paste AI Studio Key here..."
+                       className="h-8 text-xs bg-indigo-800/50 border-indigo-500/50 text-white placeholder:text-indigo-400 focus-visible:ring-indigo-400"
+                       type="password"
+                     />
+                   </>
+                ) : (
+                   <>
+                     <p className="text-[10px] text-indigo-200 mb-2 font-medium flex justify-between">
+                        <span>Add Hugging Face Token (Open Source Models):</span>
+                        <a href="https://huggingface.co/settings/tokens" target="_blank" rel="noreferrer" className="underline hover:text-white">Get Token</a>
+                     </p>
+                     <Input 
+                       value={huggingFaceToken}
+                       onChange={(e) => handleApiKeyChange(e.target.value)}
+                       placeholder="Paste Hugging Face Token here..."
+                       className="h-8 text-xs bg-indigo-800/50 border-indigo-500/50 text-white placeholder:text-indigo-400 focus-visible:ring-indigo-400"
+                       type="password"
+                     />
+                   </>
+                )}
               </div>
             )}
             
