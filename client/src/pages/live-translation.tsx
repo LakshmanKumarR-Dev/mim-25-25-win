@@ -1,6 +1,6 @@
 import { Layout } from "@/components/layout";
 import { useState, useEffect, useRef } from "react";
-import { Mic, Pause, Volume2, Globe, Hand, Activity, Zap, Clock, VolumeX, Sparkles, BrainCircuit, Smartphone } from "lucide-react";
+import { Mic, Pause, Volume2, Globe, Hand, Activity, Zap, Clock, VolumeX, Sparkles, BrainCircuit, Smartphone, Laptop, Cable } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
@@ -1119,12 +1119,32 @@ export default function LiveTranslation() {
                 size="sm"
                 className={`text-xs font-bold gap-2 ${isRecording && !useSimulation ? 'animate-pulse' : ''}`}
                 onClick={() => {
-                   if (videoRef.current) {
-                      videoRef.current.src = "";
-                      videoRef.current.srcObject = null;
+                   if (isRecording) {
+                      // Disconnect logic
+                      if (videoRef.current) {
+                         videoRef.current.src = "";
+                         videoRef.current.srcObject = null;
+                      }
+                      setUseSimulation(false);
+                      toggleRecording();
+                   } else {
+                      // Connect logic with "Detection" simulation
+                      setAiContext("Detecting Signal...");
+                      setIsProcessing(true); // Show spinner temporarily
+                      
+                      setTimeout(() => {
+                         setIsProcessing(false);
+                         setAiContext("");
+                         setUseSimulation(false);
+                         toggleRecording();
+                         
+                         toast({
+                            title: "Device Connected",
+                            description: `Signal detected on ${inputSource} Port. Ready to translate.`,
+                            variant: "default"
+                         });
+                      }, 1500); // 1.5s detection delay
                    }
-                   setUseSimulation(false);
-                   toggleRecording();
                 }}
              >
                 {isRecording && !useSimulation ? (
@@ -1135,7 +1155,7 @@ export default function LiveTranslation() {
                 ) : (
                    <>
                       <div className="w-2 h-2 bg-slate-400 rounded-full" />
-                      Activate Port
+                      {isProcessing ? "Scanning..." : "Activate Port"}
                    </>
                 )}
              </Button>
