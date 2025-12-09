@@ -1091,6 +1091,48 @@ export default function LiveTranslation() {
           </div>
 
           <div className="flex items-center gap-4 mr-4">
+             {/* New Input Source Toggle */}
+             <div className="flex items-center gap-2 bg-slate-100 p-1 rounded-lg">
+                <Button
+                   variant={videoRef.current?.src ? "ghost" : "secondary"}
+                   size="sm"
+                   className={`text-xs font-bold px-3 h-7 rounded-md shadow-sm ${!videoRef.current?.src ? 'bg-white text-primary' : 'text-slate-500'}`}
+                   onClick={() => {
+                      if (videoRef.current) {
+                         videoRef.current.src = "";
+                         videoRef.current.srcObject = null;
+                      }
+                      setUseSimulation(false);
+                   }}
+                >
+                   Camera
+                </Button>
+                <div className="relative">
+                   <input 
+                      type="file" 
+                      accept="video/*" 
+                      className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                      onChange={(e) => {
+                         const file = e.target.files?.[0];
+                         if (file && videoRef.current) {
+                            const url = URL.createObjectURL(file);
+                            videoRef.current.srcObject = null;
+                            videoRef.current.src = url;
+                            videoRef.current.play();
+                            setIsRecording(true); // Auto start
+                         }
+                      }}
+                   />
+                   <Button
+                      variant={videoRef.current?.src ? "secondary" : "ghost"}
+                      size="sm"
+                      className={`text-xs font-bold px-3 h-7 rounded-md shadow-sm ${videoRef.current?.src ? 'bg-white text-primary' : 'text-slate-500'}`}
+                   >
+                      Upload Video
+                   </Button>
+                </div>
+             </div>
+
              {isRecording && (
                <div className="flex items-center gap-2 text-xs font-bold bg-slate-100 px-3 py-1.5 rounded-full text-slate-600 w-32 justify-center">
                  <Clock className="w-3 h-3 animate-pulse text-orange-500" />
