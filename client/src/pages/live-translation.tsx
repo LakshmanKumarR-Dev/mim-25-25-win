@@ -1,10 +1,14 @@
 import { Layout } from "@/components/layout";
 import { useState, useEffect, useRef } from "react";
-import { Mic, Pause, Volume2, Globe, Hand, Activity, Zap, Clock, VolumeX, Sparkles, BrainCircuit, Smartphone, Laptop, Cable, ArrowRight } from "lucide-react";
+import { Mic, Pause, Volume2, Globe, Hand, Activity, Zap, Clock, VolumeX, Sparkles, BrainCircuit, Smartphone, Laptop, Cable, ArrowRight, Download, FileText, History, FileType } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import jsPDF from "jspdf";
+import autoTable from "jspdf-autotable";
 
 // Import generated signs
 import signHello from "@assets/generated_images/sign_language_gesture_hello.png";
@@ -801,11 +805,113 @@ const injectRegionalSlang = (text: string, lang: string, sentiment: SentimentTyp
   return modified;
 };
 
+type TranscriptSegment = {
+  source: string;
+  target: string;
+  sentiment: string;
+  time: string;
+};
+
+type SessionHistoryItem = {
+  id: string;
+  title: string;
+  date: string;
+  segments: TranscriptSegment[];
+};
+
 export default function LiveTranslation() {
   const [isRecording, setIsRecording] = useState(false);
   const [useSimulation, setUseSimulation] = useState(false);
   const [transcript, setTranscript] = useState("Waiting for speech...");
   const [translation, setTranslation] = useState("...");
+  
+  // History & Session State
+  const [sessionHistory, setSessionHistory] = useState<SessionHistoryItem[]>([]);
+  const [currentSessionSegments, setCurrentSessionSegments] = useState<TranscriptSegment[]>([]);
+  const [showSaveDialog, setShowSaveDialog] = useState(false);
+  const [lastSavedSession, setLastSavedSession] = useState<SessionHistoryItem | null>(null);
+  const [showHistoryDrawer, setShowHistoryDrawer] = useState(false);
+
+  // Download Handlers
+  const downloadPDF = (session: SessionHistoryItem) => {
+    const doc = new jsPDF();
+    
+    // Header
+    doc.setFontSize(20);
+    doc.setTextColor(0, 150, 136); // Emerald Color
+    doc.text("MIMIX EDU BOX - Translation Report", 14, 22);
+    
+    doc.setFontSize(12);
+    doc.setTextColor(100);
+    doc.text(`Session: ${session.title}`, 14, 32);
+    doc.text(`Date: ${session.date}`, 14, 38);
+    
+    // Table
+    const tableData = session.segments.map(s => [s.time, s.source, s.target, s.sentiment.toUpperCase()]);
+    
+    autoTable(doc, {
+      startY: 45,
+      head: [['Time', 'Original Audio', 'Translated Output', 'Sentiment']],
+      body: tableData,
+      theme: 'grid',
+      headStyles: { fillColor: [0, 150, 136] },
+      styles: { fontSize: 10, cellPadding: 3 },
+      columnStyles: {
+        0: { cellWidth: 20 },
+        1: { cellWidth: 60 },
+        2: { cellWidth: 60 },
+        3: { cellWidth: 30 }
+      }
+    });
+    
+    doc.save(`MIMIX_Session_${session.id}.pdf`);
+  };
+
+  const downloadNotes = (session: SessionHistoryItem) => {
+    let content = `MIMIX EDU BOX - SESSION NOTES\n`;
+    content += `Title: ${session.title}\n`;
+    content += `Date: ${session.date}\n`;
+    content += `----------------------------------------\n\n`;
+    
+    session.segments.forEach(s => {
+      content += `[${s.time}] (${s.sentiment.toUpperCase()})\n`;
+      content += `Source: ${s.source}\n`;
+      content += `Target: ${s.target}\n\n`;
+    });
+    
+    const blob = new Blob([content], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `MIMIX_Notes_${session.id}.txt`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+  
+  const downloadSummary = (session: SessionHistoryItem) => {
+     let content = `# MIMIX EDU BOX - Executive Summary\n\n`;
+     content += `**Session:** ${session.title}\n`;
+     content += `**Date:** ${session.date}\n\n`;
+     content += `## Transcript Log\n\n`;
+     
+     session.segments.forEach(s => {
+        content += `**${s.time}** - *${s.sentiment}*\n`;
+        content += `> **Original:** ${s.source}\n`;
+        content += `> **Translation:** ${s.target}\n\n`;
+     });
+     
+     const blob = new Blob([content], { type: 'text/markdown' });
+     const url = URL.createObjectURL(blob);
+     const a = document.createElement('a');
+     a.href = url;
+     a.download = `MIMIX_Summary_${session.id}.md`;
+     document.body.appendChild(a);
+     a.click();
+     document.body.removeChild(a);
+     URL.revokeObjectURL(url);
+  };
   const [currentSign, setCurrentSign] = useState(signHello);
   const [lastProcessedText, setLastProcessedText] = useState("");
   const recognitionRef = useRef<any>(null);
@@ -1118,6 +1224,15 @@ export default function LiveTranslation() {
        setTranslation(textWithSlang);
        speakText(textWithSlang, targetLang, sentimentData.type); 
        
+       // Add to current session history
+       const newSegment: TranscriptSegment = {
+          source: textToTranslate,
+          target: textWithSlang,
+          sentiment: sentimentData.type,
+          time: new Date().toLocaleTimeString()
+       };
+       setCurrentSessionSegments(prev => [...prev, newSegment]);
+
        setLastProcessedText(textToTranslate); 
        setIsProcessing(false);
        setAiContext("");
@@ -1278,6 +1393,21 @@ export default function LiveTranslation() {
                          videoRef.current.src = "";
                          videoRef.current.srcObject = null;
                       }
+
+                      // SAVE SESSION LOGIC
+                      if (currentSessionSegments.length > 0) {
+                         const newSession: SessionHistoryItem = {
+                            id: Date.now().toString(),
+                            title: `Translation Session - ${new Date().toLocaleTimeString()}`,
+                            date: new Date().toLocaleDateString(),
+                            segments: [...currentSessionSegments]
+                         };
+                         setSessionHistory(prev => [newSession, ...prev]);
+                         setLastSavedSession(newSession);
+                         setShowSaveDialog(true);
+                      }
+                      
+                      setCurrentSessionSegments([]); // Clear current session
                       setUseSimulation(false);
                       toggleRecording();
                    } else {
@@ -1320,6 +1450,16 @@ export default function LiveTranslation() {
                </div>
              )}
 
+             <Button 
+               variant="outline"
+               size="sm"
+               onClick={() => setShowHistoryDrawer(true)}
+               className="text-xs font-bold gap-2 h-9 border-slate-200 text-slate-500"
+             >
+               <History className="w-3 h-3" />
+               HISTORY
+             </Button>
+             
              <Button 
                variant="outline"
                size="sm"
@@ -1638,6 +1778,157 @@ export default function LiveTranslation() {
            <div className="absolute inset-0 bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.25)_50%),linear-gradient(90deg,rgba(255,0,0,0.06),rgba(0,255,0,0.02),rgba(0,0,255,0.06))] z-[5] bg-[length:100%_4px,3px_100%] pointer-events-none opacity-10" />
         </div>
       </div>
+      {/* Save Session Dialog */}
+      <Dialog open={showSaveDialog} onOpenChange={setShowSaveDialog}>
+        <DialogContent className="max-w-2xl bg-white/95 backdrop-blur-md border-slate-200">
+           <DialogHeader>
+              <DialogTitle className="flex items-center gap-2 text-xl font-bold text-slate-800">
+                 <div className="w-8 h-8 rounded-full bg-emerald-100 flex items-center justify-center">
+                    <Activity className="w-5 h-5 text-emerald-600" />
+                 </div>
+                 Translation Session Ended
+              </DialogTitle>
+              <DialogDescription className="text-slate-500">
+                 Session saved successfully. You can download the transcript, notes, or summary below.
+              </DialogDescription>
+           </DialogHeader>
+           
+           <div className="py-6">
+              <div className="bg-slate-50 p-4 rounded-xl border border-slate-100 mb-6">
+                 <h4 className="text-sm font-bold text-slate-700 mb-2 uppercase tracking-wider">Session Details</h4>
+                 <div className="grid grid-cols-2 gap-4 text-sm">
+                    <div>
+                       <span className="text-slate-400 block text-xs mb-1">Date</span>
+                       <span className="font-bold text-slate-800">{lastSavedSession?.date}</span>
+                    </div>
+                    <div>
+                       <span className="text-slate-400 block text-xs mb-1">Segments</span>
+                       <span className="font-bold text-slate-800">{lastSavedSession?.segments.length}</span>
+                    </div>
+                 </div>
+              </div>
+              
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                 <Button 
+                    className="flex flex-col items-center gap-3 h-auto py-6 bg-white border-2 border-slate-100 hover:border-emerald-500 hover:bg-emerald-50 text-slate-600 hover:text-emerald-700 transition-all group shadow-sm"
+                    variant="ghost"
+                    onClick={() => lastSavedSession && downloadPDF(lastSavedSession)}
+                 >
+                    <div className="w-12 h-12 rounded-full bg-slate-100 group-hover:bg-emerald-100 flex items-center justify-center transition-colors">
+                       <FileText className="w-6 h-6 text-slate-400 group-hover:text-emerald-600" />
+                    </div>
+                    <div className="text-center">
+                       <span className="block font-bold">Download PDF</span>
+                       <span className="text-[10px] text-slate-400 uppercase tracking-wider">Formal Report</span>
+                    </div>
+                 </Button>
+
+                 <Button 
+                    className="flex flex-col items-center gap-3 h-auto py-6 bg-white border-2 border-slate-100 hover:border-blue-500 hover:bg-blue-50 text-slate-600 hover:text-blue-700 transition-all group shadow-sm"
+                    variant="ghost"
+                    onClick={() => lastSavedSession && downloadNotes(lastSavedSession)}
+                 >
+                    <div className="w-12 h-12 rounded-full bg-slate-100 group-hover:bg-blue-100 flex items-center justify-center transition-colors">
+                       <FileType className="w-6 h-6 text-slate-400 group-hover:text-blue-600" />
+                    </div>
+                    <div className="text-center">
+                       <span className="block font-bold">Download Notes</span>
+                       <span className="text-[10px] text-slate-400 uppercase tracking-wider">Text File</span>
+                    </div>
+                 </Button>
+
+                 <Button 
+                    className="flex flex-col items-center gap-3 h-auto py-6 bg-white border-2 border-slate-100 hover:border-purple-500 hover:bg-purple-50 text-slate-600 hover:text-purple-700 transition-all group shadow-sm"
+                    variant="ghost"
+                    onClick={() => lastSavedSession && downloadSummary(lastSavedSession)}
+                 >
+                    <div className="w-12 h-12 rounded-full bg-slate-100 group-hover:bg-purple-100 flex items-center justify-center transition-colors">
+                       <BrainCircuit className="w-6 h-6 text-slate-400 group-hover:text-purple-600" />
+                    </div>
+                    <div className="text-center">
+                       <span className="block font-bold">AI Summary</span>
+                       <span className="text-[10px] text-slate-400 uppercase tracking-wider">Markdown</span>
+                    </div>
+                 </Button>
+              </div>
+           </div>
+           
+           <DialogFooter>
+              <Button variant="outline" onClick={() => setShowSaveDialog(false)}>Close</Button>
+           </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* History Drawer */}
+      <Dialog open={showHistoryDrawer} onOpenChange={setShowHistoryDrawer}>
+         <DialogContent className="max-w-4xl bg-white/95 backdrop-blur-md border-slate-200 h-[80vh] flex flex-col p-0 overflow-hidden">
+            <div className="p-6 border-b border-slate-100 flex justify-between items-center bg-white">
+               <div>
+                  <DialogTitle className="flex items-center gap-2 text-xl font-bold text-slate-800">
+                     <History className="w-5 h-5 text-slate-500" />
+                     Session History
+                  </DialogTitle>
+                  <DialogDescription className="text-slate-400 text-xs uppercase tracking-wider font-bold mt-1">
+                     {sessionHistory.length} Sessions Stored
+                  </DialogDescription>
+               </div>
+            </div>
+            
+            <ScrollArea className="flex-1 bg-slate-50/50 p-6">
+               {sessionHistory.length === 0 ? (
+                  <div className="h-full flex flex-col items-center justify-center text-slate-400 gap-4 opacity-50">
+                     <History className="w-16 h-16 stroke-1" />
+                     <p className="font-bold">No history available yet.</p>
+                     <p className="text-sm">Start a translation session to generate history.</p>
+                  </div>
+               ) : (
+                  <div className="space-y-4">
+                     {sessionHistory.map((session) => (
+                        <div key={session.id} className="bg-white rounded-xl border border-slate-200 shadow-sm p-4 hover:shadow-md transition-shadow group">
+                           <div className="flex justify-between items-start mb-4">
+                              <div className="flex items-center gap-3">
+                                 <div className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center font-bold text-slate-500 group-hover:bg-primary/10 group-hover:text-primary transition-colors">
+                                    {session.segments.length}
+                                 </div>
+                                 <div>
+                                    <h4 className="font-bold text-slate-800">{session.title}</h4>
+                                    <p className="text-xs text-slate-400 font-mono">{session.date}</p>
+                                 </div>
+                              </div>
+                              <div className="flex gap-2">
+                                 <Button size="icon" variant="ghost" className="h-8 w-8 text-slate-400 hover:text-emerald-600" onClick={() => downloadPDF(session)}>
+                                    <FileText className="w-4 h-4" />
+                                 </Button>
+                                 <Button size="icon" variant="ghost" className="h-8 w-8 text-slate-400 hover:text-blue-600" onClick={() => downloadNotes(session)}>
+                                    <FileType className="w-4 h-4" />
+                                 </Button>
+                                 <Button size="icon" variant="ghost" className="h-8 w-8 text-slate-400 hover:text-purple-600" onClick={() => downloadSummary(session)}>
+                                    <BrainCircuit className="w-4 h-4" />
+                                 </Button>
+                              </div>
+                           </div>
+                           
+                           <div className="bg-slate-50 rounded-lg p-3 text-xs font-mono text-slate-500 border border-slate-100 max-h-24 overflow-hidden relative">
+                              {session.segments.slice(0, 3).map((seg, i) => (
+                                 <div key={i} className="truncate mb-1">
+                                    <span className="text-slate-300 mr-2">{seg.time}</span>
+                                    {seg.target}
+                                 </div>
+                              ))}
+                              {session.segments.length > 3 && (
+                                 <div className="absolute bottom-0 left-0 w-full h-8 bg-gradient-to-t from-slate-50 to-transparent flex items-end justify-center">
+                                    <span className="text-[9px] bg-slate-200 px-2 py-0.5 rounded-full text-slate-500 mb-1">+{session.segments.length - 3} more lines</span>
+                                 </div>
+                              )}
+                           </div>
+                        </div>
+                     ))}
+                  </div>
+               )}
+            </ScrollArea>
+         </DialogContent>
+      </Dialog>
+
     </Layout>
   );
 }
