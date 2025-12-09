@@ -426,15 +426,32 @@ const SLANG_MAPPINGS: Record<string, Record<string, string>> = {
     "food": "khana wana" // Echo word
   },
   ta: {
-    "hello": "வணக்கம் ஜி",
-    "friend": "மச்சி", 
+    // Everyday Madras Bashai & Tanglish
+    "hello": "வணக்கம் ஜி", 
+    "friend": "மச்சி", // Casual friend
     "yes": "ஆமா", 
     "no": "இல்ல பா", 
     "okay": "சரி",
-    "super": "செம", 
+    "super": "செம", // Very common slang
     "actually": "உண்மையா",
-    "bro": "தல",
-    "stop": "நிறுத்துங்க"
+    "bro": "தல", // Thala (Leader/Bro)
+    "stop": "நிறுத்துங்க",
+    "money": "துட்டு", // Dhuttu (Money slang)
+    "food": "சாப்பாடு", 
+    "eat": "வெட்டு", // Vettu (Eat heavily slang)
+    "run": "ஓடு", 
+    "go": "போ", 
+    "come": "வா",
+    "sleep": "தூங்கு",
+    "what": "என்ன",
+    "why": "ஏன்",
+    "how": "எப்படி",
+    "cool": "மாஸ்", // Mass (Cool/Awesome)
+    "problem": "வம்பு", // Vambu (Trouble)
+    "beat": "சாத்து", // Saathu (Beat up)
+    "look": "லுக் விடு", // Look vidu
+    "lie": "பிலிம் காட்டாத", // Film kaatatha (Don't lie/act)
+    "style": "கெத்து" // Gethu (Style/Swagger)
   },
   fr: {
     "yes": "ouais", // Casual
