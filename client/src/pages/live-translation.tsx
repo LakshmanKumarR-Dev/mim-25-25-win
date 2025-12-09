@@ -10,6 +10,10 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { ScrollArea } from "@/components/ui/scroll-area";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
+import { create, all } from 'mathjs';
+
+// Initialize mathjs
+const math = create(all);
 
 // Import generated signs
 import signHello from "@assets/generated_images/sign_language_gesture_hello.png";
@@ -851,12 +855,34 @@ const fetchDictionaryDefinition = async (term: string): Promise<string> => {
   }
 };
 
-// Unified Knowledge Fetcher (Combines Wikipedia + Dictionary)
+// Unified Knowledge Fetcher (Combines Math, Wikipedia + Dictionary)
 const fetchKnowledge = async (query: string): Promise<string> => {
-   // 1. Try Dictionary First for simple words (faster, more precise for definitions)
+   // 1. Try to Solve Math First (Calculator Mode)
+   // Regex to detect math expressions: numbers, operators, or math keywords
+   const isMath = /[0-9+\-*/^()]/.test(query) || 
+                  /\b(calculate|solve|plus|minus|times|divide|sqrt|sin|cos|tan|log|pi)\b/i.test(query);
+   
+   if (isMath) {
+      try {
+         // Clean up query for mathjs (remove "calculate", "solve", "?", etc)
+         const cleanQuery = query
+            .replace(/calculate|solve|what is|equals|\?/gi, "")
+            .trim();
+            
+         // Only evaluate if it looks like a valid expression (contains digits or math constants)
+         if (/[0-9]|pi|e/.test(cleanQuery)) {
+            const result = math.evaluate(cleanQuery);
+            return `**Calculated Result:** ${result}\n\n(Source: Math Engine)`;
+         }
+      } catch (e) {
+         // Not a solvable math expression, proceed to dictionary/wiki
+      }
+   }
+
+   // 2. Try Dictionary First for simple words (faster, more precise for definitions)
    const definition = await fetchDictionaryDefinition(query);
    
-   // 2. Try Wikipedia (for concepts, people, history)
+   // 3. Try Wikipedia (for concepts, people, history)
    const wikiSummary = await fetchWikipediaSummary(query);
    
    if (wikiSummary && definition) {
