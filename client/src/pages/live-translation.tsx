@@ -1,9 +1,10 @@
 import { Layout } from "@/components/layout";
 import { useState, useEffect, useRef } from "react";
-import { Mic, Pause, Volume2, Globe, Hand, Activity, Zap, Clock, VolumeX, Sparkles, BrainCircuit, Smartphone, Laptop, Cable, ArrowRight, Download, FileText, History, FileType } from "lucide-react";
+import { Mic, Pause, Volume2, Globe, Hand, Activity, Zap, Clock, VolumeX, Sparkles, BrainCircuit, Smartphone, Laptop, Cable, ArrowRight, Download, FileText, History, FileType, MessageSquare, Send, Bot } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -882,6 +883,56 @@ export default function LiveTranslation() {
   const [showSaveDialog, setShowSaveDialog] = useState(false);
   const [lastSavedSession, setLastSavedSession] = useState<SessionHistoryItem | null>(null);
   const [showHistoryDrawer, setShowHistoryDrawer] = useState(false);
+  
+  // AI Bot State
+  const [showBot, setShowBot] = useState(false);
+  const [botMessages, setBotMessages] = useState<{role: 'user' | 'ai', text: string}[]>([
+     { role: 'ai', text: "Hello! I'm your AI Study Companion. I'm listening to the live translation. Ask me any doubts or request a summary!" }
+  ]);
+  const [botInput, setBotInput] = useState("");
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  const scrollToBottom = () => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  useEffect(() => {
+    scrollToBottom();
+  }, [botMessages, showBot]);
+
+  const handleBotSubmit = (e: React.FormEvent) => {
+     e.preventDefault();
+     if (!botInput.trim()) return;
+     
+     const userMsg = botInput;
+     setBotMessages(prev => [...prev, { role: 'user', text: userMsg }]);
+     setBotInput("");
+     
+     // Simulate AI Response based on context
+     setTimeout(() => {
+        let response = "I'm not sure about that context yet. Let me listen a bit more.";
+        const lowerInput = userMsg.toLowerCase();
+        
+        // Context-aware responses based on mock "topics"
+        if (lowerInput.includes("summary") || lowerInput.includes("summarize")) {
+           response = "Based on what I've heard so far, the discussion is about fundamental concepts. The speaker is explaining key definitions and their applications.";
+        } else if (lowerInput.includes("explain") || lowerInput.includes("what is")) {
+           if (lowerInput.includes("integral") || lowerInput.includes("math")) {
+              response = "An integral assigns numbers to functions in a way that describes displacement, area, volume, and other concepts that arise by combining infinitesimal data.";
+           } else if (lowerInput.includes("atom") || lowerInput.includes("science")) {
+              response = "An atom is the smallest unit of ordinary matter that forms a chemical element. Every solid, liquid, gas, and plasma is composed of neutral or ionized atoms.";
+           } else {
+              response = "That seems to be a key term. In this context, it likely refers to the core subject matter being discussed by the speaker.";
+           }
+        } else if (lowerInput.includes("quiz") || lowerInput.includes("test")) {
+           response = "Sure! Here's a quick question based on the live audio: What was the main argument presented in the last sentence? (A) Theory X (B) Theory Y";
+        } else {
+           response = "That's an interesting question! Based on the current live audio stream, the speaker seems to be emphasizing the importance of this concept in real-world scenarios.";
+        }
+        
+        setBotMessages(prev => [...prev, { role: 'ai', text: response }]);
+     }, 1000);
+  };
 
   // Download Handlers
   const downloadPDF = (session: SessionHistoryItem) => {
@@ -1602,6 +1653,16 @@ export default function LiveTranslation() {
              <Button 
                variant="outline"
                size="sm"
+               onClick={() => setShowBot(true)}
+               className={`text-xs font-bold gap-2 h-9 border-slate-200 ${showBot ? 'bg-indigo-50 text-indigo-600 border-indigo-200' : 'text-slate-500'}`}
+             >
+               <Bot className={`w-3 h-3 ${showBot ? 'fill-current' : ''}`} />
+               AI TUTOR
+             </Button>
+
+             <Button 
+               variant="outline"
+               size="sm"
                onClick={() => setShowHistoryDrawer(true)}
                className="text-xs font-bold gap-2 h-9 border-slate-200 text-slate-500"
              >
@@ -2007,6 +2068,67 @@ export default function LiveTranslation() {
            </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* AI Tutor Bot Interface */}
+      <AnimatePresence>
+        {showBot && (
+          <motion.div 
+            initial={{ opacity: 0, x: 300 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: 300 }}
+            className="fixed bottom-6 right-6 w-80 h-[500px] bg-white rounded-2xl shadow-2xl border border-indigo-100 flex flex-col z-50 overflow-hidden"
+          >
+            {/* Bot Header */}
+            <div className="bg-indigo-600 p-4 flex justify-between items-center text-white">
+               <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center backdrop-blur-sm">
+                     <Bot className="w-5 h-5 text-white" />
+                  </div>
+                  <div>
+                     <h3 className="font-bold text-sm">AI Study Companion</h3>
+                     <p className="text-[10px] text-indigo-200 flex items-center gap-1">
+                        <span className="w-1.5 h-1.5 bg-green-400 rounded-full animate-pulse" />
+                        Listening to live audio...
+                     </p>
+                  </div>
+               </div>
+               <Button size="icon" variant="ghost" className="h-6 w-6 text-indigo-200 hover:text-white hover:bg-white/10" onClick={() => setShowBot(false)}>
+                  <span className="sr-only">Close</span>
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+               </Button>
+            </div>
+            
+            {/* Chat Area */}
+            <div className="flex-1 bg-slate-50 p-4 overflow-y-auto custom-scrollbar space-y-4">
+               {botMessages.map((msg, idx) => (
+                  <div key={idx} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                     <div className={`max-w-[85%] p-3 rounded-2xl text-xs font-medium leading-relaxed ${
+                        msg.role === 'user' 
+                        ? 'bg-indigo-600 text-white rounded-br-none shadow-md shadow-indigo-200' 
+                        : 'bg-white text-slate-700 border border-slate-100 rounded-bl-none shadow-sm'
+                     }`}>
+                        {msg.text}
+                     </div>
+                  </div>
+               ))}
+               <div ref={messagesEndRef} />
+            </div>
+            
+            {/* Input Area */}
+            <form onSubmit={handleBotSubmit} className="p-3 bg-white border-t border-slate-100 flex gap-2">
+               <Input 
+                  value={botInput}
+                  onChange={(e) => setBotInput(e.target.value)}
+                  placeholder="Ask a doubt..." 
+                  className="flex-1 h-9 text-xs bg-slate-50 border-slate-200 focus-visible:ring-indigo-500"
+               />
+               <Button type="submit" size="icon" className="h-9 w-9 bg-indigo-600 hover:bg-indigo-700 shrink-0">
+                  <Send className="w-4 h-4" />
+               </Button>
+            </form>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* History Drawer */}
       <Dialog open={showHistoryDrawer} onOpenChange={setShowHistoryDrawer}>
