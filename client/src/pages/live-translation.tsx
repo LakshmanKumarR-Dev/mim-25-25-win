@@ -1105,7 +1105,7 @@ export default function LiveTranslation() {
                       setUseSimulation(false);
                    }}
                 >
-                   Camera
+                   HDMI / Camera
                 </Button>
                 <div className="relative">
                    <input 
@@ -1128,7 +1128,7 @@ export default function LiveTranslation() {
                       size="sm"
                       className={`text-xs font-bold px-3 h-7 rounded-md shadow-sm ${videoRef.current?.src ? 'bg-white text-primary' : 'text-slate-500'}`}
                    >
-                      Upload Video
+                      Connect Device
                    </Button>
                 </div>
              </div>
@@ -1136,7 +1136,7 @@ export default function LiveTranslation() {
              {isRecording && (
                <div className="flex items-center gap-2 text-xs font-bold bg-slate-100 px-3 py-1.5 rounded-full text-slate-600 w-32 justify-center">
                  <Clock className="w-3 h-3 animate-pulse text-orange-500" />
-                 <span>Update: {Math.ceil(timer)}s</span>
+                 <span>Sync: {Math.ceil(timer)}s</span>
                </div>
              )}
 
