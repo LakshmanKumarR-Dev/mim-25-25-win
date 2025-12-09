@@ -933,6 +933,40 @@ export default function LiveTranslation() {
   }, []);
 
   const [inputSource, setInputSource] = useState("Laptop"); // Laptop, Phone, Auxiliary
+  const [availableDevices, setAvailableDevices] = useState<MediaDeviceInfo[]>([]);
+  const [selectedDeviceId, setSelectedDeviceId] = useState<string>("");
+
+  // Fetch real media devices
+  useEffect(() => {
+    const getDevices = async () => {
+      try {
+        const devices = await navigator.mediaDevices.enumerateDevices();
+        const videoInputs = devices.filter(device => device.kind === 'videoinput');
+        setAvailableDevices(videoInputs);
+        if (videoInputs.length > 0) {
+          setSelectedDeviceId(videoInputs[0].deviceId);
+        }
+      } catch (err) {
+        console.error("Error fetching devices:", err);
+      }
+    };
+    getDevices();
+    
+    // Listen for device changes (plugging/unplugging)
+    navigator.mediaDevices.addEventListener('devicechange', getDevices);
+    return () => navigator.mediaDevices.removeEventListener('devicechange', getDevices);
+  }, []);
+
+  // Update input source label based on device name
+  useEffect(() => {
+     const device = availableDevices.find(d => d.deviceId === selectedDeviceId);
+     if (device) {
+        const label = device.label.toLowerCase();
+        if (label.includes('phone') || label.includes('mobile')) setInputSource('Phone');
+        else if (label.includes('capture') || label.includes('hdmi')) setInputSource('Laptop'); // Capture cards usually imply laptop/HDMI
+        else setInputSource('Camera'); // Default to camera for webcams
+     }
+  }, [selectedDeviceId, availableDevices]);
 
   // Batch Processing Timer
   useEffect(() => {
@@ -1004,7 +1038,12 @@ export default function LiveTranslation() {
   useEffect(() => {
     if (isRecording && !useSimulation) {
       // Start Video & Audio
-      navigator.mediaDevices.getUserMedia({ video: true, audio: true })
+      const constraints = {
+         video: selectedDeviceId ? { deviceId: { exact: selectedDeviceId } } : true,
+         audio: true
+      };
+
+      navigator.mediaDevices.getUserMedia(constraints)
         .then(stream => {
           setVideoStream(stream);
           if (videoRef.current) {
@@ -1097,19 +1136,27 @@ export default function LiveTranslation() {
              <div className="flex items-center gap-2 bg-slate-100 p-1 rounded-lg">
                 <Select
                    disabled={isRecording}
+                   value={selectedDeviceId}
                    onValueChange={(val) => {
-                      if (val === 'hdmi1') setInputSource('Laptop');
-                      else if (val === 'hdmi2') setInputSource('Phone');
-                      else if (val === 'aux') setInputSource('Auxiliary');
+                      setSelectedDeviceId(val);
+                      // Auto-guess source type for UI
+                      const device = availableDevices.find(d => d.deviceId === val);
+                      if (device) {
+                         if (device.label.toLowerCase().includes('phone')) setInputSource('Phone');
+                         else setInputSource('Laptop');
+                      }
                    }}
                 >
-                   <SelectTrigger className="h-7 text-xs font-bold border-none bg-white shadow-sm w-[180px]">
-                      <SelectValue placeholder="Select Input Port" />
+                   <SelectTrigger className="h-7 text-xs font-bold border-none bg-white shadow-sm w-[200px]">
+                      <SelectValue placeholder="Select Input Device" />
                    </SelectTrigger>
                    <SelectContent>
-                      <SelectItem value="hdmi1">HDMI 1 (Laptop)</SelectItem>
-                      <SelectItem value="hdmi2">HDMI 2 (Phone/Mobile)</SelectItem>
-                      <SelectItem value="aux">AUX In (Audio Only)</SelectItem>
+                      {availableDevices.map((device) => (
+                         <SelectItem key={device.deviceId} value={device.deviceId}>
+                            {device.label || `Device ${device.deviceId.slice(0, 5)}...`}
+                         </SelectItem>
+                      ))}
+                      {availableDevices.length === 0 && <SelectItem value="none" disabled>No Devices Found</SelectItem>}
                    </SelectContent>
                 </Select>
              </div>
