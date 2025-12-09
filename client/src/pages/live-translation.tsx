@@ -45,6 +45,163 @@ const SIGN_DICTIONARY: Record<string, string> = {
   "school": signSchool
 };
 
+// Educational Knowledge Base (Simulated "Training Data")
+// This acts as the internal "brain" of the AI, containing structured knowledge across various subjects.
+const EDUCATIONAL_KNOWLEDGE_BASE = [
+  // --- SCIENCE: BIOLOGY ---
+  {
+    keywords: ["mitosis", "cell division"],
+    topic: "Mitosis",
+    answer: "Mitosis is a process of cell division that results in two genetically identical daughter cells developing from a single parent cell. It is used for growth and repair. The phases are Prophase, Metaphase, Anaphase, and Telophase."
+  },
+  {
+    keywords: ["photosynthesis", "plants eat"],
+    topic: "Photosynthesis",
+    answer: "Photosynthesis is the process by which green plants and some other organisms use sunlight to synthesize foods with the help of chlorophyll. Equation: 6CO2 + 6H2O + Light Energy → C6H12O6 (Glucose) + 6O2 (Oxygen)."
+  },
+  {
+    keywords: ["dna", "genetic", "double helix"],
+    topic: "DNA",
+    answer: "DNA (Deoxyribonucleic acid) is the molecule that carries genetic instructions for development, functioning, growth, and reproduction of all known organisms. It has a double-helix structure formed by base pairs attached to a sugar-phosphate backbone."
+  },
+  {
+    keywords: ["mitochondria", "powerhouse"],
+    topic: "Mitochondria",
+    answer: "The mitochondrion is a double-membrane-bound organelle found in most eukaryotic organisms. It is often called the 'powerhouse of the cell' because it generates most of the cell's supply of adenosine triphosphate (ATP), used as a source of chemical energy."
+  },
+
+  // --- SCIENCE: PHYSICS ---
+  {
+    keywords: ["newton's first law", "inertia"],
+    topic: "Newton's First Law",
+    answer: "Newton's First Law of Motion (Law of Inertia) states that an object will remain at rest or in uniform motion in a straight line unless acted upon by an external force."
+  },
+  {
+    keywords: ["newton's second law", "f=ma"],
+    topic: "Newton's Second Law",
+    answer: "Newton's Second Law of Motion states that the force acting on an object is equal to the mass of that object times its acceleration. Formula: F = ma."
+  },
+  {
+    keywords: ["newton's third law", "reaction"],
+    topic: "Newton's Third Law",
+    answer: "Newton's Third Law of Motion states that for every action, there is an equal and opposite reaction."
+  },
+  {
+    keywords: ["relativity", "einstein", "e=mc2"],
+    topic: "Theory of Relativity",
+    answer: "Albert Einstein's theory of relativity encompasses two theories: special relativity and general relativity. Special relativity introduces the famous equation E=mc², showing mass and energy are interchangeable. General relativity explains gravity as the curvature of spacetime."
+  },
+
+  // --- SCIENCE: CHEMISTRY ---
+  {
+    keywords: ["periodic table", "elements"],
+    topic: "Periodic Table",
+    answer: "The periodic table is a tabular display of the chemical elements, arranged by atomic number, electron configuration, and recurring chemical properties. It was first organized by Dmitri Mendeleev."
+  },
+  {
+    keywords: ["atom", "proton", "neutron", "electron"],
+    topic: "Atom Structure",
+    answer: "An atom is the smallest unit of ordinary matter. It consists of a central nucleus containing protons (positive charge) and neutrons (no charge), surrounded by a cloud of electrons (negative charge)."
+  },
+
+  // --- MATH CONCEPTS ---
+  {
+    keywords: ["pythagoras", "pythagorean", "triangle"],
+    topic: "Pythagorean Theorem",
+    answer: "The Pythagorean theorem states that in a right-angled triangle, the square of the hypotenuse (the side opposite the right angle) is equal to the sum of the squares of the other two sides. Formula: a² + b² = c²."
+  },
+  {
+    keywords: ["quadratic formula", "polynomial"],
+    topic: "Quadratic Formula",
+    answer: "The quadratic formula is used to solve quadratic equations of the form ax² + bx + c = 0. The formula is: x = (-b ± √(b² - 4ac)) / 2a."
+  },
+  {
+    keywords: ["pi", "circle ratio"],
+    topic: "Pi",
+    answer: "Pi (π) is a mathematical constant that is the ratio of a circle's circumference to its diameter, approximately equal to 3.14159. It is an irrational number, meaning its decimal representation never ends and never settles into a permanently repeating pattern."
+  },
+
+  // --- HISTORY ---
+  {
+    keywords: ["industrial revolution", "steam engine"],
+    topic: "Industrial Revolution",
+    answer: "The Industrial Revolution was the transition to new manufacturing processes in Europe and the United States, in the period from about 1760 to sometime between 1820 and 1840. It saw the rise of factories, steam power, and mass production."
+  },
+  {
+    keywords: ["world war 2", "ww2", "axis", "allies"],
+    topic: "World War II",
+    answer: "World War II (1939–1945) was a global war that involved the vast majority of the world's countries forming two opposing military alliances: the Allies (led by UK, USA, USSR) and the Axis (led by Germany, Japan, Italy)."
+  },
+  {
+    keywords: ["renaissance", "da vinci"],
+    topic: "The Renaissance",
+    answer: "The Renaissance was a fervent period of European cultural, artistic, political, and economic 'rebirth' following the Middle Ages. Generally described as taking place from the 14th century to the 17th century, it promoted the rediscovery of classical philosophy, literature, and art."
+  },
+
+  // --- GEOGRAPHY ---
+  {
+    keywords: ["continents", "how many continents"],
+    topic: "Continents",
+    answer: "There are generally considered to be seven continents: Asia, Africa, North America, South America, Antarctica, Europe, and Australia (Oceania)."
+  },
+  {
+    keywords: ["amazon river", "longest river"],
+    topic: "Amazon River",
+    answer: "The Amazon River in South America is the largest river by discharge volume of water in the world, and by some definitions it is the longest."
+  },
+
+  // --- LITERATURE ---
+  {
+    keywords: ["shakespeare", "hamlet", "romeo"],
+    topic: "William Shakespeare",
+    answer: "William Shakespeare was an English playwright, poet, and actor, widely regarded as the greatest writer in the English language. His famous works include Hamlet, Romeo and Juliet, Macbeth, and Othello."
+  },
+  {
+    keywords: ["haiku", "poem structure"],
+    topic: "Haiku",
+    answer: "A Haiku is a type of short form poetry originally from Japan. Traditional Japanese haiku consist of three phrases that contain a kireji (cutting word), 17 on (phonetic units similar to syllables) in a 5, 7, 5 pattern."
+  }
+];
+
+// Smart Match Function to query the Knowledge Base
+const queryKnowledgeBase = (query: string): string | null => {
+  const normalizedQuery = query.toLowerCase();
+  
+  // Find the best match based on keyword overlap
+  let bestMatch = null;
+  let maxScore = 0;
+
+  for (const entry of EDUCATIONAL_KNOWLEDGE_BASE) {
+    let score = 0;
+    // Check for exact phrase matches first (higher weight)
+    for (const keyword of entry.keywords) {
+      if (normalizedQuery.includes(keyword)) {
+        score += 3; // High score for direct keyword match
+      }
+      // Check for partial word matches
+      const queryWords = normalizedQuery.split(" ");
+      const keyWords = keyword.split(" ");
+      for (const qw of queryWords) {
+        if (keyWords.includes(qw) && qw.length > 3) {
+           score += 1;
+        }
+      }
+    }
+
+    if (score > maxScore) {
+      maxScore = score;
+      bestMatch = entry;
+    }
+  }
+
+  // Threshold for acceptance
+  if (maxScore >= 2 && bestMatch) {
+    return `**${bestMatch.topic}:** ${bestMatch.answer}\n\n(Source: Internal Knowledge Base)`;
+  }
+  
+  return null;
+};
+
 // Google Translate API Helper (Unofficial Endpoint)
 const translateText = async (text: string, targetLang: string): Promise<string> => {
   try {
@@ -855,9 +1012,15 @@ const fetchDictionaryDefinition = async (term: string): Promise<string> => {
   }
 };
 
-// Unified Knowledge Fetcher (Combines Math, Wikipedia + Dictionary)
+// Unified Knowledge Fetcher (Combines Math, Local Knowledge Base, Wikipedia + Dictionary)
 const fetchKnowledge = async (query: string): Promise<string> => {
-   // 1. Try to Solve Math First (Calculator Mode)
+   // 1. Try Local Knowledge Base First (Simulated Training Data) - FASTEST & MOST ACCURATE for known topics
+   const localAnswer = queryKnowledgeBase(query);
+   if (localAnswer) {
+      return localAnswer;
+   }
+
+   // 2. Try to Solve Math (Calculator Mode)
    // Regex to detect math expressions: numbers, operators, or math keywords
    const isMath = /[0-9+\-*/^()]/.test(query) || 
                   /\b(calculate|solve|plus|minus|times|divide|sqrt|sin|cos|tan|log|pi)\b/i.test(query);
@@ -879,10 +1042,10 @@ const fetchKnowledge = async (query: string): Promise<string> => {
       }
    }
 
-   // 2. Try Dictionary First for simple words (faster, more precise for definitions)
+   // 3. Try Dictionary First for simple words (faster, more precise for definitions)
    const definition = await fetchDictionaryDefinition(query);
    
-   // 3. Try Wikipedia (for concepts, people, history)
+   // 4. Try Wikipedia (for concepts, people, history)
    const wikiSummary = await fetchWikipediaSummary(query);
    
    if (wikiSummary && definition) {
