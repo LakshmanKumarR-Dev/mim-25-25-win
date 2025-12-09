@@ -761,6 +761,46 @@ const SENTENCE_PATTERNS: Record<string, Array<{pattern: RegExp, templates: Recor
   ]
 };
 
+// Sentiment Analysis Engine (Mock)
+type SentimentType = 'neutral' | 'happy' | 'sad' | 'angry' | 'excited' | 'questioning';
+
+const analyzeSentiment = (text: string): { type: SentimentType, score: number } => {
+  const lower = text.toLowerCase();
+  
+  if (lower.includes('?') || lower.startsWith('what') || lower.startsWith('where') || lower.startsWith('how')) return { type: 'questioning', score: 0.8 };
+  if (lower.includes('!') || lower.includes('wow') || lower.includes('amazing') || lower.includes('hurry') || lower.includes('fast')) return { type: 'excited', score: 0.9 };
+  if (lower.includes('happy') || lower.includes('good') || lower.includes('great') || lower.includes('love') || lower.includes('thanks') || lower.includes('please')) return { type: 'happy', score: 0.8 };
+  if (lower.includes('sad') || lower.includes('sorry') || lower.includes('bad') || lower.includes('miss') || lower.includes('hurt') || lower.includes('pain')) return { type: 'sad', score: 0.7 };
+  if (lower.includes('angry') || lower.includes('hate') || lower.includes('stupid') || lower.includes('idiot') || lower.includes('shut up')) return { type: 'angry', score: 0.9 };
+  
+  return { type: 'neutral', score: 0.5 };
+};
+
+// Regional Slang Injector (Mock)
+const injectRegionalSlang = (text: string, lang: string, sentiment: SentimentType): string => {
+  let modified = text;
+
+  // Only inject slang for informal contexts based on language
+  // This simulates the "Humanistic" feel by adding fillers and culturally relevant particles
+  if (lang === 'hi') { // Hindi
+     if (sentiment === 'happy' || sentiment === 'excited') modified = modified + " जी"; // Respectful/Warm
+     else if (sentiment === 'questioning') modified = "अरे, " + modified; // Conversational filler
+     else if (sentiment === 'neutral') modified = modified + " यार"; // Friendly "mate/buddy" equivalent
+  } else if (lang === 'ta') { // Tamil
+     if (sentiment === 'happy') modified = modified + " பா"; // Friendly
+     else if (sentiment === 'questioning') modified = "என்ன, " + modified;
+     else if (sentiment === 'angry') modified = "அட, " + modified;
+  } else if (lang === 'fr') { // French
+     if (sentiment === 'neutral') modified = "Bah, " + modified;
+     else if (sentiment === 'questioning') modified = "Alors, " + modified;
+  } else if (lang === 'es') { // Spanish
+     if (sentiment === 'excited') modified = "¡Oye! " + modified;
+     else if (sentiment === 'neutral') modified = "Pues, " + modified;
+  }
+  
+  return modified;
+};
+
 export default function LiveTranslation() {
   const [isRecording, setIsRecording] = useState(false);
   const [useSimulation, setUseSimulation] = useState(false);
@@ -783,6 +823,7 @@ export default function LiveTranslation() {
   const [aiContext, setAiContext] = useState<string>("");
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const [currentSentiment, setCurrentSentiment] = useState<SentimentType>('neutral');
 
   // Load voices on mount
   useEffect(() => {
@@ -800,7 +841,7 @@ export default function LiveTranslation() {
   }, []);
 
   // Text-to-Speech Helper
-  const speakText = (text: string, lang: string) => {
+  const speakText = (text: string, lang: string, sentiment: SentimentType = 'neutral') => {
     if (isMuted || !window.speechSynthesis) return;
 
     window.speechSynthesis.cancel();
@@ -882,12 +923,27 @@ export default function LiveTranslation() {
          rate -= 0.05; // Long passages slower for clarity
       }
 
-      // 3. Intonation for Sentence Types
-      if (text.includes("?")) {
-         pitch += 0.05; // Rising intonation for questions
-      } else if (text.includes("!")) {
-         rate += 0.05; // Excitement = faster
-         pitch += 0.05;
+      // 3. Sentiment & Emotion Modulation
+      switch (sentiment) {
+        case 'excited':
+           rate += 0.1;
+           pitch += 0.15;
+           break;
+        case 'happy':
+           rate += 0.05;
+           pitch += 0.1;
+           break;
+        case 'sad':
+           rate -= 0.15;
+           pitch -= 0.1;
+           break;
+        case 'angry':
+           rate += 0.1;
+           pitch -= 0.1; // Deeper, faster (aggressive)
+           break;
+        case 'questioning':
+           pitch += 0.05;
+           break;
       }
 
       utterance.rate = Math.max(0.5, Math.min(1.5, rate)); // Clamp
@@ -1053,8 +1109,14 @@ export default function LiveTranslation() {
        
        const finalTranslation = await translateText(textToTranslate, targetLang);
 
-       setTranslation(finalTranslation);
-       speakText(finalTranslation, targetLang); 
+       // --- SENTIMENT & SLANG INJECTION ---
+       const sentimentData = analyzeSentiment(textToTranslate); // Analyze SOURCE text for sentiment
+       setCurrentSentiment(sentimentData.type); // Update UI
+       
+       const textWithSlang = injectRegionalSlang(finalTranslation, targetLang, sentimentData.type);
+
+       setTranslation(textWithSlang);
+       speakText(textWithSlang, targetLang, sentimentData.type); 
        
        setLastProcessedText(textToTranslate); 
        setIsProcessing(false);
@@ -1459,7 +1521,10 @@ export default function LiveTranslation() {
             </div>
 
             <div className="mt-auto border-t border-slate-100 pt-4 flex justify-between items-center">
-               <span className="text-[10px] font-mono text-slate-400 uppercase">Target Language: <span className="text-primary font-bold">{targetLang.toUpperCase()}</span></span>
+               <div className="flex flex-col gap-1">
+                  <span className="text-[10px] font-mono text-slate-400 uppercase">Target: <span className="text-primary font-bold">{targetLang.toUpperCase()}</span></span>
+                  <span className="text-[10px] font-mono text-slate-400 uppercase">Emotion: <span className={`font-bold ${currentSentiment === 'happy' || currentSentiment === 'excited' ? 'text-green-500' : currentSentiment === 'angry' || currentSentiment === 'sad' ? 'text-red-500' : 'text-blue-400'}`}>{currentSentiment.toUpperCase()}</span></span>
+               </div>
                <div className="flex gap-1">
                   <div className="w-1.5 h-1.5 rounded-full bg-slate-200" />
                   <div className="w-1.5 h-1.5 rounded-full bg-slate-200" />
@@ -1556,6 +1621,7 @@ export default function LiveTranslation() {
                     <motion.p initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} delay={0.5} className="border-l-2 border-purple-900 pl-2 ml-1 text-purple-300">[DRIVER] Handshake successful. Device ID: <span className="text-white">{inputSource === 'Phone' ? 'Samsung_Galaxy_S24_Ultra' : 'Generic_Laptop_Display_Adapter'}</span></motion.p>
                     <motion.p initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} delay={0.8} className="border-l-2 border-green-900 pl-2 ml-1">[AUDIO_CORE] Switching audio sink to <span className="text-yellow-500">ALSA_HW:1,0</span> (Line-In Capture)</motion.p>
                     <motion.p initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} delay={1.1} className="border-l-2 border-green-900 pl-2 ml-1">[MIMIX_PIPELINE] Translation Service: <span className="text-green-400 bg-green-900/30 px-1 rounded">ACTIVE</span> | Latency: 12ms</motion.p>
+                    <motion.p initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} delay={1.2} className="border-l-2 border-orange-900 pl-2 ml-1 text-orange-300">[SENTIMENT_CORE] Analysis: <span className="text-orange-400 font-bold">{currentSentiment.toUpperCase()}</span> | Modulating audio pitch/rate...</motion.p>
                     <motion.p initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} delay={1.4} className="border-l-2 border-blue-900 pl-2 ml-1 text-blue-400">[NETWORK] Connected to Translation Neural Cloud...</motion.p>
                     {inputSource === 'Laptop' && (
                        <motion.p initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} delay={1.6} className="border-l-2 border-pink-900 pl-2 ml-1 text-pink-400 font-bold glow-text">[MEDIA_MODE] Detected Music/Video Stream. Optimizing for lyrical translation.</motion.p>
