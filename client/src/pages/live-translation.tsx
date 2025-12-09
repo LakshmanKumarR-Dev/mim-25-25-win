@@ -1328,12 +1328,12 @@ export default function LiveTranslation() {
           </div>
 
           {/* Sign Language Live */}
-          <div className="bg-blue-50 rounded-3xl p-6 shadow-sm border border-blue-100 relative flex flex-col">
+          <div className="bg-blue-50 rounded-3xl p-6 shadow-sm border border-blue-100 relative flex flex-col h-[380px]">
              <span className="text-xs font-bold uppercase tracking-wider text-blue-600 mb-4 flex items-center gap-2">
                <Hand className="w-4 h-4" /> Live Sign Language
              </span>
              <div className="flex-1 flex flex-col items-center justify-center">
-                <div className="w-full aspect-square bg-white rounded-2xl shadow-inner p-4 flex items-center justify-center overflow-hidden relative">
+                <div className="w-full aspect-square bg-white rounded-2xl shadow-inner p-4 flex items-center justify-center overflow-hidden relative max-h-[220px]">
                    {isRecording ? (
                      <motion.img 
                        key={currentSign}
@@ -1368,6 +1368,29 @@ export default function LiveTranslation() {
                 </div>
              </div>
           </div>
+        </div>
+
+        {/* OS Kernel / Hardware Monitor Log */}
+        <div className="bg-black/90 rounded-xl p-4 font-mono text-xs text-green-400 h-32 overflow-hidden relative shadow-lg border border-slate-800">
+           <div className="absolute top-2 right-4 text-[10px] text-slate-500 font-bold uppercase tracking-widest flex items-center gap-2">
+             <div className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse" />
+             MIMIX OS KERNEL v4.2.0
+           </div>
+           <div className="flex flex-col gap-1 opacity-90">
+             <p>[KERNEL] System initialized. Waiting for peripheral connection...</p>
+             {isRecording && (
+               <>
+                 <motion.p initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} delay={0.2}>[HARDWARE] New device detected on port: {inputSource === 'Laptop' ? 'HDMI_1_IN' : inputSource === 'Phone' ? 'HDMI_2_MHL' : 'AUX_IN_L/R'}</motion.p>
+                 <motion.p initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} delay={0.5}>[DRIVER] Handshake successful. Device ID: {inputSource === 'Phone' ? 'Samsung_Galaxy_S24_Ultra' : 'Generic_Laptop_Display_Adapter'}</motion.p>
+                 <motion.p initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} delay={0.8}>[AUDIO_CORE] Switching audio sink to ALSA_HW:1,0 (Line-In Capture)</motion.p>
+                 <motion.p initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} delay={1.1}>[MIMIX_PIPELINE] Translation Service: ACTIVE | Latency: 12ms</motion.p>
+                 <motion.p initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} delay={1.4} className="text-blue-400">[NETWORK] Connected to Translation Neural Cloud...</motion.p>
+                 <motion.p initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} delay={1.8} className="text-yellow-400">[WARN] Audio gain normalized. Stream stable.</motion.p>
+               </>
+             )}
+             {!isRecording && !isProcessing && <p className="text-slate-500">[IDLE] Monitoring ports for connection events...</p>}
+             {isProcessing && <p className="text-yellow-500 animate-pulse">[SYSTEM] Scanning hardware ports for active signal...</p>}
+           </div>
         </div>
       </div>
     </Layout>
