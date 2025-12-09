@@ -11,7 +11,7 @@ RECORD_DURATION = 3  # Seconds
 
 # Hardware Device Hints (Case-insensitive)
 # Adjust these based on your actual hardware device names from list_input_devices()
-EXTERNAL_DEVICE_INPUT_NAME_HINT = "USB"  # e.g., "USB Audio Device"
+EXTERNAL_DEVICE_INPUT_NAME_HINT = "USB"  # e.g., "USB Audio Device" or "Line"
 EXTERNAL_MIC_INPUT_NAME_HINT = "Mic"     # e.g., "USB Microphone" or "ReSpeaker"
 
 # UI Configuration

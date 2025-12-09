@@ -1,0 +1,223 @@
+You are Replit AI. Extend and/or build the LIVE TRANSLATION part of my project:
+
+    MIMIX EDU BOX – External Device Audio + External Mic
+
+GOAL (VERY CLEAR):
+
+In LIVE TRANSLATION mode, my BOX (Raspberry Pi) must support TWO kinds of audio inputs:
+
+1) External Device Audio:
+   - A laptop / smartphone is connected to the box via an audio port
+     (e.g., 3.5mm AUX IN through a USB sound card on the Pi).
+   - The box should detect this audio input device.
+   - It must capture the audio output of that external device as INPUT.
+   - Then send it to the AI server for translation.
+   - The translated audio must be played through the BOX's speaker.
+
+2) External Mic:
+   - A USB microphone is connected to the box.
+   - The user can speak directly into this mic.
+   - Live speech is captured → sent to AI server → translated → played out from the box speaker.
+
+The system should let the user choose between:
+- "External Device Audio" mode
+- "External Mic" mode
+
+And reuse the same live translation pipeline.
+
+=================================================
+ARCHITECTURE CONTEXT (ASSUME THIS EXISTS)
+=================================================
+
+We already have:
+
+- An AI server on LAPTOP (FastAPI) with endpoint:
+  POST /api/live/translate-speech
+  Input:
+    - audio file (wav)
+    - source_lang
+    - target_lang
+  Output JSON:
+    { "transcript": "...", "translated_text": "...", "audio_base64": "<wav>" }
+
+- The Raspberry Pi (client) runs:
+  - Tkinter fullscreen UI
+  - Sends recorded audio chunks to the server
+  - Plays back translated audio
+  - Controls LEDs for status
+
+You must now focus on the **Pi side live translation client** and enhance it with dual audio sources and device detection.
+
+=================================================
+FOLDER / FILES TO WORK ON (PI CLIENT)
+=================================================
+
+Assume project layout (if not present, create it):
+
+pi_client/
+  ├── __init__.py
+  ├── main.py
+  ├── config.py
+  ├── api_client.py
+  ├── hardware/
+  │   ├── __init__.py
+  │   ├── audio_io.py          # You will implement multi-source recording here
+  │   ├── gpio_controller.py   # LEDs etc. (you can assume it exists)
+  └── ui/
+      ├── __init__.py
+      ├── touchscreen_ui.py    # Tkinter fullscreen UI
+
+=================================================
+DETAILED REQUIREMENTS
+=================================================
+
+1) AUDIO SOURCES ON PI
+
+You MUST implement in `hardware/audio_io.py`:
+
+- A function to **list available audio input devices** using sounddevice:
+    list_input_devices() -> list[dict]
+  Each dict has:
+    { "index": int, "name": str }
+
+- Configuration in `config.py` for the following:
+    EXTERNAL_DEVICE_INPUT_NAME_HINT = "USB" or "Line" or similar
+    EXTERNAL_MIC_INPUT_NAME_HINT = "Mic" or "ReSpeaker" etc.
+
+- A function:
+
+    def get_device_index_by_hint(hint: str) -> Optional[int]:
+        - Search available input devices whose name contains the hint (case-insensitive).
+        - Return its index or None.
+
+- Two functions for recording:
+
+    def record_chunk_from_external_device(duration_seconds: float) -> bytes:
+        - Uses sounddevice with device index for EXTERNAL_DEVICE_INPUT_NAME_HINT
+        - Sample rate e.g. 16000
+        - Returns WAV bytes in memory.
+
+    def record_chunk_from_external_mic(duration_seconds: float) -> bytes:
+        - Uses sounddevice with device index for EXTERNAL_MIC_INPUT_NAME_HINT
+        - Returns WAV bytes.
+
+- A helper function:
+
+    def play_wav_bytes(wav_bytes: bytes) -> None:
+        - Playback via default output device (box speaker).
+
+The code must handle cases where the device is not found:
+- Raise a clear exception or return None and log.
+
+2) MODE SELECTION IN UI
+
+In `ui/touchscreen_ui.py`:
+
+- Add a **Live Translation screen** with a selector:
+
+  - Radio buttons or dropdown:
+       [ ] External Device Audio
+       [ ] External Mic
+
+  - A big button:
+       "Start Live Translation (3 sec)"
+
+  - Two text areas/labels:
+       "Original Transcript"
+       "Translated Text"
+
+- When the user taps the button:
+   - Check selected source:
+       - If "External Device":
+           call record_chunk_from_external_device()
+       - If "External Mic":
+           call record_chunk_from_external_mic()
+   - Show an error popup if the source device is not found.
+
+- Show visual feedback:
+   - While recording: call gpio_controller.set_recording(True)
+   - While waiting for translation: gpio_controller.set_processing(True)
+   - When done: turn them off.
+
+3) CALL AI SERVER
+
+In `api_client.py`:
+
+- Implement:
+
+    def send_live_translation_request(audio_wav_bytes: bytes, source_lang: str, target_lang: str) -> dict:
+
+  This function:
+    - Sends POST request to /api/live/translate-speech with multipart/form-data:
+        - files = {"audio_file": ("chunk.wav", audio_wav_bytes, "audio/wav")}
+        - data = {"source_lang": source_lang, "target_lang": target_lang}
+    - Returns parsed JSON.
+
+4) END-TO-END FLOW
+
+Full flow when user presses the button:
+
+- UI gets mode (external device OR external mic).
+- UI triggers recording for e.g. 3 seconds.
+- UI sends audio bytes to api_client.send_live_translation_request().
+- API returns transcript + translated_text + audio_base64.
+- Decode base64 → wav bytes.
+- Call play_wav_bytes(wav_bytes) to play on box speaker.
+- Update the UI labels with transcript and translated text.
+
+5) DEVICE "DETECTION" LOGIC
+
+We do NOT use OS-level USB events here.
+Detection will be:
+
+- At app startup, call list_input_devices() and display friendly info somewhere (e.g., in a small frame "Detected input devices: ...").
+- When user selects "External Device" or "External Mic" and presses the button:
+   - The recording functions try to resolve the device via get_device_index_by_hint().
+   - If it finds a device → treat as connected.
+   - If not → show a popup/dialog: "External device audio source not detected. Please check connection."
+
+This is enough as a **prototype of auto-detection**.
+
+=================================================
+LIBRARIES TO USE ON PI
+=================================================
+
+Use Python and:
+
+- sounddevice
+- soundfile
+- requests
+- tkinter
+- gpiozero (for LEDs, but you can mock if not present)
+
+Assume Tkinter is available on Pi OS.
+
+=================================================
+STYLE & QUALITY
+
+- Code must be runnable as-is on a Raspberry Pi (except maybe device indices which the user will adjust).
+- Include debug logging (print statements or logging module).
+- Handle exceptions gracefully and show error messages in UI.
+- DO NOT write TODOs – implement complete functions.
+
+=================================================
+OUTPUT
+
+Generate or update ALL the following fully:
+
+- pi_client/config.py
+- pi_client/hardware/audio_io.py
+- pi_client/api_client.py
+- pi_client/ui/touchscreen_ui.py
+- pi_client/main.py
+
+The result should be a working Pi client where:
+
+- I can choose audio source:
+    - External device (via line-in USB sound card)
+    - External mic (USB mic)
+- Press one button to capture 3 seconds from chosen source
+- The chunk is sent to my AI server
+- Translated text is shown and translated audio plays through box speaker.
+
+Now implement this.

@@ -80,7 +80,7 @@ def record_chunk_from_external_mic(duration_seconds: float) -> bytes:
     """Records from the External Microphone."""
     idx = get_device_index_by_hint(config.EXTERNAL_MIC_INPUT_NAME_HINT)
     if idx is None:
-         # Fallback explanation
+        # Fallback explanation
         msg = f"External Mic (Hint: '{config.EXTERNAL_MIC_INPUT_NAME_HINT}') not found. Available: {[d['name'] for d in list_input_devices()]}"
         logger.error(msg)
         raise RuntimeError(msg)
