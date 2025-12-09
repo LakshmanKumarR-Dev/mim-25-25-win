@@ -2621,6 +2621,24 @@ export default function LiveTranslation() {
                        <Activity className="w-2.5 h-2.5" /> LIVE
                      </div>
                    )}
+                   
+                   {/* Emoji Overlay for Deaf Accessibility */}
+                   {isRecording && (
+                     <motion.div 
+                        key={transcript + "emoji"}
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        className="absolute bottom-2 left-0 right-0 text-center"
+                     >
+                       <span className="text-4xl filter drop-shadow-md">
+                         {(() => {
+                            const words = transcript.toLowerCase().split(/\s+/);
+                            const lastWord = words[words.length - 1]?.replace(/[^a-z0-9]/g, "");
+                            return EMOJI_MAPPINGS[lastWord] || "";
+                         })()}
+                       </span>
+                     </motion.div>
+                   )}
                 </div>
                 
                 <div className="mt-6 w-full px-2">
