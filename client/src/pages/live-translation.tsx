@@ -821,7 +821,6 @@ const searchWikipedia = async (term: string): Promise<string> => {
     );
     if (!response.ok) return "";
     const data = await response.json();
-    // data[1] contains the titles of the search results
     if (data && data[1] && data[1].length > 0) {
       return data[1][0];
     }
@@ -832,10 +831,49 @@ const searchWikipedia = async (term: string): Promise<string> => {
   }
 };
 
+// Dictionary API Helper (Free Definition API)
+const fetchDictionaryDefinition = async (term: string): Promise<string> => {
+  try {
+    const response = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(term)}`);
+    if (!response.ok) return "";
+    const data = await response.json();
+    
+    if (Array.isArray(data) && data.length > 0) {
+      const entry = data[0];
+      const meaning = entry.meanings[0];
+      const definition = meaning.definitions[0].definition;
+      return `**Definition (${meaning.partOfSpeech}):** ${definition}`;
+    }
+    return "";
+  } catch (error) {
+    // Dictionary API often 404s on proper nouns, so we don't log error loudly
+    return "";
+  }
+};
+
+// Unified Knowledge Fetcher (Combines Wikipedia + Dictionary)
+const fetchKnowledge = async (query: string): Promise<string> => {
+   // 1. Try Dictionary First for simple words (faster, more precise for definitions)
+   const definition = await fetchDictionaryDefinition(query);
+   
+   // 2. Try Wikipedia (for concepts, people, history)
+   const wikiSummary = await fetchWikipediaSummary(query);
+   
+   if (wikiSummary && definition) {
+      return `${definition}\n\n**In-depth:** ${wikiSummary}\n\n(Sources: Dictionary API & Wikipedia)`;
+   } else if (wikiSummary) {
+      return `${wikiSummary}\n\n(Source: Wikipedia)`;
+   } else if (definition) {
+      return `${definition}\n\n(Source: Free Dictionary API)`;
+   }
+   
+   return "";
+};
+
 // Wikipedia API Helper (Enhanced with Search fallback)
 const fetchWikipediaSummary = async (topic: string): Promise<string> => {
   try {
-    // 1. Try direct summary fetch first (fastest)
+    // 1. Try direct summary fetch
     let response = await fetch(
       `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(topic)}`
     );
@@ -847,17 +885,15 @@ const fetchWikipediaSummary = async (topic: string): Promise<string> => {
        }
     }
 
-    // 2. If direct fetch fails, try searching for the term (handles typos like "grvity")
+    // 2. Fallback search
     const searchResult = await searchWikipedia(topic);
     
     if (searchResult) {
-       // If we found a better match (e.g., "Gravity" for "grvity"), fetch summary for that
        response = await fetch(
          `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(searchResult)}`
        );
        if (response.ok) {
           const data = await response.json();
-          // Add a friendly note if it was a correction
           const prefix = searchResult.toLowerCase() !== topic.toLowerCase() ? `(Did you mean "${searchResult}"?)\n\n` : "";
           return `${prefix}${data.extract}`;
        }
@@ -1000,16 +1036,18 @@ export default function LiveTranslation() {
               .trim();
               
            if (term.length > 1) {
-              const wikiSummary = await fetchWikipediaSummary(term);
-              if (wikiSummary) {
-                 response = `${wikiSummary}\n\n(Source: Wikipedia)`;
+              // Use unified knowledge fetcher
+              const combinedKnowledge = await fetchKnowledge(term);
+              
+              if (combinedKnowledge) {
+                 response = combinedKnowledge;
               } else {
                  // Try a fallback search if exact match fails
                  const fallbackTerm = term.split(" ").pop(); // Try just the last word
                  if (fallbackTerm && fallbackTerm !== term) {
-                    const fallbackSummary = await fetchWikipediaSummary(fallbackTerm);
-                    if (fallbackSummary) {
-                       response = `I couldn't find "${term}", but here is information about "${fallbackTerm}":\n\n${fallbackSummary}\n\n(Source: Wikipedia)`;
+                    const fallbackKnowledge = await fetchKnowledge(fallbackTerm);
+                    if (fallbackKnowledge) {
+                       response = `I couldn't find "${term}", but here is information about "${fallbackTerm}":\n\n${fallbackKnowledge}`;
                     } else {
                         response = `I couldn't find a direct definition for "${term}" in my database. Could you check the spelling or ask about a related concept?`;
                     }
