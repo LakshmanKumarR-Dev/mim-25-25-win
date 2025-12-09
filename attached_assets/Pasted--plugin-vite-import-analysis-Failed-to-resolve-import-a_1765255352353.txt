@@ -1,0 +1,20 @@
+[plugin:vite:import-analysis] Failed to resolve import "@assets/generated_images/sign_language_gesture_for_'go'_(fingers_rolling_pointing).png" from "client/src/pages/live-translation.tsx". Does the file exist?
+/home/runner/workspace/client/src/pages/live-translation.tsx:50:19
+46 |  import signSorry from "@assets/generated_images/sign_language_gesture_for_'sorry'_(fist_rubbing_chest).png";
+47 |  import signStop from "@assets/generated_images/sign_language_gesture_for_'stop'_(hand_chopping_palm).png";
+48 |  import signGo from "@assets/generated_images/sign_language_gesture_for_'go'_(fingers_rolling_pointing).png";
+   |                      ^
+49 |  import signWho from "@assets/generated_images/sign_language_gesture_for_'who'_(thumb_on_chin,_finger_wiggling).png";
+50 |  import signWhere from "@assets/generated_images/sign_language_gesture_for_'where'_(finger_wagging).png";
+    at TransformPluginContext._formatLog (file:///home/runner/workspace/node_modules/vite/dist/node/chunks/config.js:31106:43)
+    at TransformPluginContext.error (file:///home/runner/workspace/node_modules/vite/dist/node/chunks/config.js:31103:14)
+    at normalizeUrl (file:///home/runner/workspace/node_modules/vite/dist/node/chunks/config.js:29590:18)
+    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at async file:///home/runner/workspace/node_modules/vite/dist/node/chunks/config.js:29648:32
+    at async Promise.all (index 45)
+    at async TransformPluginContext.transform (file:///home/runner/workspace/node_modules/vite/dist/node/chunks/config.js:29616:4)
+    at async EnvironmentPluginContainer.transform (file:///home/runner/workspace/node_modules/vite/dist/node/chunks/config.js:30905:14)
+    at async loadAndTransform (file:///home/runner/workspace/node_modules/vite/dist/node/chunks/config.js:26043:26)
+    at async viteTransformMiddleware (file:///home/runner/workspace/node_modules/vite/dist/node/chunks/config.js:27118:20)
+Click outside, press Esc key, or fix the code to dismiss.
+You can also disable this overlay by setting server.hmr.overlay to false in vite.config.ts.
