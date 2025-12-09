@@ -932,6 +932,8 @@ export default function LiveTranslation() {
     }
   }, []);
 
+  const [inputSource, setInputSource] = useState("Laptop"); // Laptop, Phone, Auxiliary
+
   // Batch Processing Timer
   useEffect(() => {
     let interval: NodeJS.Timeout;
@@ -1091,6 +1093,27 @@ export default function LiveTranslation() {
           </div>
 
           <div className="flex items-center gap-4 mr-4">
+             {/* Port Selection Dropdown */}
+             <div className="flex items-center gap-2 bg-slate-100 p-1 rounded-lg">
+                <Select
+                   disabled={isRecording}
+                   onValueChange={(val) => {
+                      if (val === 'hdmi1') setInputSource('Laptop');
+                      else if (val === 'hdmi2') setInputSource('Phone');
+                      else if (val === 'aux') setInputSource('Auxiliary');
+                   }}
+                >
+                   <SelectTrigger className="h-7 text-xs font-bold border-none bg-white shadow-sm w-[180px]">
+                      <SelectValue placeholder="Select Input Port" />
+                   </SelectTrigger>
+                   <SelectContent>
+                      <SelectItem value="hdmi1">HDMI 1 (Laptop)</SelectItem>
+                      <SelectItem value="hdmi2">HDMI 2 (Phone/Mobile)</SelectItem>
+                      <SelectItem value="aux">AUX In (Audio Only)</SelectItem>
+                   </SelectContent>
+                </Select>
+             </div>
+
              <Button
                 variant={isRecording && !useSimulation ? "destructive" : "outline"}
                 size="sm"
@@ -1107,12 +1130,12 @@ export default function LiveTranslation() {
                 {isRecording && !useSimulation ? (
                    <>
                       <div className="w-2 h-2 bg-white rounded-full animate-pulse" />
-                      Disconnect Source
+                      Disconnect Port
                    </>
                 ) : (
                    <>
                       <div className="w-2 h-2 bg-slate-400 rounded-full" />
-                      Connect External Source
+                      Activate Port
                    </>
                 )}
              </Button>
@@ -1188,13 +1211,13 @@ export default function LiveTranslation() {
                    {isRecording ? (
                       <>
                          <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
-                         <Smartphone className="w-3 h-3 text-white/70" />
-                         Source: External Device (Wired)
+                         {inputSource === 'Phone' ? <Smartphone className="w-3 h-3 text-white/70" /> : <Laptop className="w-3 h-3 text-white/70" />}
+                         Source: {inputSource} (HDMI-IN)
                       </>
                    ) : (
                       <>
                          <div className="w-2 h-2 bg-red-500 rounded-full" />
-                         Input: No Cable Detected
+                         Port Status: Disconnected
                       </>
                    )}
                  </span>
@@ -1202,7 +1225,7 @@ export default function LiveTranslation() {
                  {isRecording && (
                     <span className="text-xs font-bold uppercase tracking-wider text-white/80 bg-black/40 px-3 py-1 rounded-full backdrop-blur-md border border-white/10 flex items-center gap-2 w-fit">
                        <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
-                       Audio: Line-In (Cable)
+                       Audio: {inputSource} Line-In
                        <div className="flex gap-0.5 items-end h-3 ml-2">
                           {[...Array(5)].map((_, i) => (
                              <motion.div 
