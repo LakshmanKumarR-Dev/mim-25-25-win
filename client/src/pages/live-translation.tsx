@@ -1171,19 +1171,39 @@ export default function LiveTranslation() {
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/20 pointer-events-none" />
             
             <div className="absolute top-6 left-6 right-6 flex justify-between items-start z-10">
-               <span className="text-xs font-bold uppercase tracking-wider text-white/80 bg-black/40 px-3 py-1 rounded-full backdrop-blur-md border border-white/10 flex items-center gap-2">
-                 {isRecording ? (
-                    <>
+               <div className="flex flex-col gap-2">
+                 <span className="text-xs font-bold uppercase tracking-wider text-white/80 bg-black/40 px-3 py-1 rounded-full backdrop-blur-md border border-white/10 flex items-center gap-2 w-fit">
+                   {isRecording ? (
+                      <>
+                         <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
+                         Input: HDMI 1 (1080p)
+                      </>
+                   ) : (
+                      <>
+                         <div className="w-2 h-2 bg-red-500 rounded-full" />
+                         Input: No Signal
+                      </>
+                   )}
+                 </span>
+                 
+                 {isRecording && (
+                    <span className="text-xs font-bold uppercase tracking-wider text-white/80 bg-black/40 px-3 py-1 rounded-full backdrop-blur-md border border-white/10 flex items-center gap-2 w-fit">
                        <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
-                       Input: HDMI 1 (1080p)
-                    </>
-                 ) : (
-                    <>
-                       <div className="w-2 h-2 bg-red-500 rounded-full" />
-                       Input: No Signal
-                    </>
+                       Audio: Device Line-In
+                       <div className="flex gap-0.5 items-end h-3 ml-2">
+                          {[...Array(5)].map((_, i) => (
+                             <motion.div 
+                                key={i}
+                                animate={{ height: [4, Math.random() * 12 + 4, 4] }}
+                                transition={{ duration: 0.2, repeat: Infinity }}
+                                className="w-0.5 bg-green-400 rounded-full"
+                             />
+                          ))}
+                       </div>
+                    </span>
                  )}
-               </span>
+               </div>
+
                {isRecording && (
                  <div className="flex items-center gap-2 text-xs font-bold bg-red-500 text-white px-3 py-1 rounded-full animate-pulse shadow-lg shadow-red-500/20">
                     <Activity className="w-3 h-3" /> LIVE FEED
