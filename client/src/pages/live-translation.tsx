@@ -916,6 +916,8 @@ export default function LiveTranslation() {
     scrollToBottom();
   }, [botMessages, showBot]);
 
+  const [isBotTyping, setIsBotTyping] = useState(false);
+
   const handleBotSubmit = (e: React.FormEvent) => {
      e.preventDefault();
      if (!botInput.trim()) return;
@@ -923,6 +925,7 @@ export default function LiveTranslation() {
      const userMsg = botInput;
      setBotMessages(prev => [...prev, { role: 'user', text: userMsg }]);
      setBotInput("");
+     setIsBotTyping(true);
      
      // Simulate AI Response based on context
      setTimeout(async () => {
@@ -936,17 +939,44 @@ export default function LiveTranslation() {
            response = "Sure! Here's a quick question based on the live audio: What was the main argument presented in the last sentence? (A) Theory X (B) Theory Y";
         } 
         
-        // 2. Wikipedia Integration for General Knowledge
-        else if (lowerInput.startsWith("what is") || lowerInput.startsWith("who is") || lowerInput.startsWith("define") || lowerInput.includes("explain")) {
-           // Extract the term to search (simple heuristic)
-           let term = userMsg.replace(/what is|who is|define|explain/gi, "").replace(/\?/g, "").trim();
-           if (term) {
+        // 2. Wikipedia Integration for General Knowledge (Improved Trigger)
+        // Checks for questions or explicit requests for definitions
+        else if (
+            lowerInput.includes("what is") || 
+            lowerInput.includes("who is") || 
+            lowerInput.includes("define") || 
+            lowerInput.includes("explain") ||
+            lowerInput.includes("tell me about") ||
+            lowerInput.endsWith("?")
+        ) {
+           // Extract the term to search (Improved Heuristic)
+           // Remove common question phrases to isolate the subject
+           let term = userMsg
+              .replace(/what is|who is|define|explain|tell me about|can you/gi, "")
+              .replace(/the|a|an/gi, "") // Remove articles for better search
+              .replace(/\?/g, "")
+              .trim();
+              
+           if (term.length > 1) {
               const wikiSummary = await fetchWikipediaSummary(term);
               if (wikiSummary) {
-                 response = `${wikiSummary} (Source: Wikipedia)`;
+                 response = `${wikiSummary}\n\n(Source: Wikipedia)`;
               } else {
-                 response = `I couldn't find a direct definition for "${term}" in my database. Could you rephrase or ask about a related concept?`;
+                 // Try a fallback search if exact match fails
+                 const fallbackTerm = term.split(" ").pop(); // Try just the last word
+                 if (fallbackTerm && fallbackTerm !== term) {
+                    const fallbackSummary = await fetchWikipediaSummary(fallbackTerm);
+                    if (fallbackSummary) {
+                       response = `I couldn't find "${term}", but here is information about "${fallbackTerm}":\n\n${fallbackSummary}\n\n(Source: Wikipedia)`;
+                    } else {
+                        response = `I couldn't find a direct definition for "${term}" in my database. Could you check the spelling or ask about a related concept?`;
+                    }
+                 } else {
+                    response = `I couldn't find a direct definition for "${term}" in my database. Could you check the spelling or ask about a related concept?`;
+                 }
               }
+           } else {
+              response = "Could you be more specific? I didn't catch the topic you want me to explain.";
            }
         }
         
@@ -967,6 +997,7 @@ export default function LiveTranslation() {
         }
         
         setBotMessages(prev => [...prev, { role: 'ai', text: response }]);
+        setIsBotTyping(false);
      }, 1000);
   };
 
@@ -2143,10 +2174,22 @@ export default function LiveTranslation() {
                         ? 'bg-indigo-600 text-white rounded-br-none shadow-md shadow-indigo-200' 
                         : 'bg-white text-slate-700 border border-slate-100 rounded-bl-none shadow-sm'
                      }`}>
-                        {msg.text}
+                        {msg.text.split('\n').map((line, j) => (
+                           <p key={j} className={j > 0 ? "mt-2" : ""}>{line}</p>
+                        ))}
                      </div>
                   </div>
                ))}
+               
+               {isBotTyping && (
+                  <div className="flex justify-start">
+                     <div className="bg-white p-3 rounded-2xl rounded-bl-none border border-slate-100 shadow-sm flex items-center gap-1">
+                        <span className="w-1.5 h-1.5 bg-indigo-400 rounded-full animate-bounce [animation-delay:-0.3s]"></span>
+                        <span className="w-1.5 h-1.5 bg-indigo-400 rounded-full animate-bounce [animation-delay:-0.15s]"></span>
+                        <span className="w-1.5 h-1.5 bg-indigo-400 rounded-full animate-bounce"></span>
+                     </div>
+                  </div>
+               )}
                <div ref={messagesEndRef} />
             </div>
             
