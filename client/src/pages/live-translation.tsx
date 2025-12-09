@@ -28,6 +28,12 @@ import signEat from "@assets/generated_images/sign_language_gesture_eat.png";
 import signDrink from "@assets/generated_images/sign_language_gesture_drink.png";
 import signFamily from "@assets/generated_images/sign_language_gesture_family.png";
 import signSchool from "@assets/generated_images/sign_language_gesture_school.png";
+import signLove from "@assets/generated_images/sign_language_gesture_for_'love'_(arms_crossed_over_chest).png";
+import signHappy from "@assets/generated_images/sign_language_gesture_for_'happy'_(hands_moving_up_chest).png";
+import signSad from "@assets/generated_images/sign_language_gesture_for_'sad'_(hands_moving_down_face).png";
+import signFriend from "@assets/generated_images/sign_language_gesture_for_'friend'_(index_fingers_hooking).png";
+import signLearn from "@assets/generated_images/sign_language_gesture_for_'learn'_(taking_knowledge_from_hand_to_head).png";
+import signTime from "@assets/generated_images/sign_language_gesture_for_'time'_(tapping_wrist).png";
 
 const SIGN_DICTIONARY: Record<string, string> = {
   "hello": signHello,
@@ -42,7 +48,17 @@ const SIGN_DICTIONARY: Record<string, string> = {
   "eat": signEat,
   "drink": signDrink,
   "family": signFamily,
-  "school": signSchool
+  "school": signSchool,
+  "love": signLove,
+  "happy": signHappy,
+  "sad": signSad,
+  "friend": signFriend,
+  "learn": signLearn,
+  "time": signTime,
+  "study": signLearn, // Synonym mapping
+  "friendship": signFriend,
+  "joy": signHappy,
+  "cry": signSad
 };
 
 // Educational Knowledge Base (Simulated "Training Data")
@@ -1055,6 +1071,59 @@ const analyzeSentiment = (text: string): { type: SentimentType, score: number } 
   return { type: 'neutral', score: 0.5 };
 };
 
+// Emojis for Live Translation
+const EMOJI_MAPPINGS: Record<string, string> = {
+  "hello": "👋",
+  "hi": "👋",
+  "thanks": "🙏",
+  "thank": "🙏",
+  "love": "❤️",
+  "happy": "😊",
+  "sad": "😢",
+  "angry": "😡",
+  "good": "👍",
+  "bad": "👎",
+  "yes": "✅",
+  "no": "❌",
+  "stop": "🛑",
+  "go": "🚀",
+  "school": "🏫",
+  "book": "📚",
+  "eat": "🍔",
+  "drink": "🥤",
+  "water": "💧",
+  "family": "👨‍👩‍👧‍👦",
+  "friend": "🤝",
+  "money": "💰",
+  "work": "💼",
+  "help": "🆘",
+  "please": "🥺",
+  "time": "⏰",
+  "learn": "🧠",
+  "student": "🎓",
+  "teacher": "👨‍🏫"
+};
+
+const injectEmojis = (text: string): string => {
+  if (!text) return text;
+  
+  const words = text.toLowerCase().split(/\s+/);
+  let emojiSuffix = "";
+  
+  words.forEach(word => {
+    // Strip punctuation
+    const cleanWord = word.replace(/[^a-z0-9]/g, "");
+    if (EMOJI_MAPPINGS[cleanWord]) {
+       // Avoid duplicates
+       if (!emojiSuffix.includes(EMOJI_MAPPINGS[cleanWord])) {
+         emojiSuffix += " " + EMOJI_MAPPINGS[cleanWord];
+       }
+    }
+  });
+  
+  return text + emojiSuffix;
+};
+
 // Regional Slang Injector (Mock)
 const injectRegionalSlang = (text: string, lang: string, sentiment: SentimentType): string => {
   let modified = text;
@@ -1077,7 +1146,8 @@ const injectRegionalSlang = (text: string, lang: string, sentiment: SentimentTyp
      else if (sentiment === 'neutral') modified = "Pues, " + modified;
   }
   
-  return modified;
+  // Inject Emojis at the end
+  return injectEmojis(modified);
 };
 
 type TranscriptSegment = {
