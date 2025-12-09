@@ -1,6 +1,6 @@
 import { Layout } from "@/components/layout";
 import { useState, useEffect, useRef } from "react";
-import { Mic, Pause, Volume2, Globe, Hand, Activity, Zap, Clock, VolumeX, Sparkles, BrainCircuit, Smartphone, Laptop, Cable } from "lucide-react";
+import { Mic, Pause, Volume2, Globe, Hand, Activity, Zap, Clock, VolumeX, Sparkles, BrainCircuit, Smartphone, Laptop, Cable, ArrowRight } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
