@@ -34,6 +34,14 @@ import signSad from "@assets/generated_images/sign_language_gesture_for_'sad'_(h
 import signFriend from "@assets/generated_images/sign_language_gesture_for_'friend'_(index_fingers_hooking).png";
 import signLearn from "@assets/generated_images/sign_language_gesture_for_'learn'_(taking_knowledge_from_hand_to_head).png";
 import signTime from "@assets/generated_images/sign_language_gesture_for_'time'_(tapping_wrist).png";
+import signWrite from "@assets/generated_images/sign_language_gesture_for_'write'_(miming_writing_on_palm).png";
+import signRead from "@assets/generated_images/sign_language_gesture_for_'read'_(fingers_scanning_palm).png";
+import signComputer from "@assets/generated_images/sign_language_gesture_for_'computer'_(c_handshape_on_arm).png";
+import signScience from "@assets/generated_images/sign_language_gesture_for_'science'_(thumbs_down_pouring).png";
+import signMath from "@assets/generated_images/sign_language_gesture_for_'math'_(m_handshapes_crossing).png";
+import signHistory from "@assets/generated_images/sign_language_gesture_for_'history'_(h_handshape_moving).png";
+import signQuestion from "@assets/generated_images/sign_language_gesture_for_'question'_(drawing_question_mark).png";
+import signAnswer from "@assets/generated_images/sign_language_gesture_for_'answer'_(finger_to_lips_then_out).png";
 
 const SIGN_DICTIONARY: Record<string, string> = {
   "hello": signHello,
@@ -55,10 +63,28 @@ const SIGN_DICTIONARY: Record<string, string> = {
   "friend": signFriend,
   "learn": signLearn,
   "time": signTime,
+  "write": signWrite,
+  "read": signRead,
+  "computer": signComputer,
+  "science": signScience,
+  "math": signMath,
+  "history": signHistory,
+  "question": signQuestion,
+  "answer": signAnswer,
   "study": signLearn, // Synonym mapping
   "friendship": signFriend,
   "joy": signHappy,
-  "cry": signSad
+  "cry": signSad,
+  "ask": signQuestion,
+  "reply": signAnswer,
+  "calculus": signMath,
+  "algebra": signMath,
+  "physics": signScience,
+  "biology": signScience,
+  "chemistry": signScience,
+  "internet": signComputer,
+  "code": signComputer,
+  "program": signComputer
 };
 
 // Educational Knowledge Base (Simulated "Training Data")
