@@ -812,11 +812,62 @@ type TranscriptSegment = {
   time: string;
 };
 
+// AI Study Material Generator (Mock)
+type StudyMaterial = {
+  topic: string;
+  summary: string;
+  keyPoints: string[];
+  quiz: { question: string, options: string[], answer: string }[];
+  relatedResources: string[];
+};
+
+const generateAIStudyMaterial = (segments: TranscriptSegment[]): StudyMaterial => {
+  const fullText = segments.map(s => s.target).join(" ").toLowerCase();
+  
+  // Keyword-based topic deduction
+  let topic = "General Conversation";
+  if (fullText.includes("integral") || fullText.includes("derivative") || fullText.includes("calculus")) topic = "Calculus (Mathematics)";
+  else if (fullText.includes("atom") || fullText.includes("molecule") || fullText.includes("reaction")) topic = "Chemistry (Science)";
+  else if (fullText.includes("war") || fullText.includes("history") || fullText.includes("king")) topic = "World History";
+  else if (fullText.includes("code") || fullText.includes("function") || fullText.includes("variable")) topic = "Computer Programming";
+  else if (fullText.includes("market") || fullText.includes("price") || fullText.includes("economy")) topic = "Economics";
+
+  // Mock Generation
+  return {
+    topic: topic,
+    summary: `AI-Generated Summary for ${topic}: The session covered key concepts related to ${topic.toLowerCase()}. The speaker discussed fundamental principles, practical applications, and relevant examples. Key terminology was introduced and explained in context.`,
+    keyPoints: [
+       "Core definition and scope of the subject.",
+       "Critical analysis of the primary arguments.",
+       "Real-world examples and case studies.",
+       "Future implications and advanced concepts."
+    ],
+    quiz: [
+       { 
+         question: `What is a primary concept in ${topic}?`, 
+         options: ["Option A", "Option B", "Option C", "Option D"], 
+         answer: "Option B" 
+       },
+       { 
+         question: "Which term was most frequently mentioned?", 
+         options: ["Term X", "Term Y", "Term Z", "None"], 
+         answer: "Term X" 
+       }
+    ],
+    relatedResources: [
+       `Khan Academy: ${topic} Basics`,
+       `Wikipedia Article: ${topic}`,
+       `Coursera: Advanced ${topic}`
+    ]
+  };
+};
+
 type SessionHistoryItem = {
   id: string;
   title: string;
   date: string;
   segments: TranscriptSegment[];
+  studyMaterial?: StudyMaterial;
 };
 
 export default function LiveTranslation() {
@@ -837,25 +888,80 @@ export default function LiveTranslation() {
     const doc = new jsPDF();
     
     // Header
-    doc.setFontSize(20);
+    doc.setFontSize(22);
     doc.setTextColor(0, 150, 136); // Emerald Color
-    doc.text("MIMIX EDU BOX - Translation Report", 14, 22);
+    doc.text("MIMIX EDU BOX - AI Study Guide", 14, 22);
     
     doc.setFontSize(12);
     doc.setTextColor(100);
-    doc.text(`Session: ${session.title}`, 14, 32);
+    doc.text(`Topic: ${session.title}`, 14, 32);
     doc.text(`Date: ${session.date}`, 14, 38);
+    
+    let yPos = 50;
+    
+    // AI Summary Section
+    if (session.studyMaterial) {
+       doc.setFillColor(240, 253, 244); // Light green bg
+       doc.rect(14, yPos, 180, 30, 'F');
+       
+       doc.setFontSize(14);
+       doc.setTextColor(0, 100, 0);
+       doc.text("Executive Summary", 18, yPos + 8);
+       
+       doc.setFontSize(10);
+       doc.setTextColor(60);
+       const splitSummary = doc.splitTextToSize(session.studyMaterial.summary, 170);
+       doc.text(splitSummary, 18, yPos + 16);
+       
+       yPos += 40;
+       
+       // Key Points
+       doc.setFontSize(14);
+       doc.setTextColor(0, 0, 0);
+       doc.text("Key Concepts & Takeaways", 14, yPos);
+       yPos += 8;
+       
+       doc.setFontSize(10);
+       session.studyMaterial.keyPoints.forEach((point) => {
+          doc.text(`• ${point}`, 18, yPos);
+          yPos += 6;
+       });
+       
+       yPos += 10;
+       
+       // Quiz
+       doc.setFontSize(14);
+       doc.text("Practice Quiz", 14, yPos);
+       yPos += 8;
+       
+       doc.setFontSize(10);
+       session.studyMaterial.quiz.forEach((q, i) => {
+          doc.setFont("helvetica", "bold");
+          doc.text(`Q${i+1}: ${q.question}`, 18, yPos);
+          yPos += 6;
+          doc.setFont("helvetica", "normal");
+          doc.text(`Answer: ${q.answer}`, 22, yPos);
+          yPos += 8;
+       });
+       
+       yPos += 10;
+    }
+
+    // Transcript Table Header
+    doc.setFontSize(14);
+    doc.setTextColor(0, 0, 0);
+    doc.text("Full Transcript Log", 14, yPos);
     
     // Table
     const tableData = session.segments.map(s => [s.time, s.source, s.target, s.sentiment.toUpperCase()]);
     
     autoTable(doc, {
-      startY: 45,
+      startY: yPos + 5,
       head: [['Time', 'Original Audio', 'Translated Output', 'Sentiment']],
       body: tableData,
       theme: 'grid',
       headStyles: { fillColor: [0, 150, 136] },
-      styles: { fontSize: 10, cellPadding: 3 },
+      styles: { fontSize: 9, cellPadding: 3 },
       columnStyles: {
         0: { cellWidth: 20 },
         1: { cellWidth: 60 },
@@ -864,15 +970,35 @@ export default function LiveTranslation() {
       }
     });
     
-    doc.save(`MIMIX_Session_${session.id}.pdf`);
+    doc.save(`MIMIX_StudyGuide_${session.id}.pdf`);
   };
 
   const downloadNotes = (session: SessionHistoryItem) => {
-    let content = `MIMIX EDU BOX - SESSION NOTES\n`;
-    content += `Title: ${session.title}\n`;
+    let content = `MIMIX EDU BOX - AI STUDY NOTES\n`;
+    content += `Topic: ${session.title}\n`;
     content += `Date: ${session.date}\n`;
-    content += `----------------------------------------\n\n`;
+    content += `========================================\n\n`;
     
+    if (session.studyMaterial) {
+       content += `[EXECUTIVE SUMMARY]\n`;
+       content += `${session.studyMaterial.summary}\n\n`;
+       
+       content += `[KEY CONCEPTS]\n`;
+       session.studyMaterial.keyPoints.forEach(p => content += `• ${p}\n`);
+       content += `\n`;
+       
+       content += `[PRACTICE QUIZ]\n`;
+       session.studyMaterial.quiz.forEach((q, i) => {
+          content += `Q${i+1}: ${q.question}\n`;
+          content += `A: ${q.answer}\n\n`;
+       });
+       
+       content += `[RECOMMENDED RESOURCES]\n`;
+       session.studyMaterial.relatedResources.forEach(r => content += `-> ${r}\n`);
+       content += `\n========================================\n\n`;
+    }
+    
+    content += `[TRANSCRIPT LOG]\n`;
     session.segments.forEach(s => {
       content += `[${s.time}] (${s.sentiment.toUpperCase()})\n`;
       content += `Source: ${s.source}\n`;
@@ -891,10 +1017,30 @@ export default function LiveTranslation() {
   };
   
   const downloadSummary = (session: SessionHistoryItem) => {
-     let content = `# MIMIX EDU BOX - Executive Summary\n\n`;
-     content += `**Session:** ${session.title}\n`;
+     let content = `# MIMIX EDU BOX - AI Study Guide\n\n`;
+     content += `**Topic:** ${session.title}\n`;
      content += `**Date:** ${session.date}\n\n`;
-     content += `## Transcript Log\n\n`;
+     
+     if (session.studyMaterial) {
+        content += `## 🧠 Executive Summary\n`;
+        content += `${session.studyMaterial.summary}\n\n`;
+        
+        content += `## 🔑 Key Concepts\n`;
+        session.studyMaterial.keyPoints.forEach(p => content += `- ${p}\n`);
+        content += `\n`;
+        
+        content += `## 📝 Practice Quiz\n`;
+        session.studyMaterial.quiz.forEach((q, i) => {
+           content += `**Q${i+1}:** ${q.question}\n`;
+           content += `> **Answer:** ${q.answer}\n\n`;
+        });
+        
+        content += `## 📚 Recommended Resources\n`;
+        session.studyMaterial.relatedResources.forEach(r => content += `- [${r}](${r})\n`);
+        content += `\n---\n\n`;
+     }
+     
+     content += `## 🎙️ Transcript Log\n\n`;
      
      session.segments.forEach(s => {
         content += `**${s.time}** - *${s.sentiment}*\n`;
@@ -1396,11 +1542,14 @@ export default function LiveTranslation() {
 
                       // SAVE SESSION LOGIC
                       if (currentSessionSegments.length > 0) {
+                         const studyMaterial = generateAIStudyMaterial(currentSessionSegments);
+                         
                          const newSession: SessionHistoryItem = {
                             id: Date.now().toString(),
-                            title: `Translation Session - ${new Date().toLocaleTimeString()}`,
-                            date: new Date().toLocaleDateString(),
-                            segments: [...currentSessionSegments]
+                            title: studyMaterial.topic, // Use AI-detected topic as title
+                            date: new Date().toLocaleDateString() + " " + new Date().toLocaleTimeString(),
+                            segments: [...currentSessionSegments],
+                            studyMaterial: studyMaterial
                          };
                          setSessionHistory(prev => [newSession, ...prev]);
                          setLastSavedSession(newSession);
