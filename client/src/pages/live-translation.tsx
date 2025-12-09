@@ -1192,7 +1192,7 @@ export default function LiveTranslation() {
                 className={`text-xs font-bold gap-2 h-9 px-4 shadow-md transition-all duration-300 ${
                    isRecording && !useSimulation 
                    ? 'bg-red-500 hover:bg-red-600 shadow-red-500/20' 
-                   : 'bg-slate-900 hover:bg-slate-800 shadow-slate-900/20'
+                   : 'bg-emerald-600 hover:bg-emerald-700 shadow-emerald-900/20'
                 }`}
                 onClick={() => {
                    if (isRecording) {
@@ -1215,8 +1215,8 @@ export default function LiveTranslation() {
                          toggleRecording();
                          
                          toast({
-                            title: "Device Connected",
-                            description: `Signal detected on ${inputSource} Port. Ready to translate.`,
+                            title: "Translation Active",
+                            description: `Receiving audio from ${inputSource}. Translating live...`,
                             variant: "default"
                          });
                       }, 1500); // 1.5s detection delay
@@ -1226,12 +1226,12 @@ export default function LiveTranslation() {
                 {isRecording && !useSimulation ? (
                    <>
                       <div className="w-2 h-2 bg-white rounded-full animate-pulse shadow-[0_0_8px_rgba(255,255,255,0.8)]" />
-                      DISCONNECT PORT
+                      STOP TRANSLATION
                    </>
                 ) : (
                    <>
-                      <div className="w-2 h-2 bg-emerald-400 rounded-full shadow-[0_0_8px_rgba(52,211,153,0.8)]" />
-                      {isProcessing ? "SCANNING..." : "ACTIVATE PORT"}
+                      <div className="w-2 h-2 bg-white rounded-full shadow-[0_0_8px_rgba(255,255,255,0.8)]" />
+                      {isProcessing ? "INITIALIZING..." : "START TRANSLATION"}
                    </>
                 )}
              </Button>
