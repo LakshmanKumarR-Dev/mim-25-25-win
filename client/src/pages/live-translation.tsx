@@ -58,7 +58,7 @@ const translateText = async (text: string, targetLang: string): Promise<string> 
   }
 };
 
-const BATCH_DELAY_SECONDS = 2;
+const BATCH_DELAY_SECONDS = 0.8;
 
 const SIMULATION_PHRASES = [
   "Hello student please help",
