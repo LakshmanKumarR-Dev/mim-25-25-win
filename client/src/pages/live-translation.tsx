@@ -42,6 +42,14 @@ import signMath from "@assets/generated_images/sign_language_gesture_for_'math'_
 import signHistory from "@assets/generated_images/sign_language_gesture_for_'history'_(h_handshape_moving).png";
 import signQuestion from "@assets/generated_images/sign_language_gesture_for_'question'_(drawing_question_mark).png";
 import signAnswer from "@assets/generated_images/sign_language_gesture_for_'answer'_(finger_to_lips_then_out).png";
+import signHome from "@assets/generated_images/sign_language_gesture_for_'home'_(hand_from_chin_to_ear).png";
+import signWork from "@assets/generated_images/sign_language_gesture_for_'work'_(fist_tapping_other_fist).png";
+import signPlay from "@assets/generated_images/sign_language_gesture_for_'play'_(y_hands_shaking).png";
+import signSorry from "@assets/generated_images/sign_language_gesture_for_'sorry'_(fist_rubbing_chest).png";
+import signStop from "@assets/generated_images/sign_language_gesture_for_'stop'_(hand_chopping_palm).png";
+import signGo from "@assets/generated_images/sign_language_gesture_for_'go'_(fingers_rolling_pointing).png";
+import signWho from "@assets/generated_images/sign_language_gesture_for_'who'_(thumb_on_chin,_finger_wiggling).png";
+import signWhere from "@assets/generated_images/sign_language_gesture_for_'where'_(finger_wagging).png";
 
 const SIGN_DICTIONARY: Record<string, string> = {
   "hello": signHello,
@@ -71,6 +79,19 @@ const SIGN_DICTIONARY: Record<string, string> = {
   "history": signHistory,
   "question": signQuestion,
   "answer": signAnswer,
+  "home": signHome,
+  "house": signHome,
+  "work": signWork,
+  "job": signWork,
+  "play": signPlay,
+  "game": signPlay,
+  "fun": signPlay,
+  "sorry": signSorry,
+  "apologize": signSorry,
+  "stop": signStop,
+  "go": signGo,
+  "who": signWho,
+  "where": signWhere,
   "study": signLearn, // Synonym mapping
   "friendship": signFriend,
   "joy": signHappy,
