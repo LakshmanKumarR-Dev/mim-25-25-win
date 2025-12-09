@@ -913,21 +913,29 @@ export default function LiveTranslation() {
         let response = "I'm not sure about that context yet. Let me listen a bit more.";
         const lowerInput = userMsg.toLowerCase();
         
-        // Context-aware responses based on mock "topics"
-        if (lowerInput.includes("summary") || lowerInput.includes("summarize")) {
-           response = "Based on what I've heard so far, the discussion is about fundamental concepts. The speaker is explaining key definitions and their applications.";
-        } else if (lowerInput.includes("explain") || lowerInput.includes("what is")) {
-           if (lowerInput.includes("integral") || lowerInput.includes("math")) {
-              response = "An integral assigns numbers to functions in a way that describes displacement, area, volume, and other concepts that arise by combining infinitesimal data.";
-           } else if (lowerInput.includes("atom") || lowerInput.includes("science")) {
-              response = "An atom is the smallest unit of ordinary matter that forms a chemical element. Every solid, liquid, gas, and plasma is composed of neutral or ionized atoms.";
-           } else {
-              response = "That seems to be a key term. In this context, it likely refers to the core subject matter being discussed by the speaker.";
-           }
-        } else if (lowerInput.includes("quiz") || lowerInput.includes("test")) {
+        // 1. Check for Live Context triggers first (Simulated Awareness)
+        if (lowerInput.includes("summary") || lowerInput.includes("summarize") || lowerInput.includes("what is happening")) {
+           response = "Based on the live audio, the speaker is currently discussing fundamental concepts and their practical applications. They are emphasizing key definitions.";
+        } else if (lowerInput.includes("quiz") || lowerInput.includes("test me")) {
            response = "Sure! Here's a quick question based on the live audio: What was the main argument presented in the last sentence? (A) Theory X (B) Theory Y";
+        } 
+        
+        // 2. General Knowledge / Educational Fallback (Simulated "General AI")
+        else if (lowerInput.includes("math") || lowerInput.includes("calculus") || lowerInput.includes("integral")) {
+           response = "In mathematics, an integral assigns numbers to functions in a way that describes displacement, area, volume, and other concepts that arise by combining infinitesimal data. Do you have a specific problem to solve?";
+        } else if (lowerInput.includes("physics") || lowerInput.includes("atom") || lowerInput.includes("energy")) {
+           response = "Physics is the natural science that studies matter, its fundamental constituents, its motion and behavior through space and time, and the related entities of energy and force. An atom is the smallest unit of ordinary matter.";
+        } else if (lowerInput.includes("history") || lowerInput.includes("war") || lowerInput.includes("king")) {
+           response = "History is the study of the past. Are you interested in a specific era, like World War II, the Roman Empire, or the Industrial Revolution?";
+        } else if (lowerInput.includes("code") || lowerInput.includes("programming") || lowerInput.includes("python")) {
+           response = "Coding (or programming) is the process of creating instructions for computers using programming languages. Python is a great language to start with! Do you need help with a specific syntax?";
+        } else if (lowerInput.includes("biology") || lowerInput.includes("cell") || lowerInput.includes("dna")) {
+           response = "Biology is the scientific study of life. The cell is the basic structural, functional, and biological unit of all known organisms. DNA carries genetic instructions for development and functioning.";
+        } else if (lowerInput.includes("how to") || lowerInput.includes("explain")) {
+           response = `That's a great question about "${userMsg}". While I'm listening to the translation, I can also explain general concepts. Could you be a bit more specific so I can give you a better answer?`;
         } else {
-           response = "That's an interesting question! Based on the current live audio stream, the speaker seems to be emphasizing the importance of this concept in real-world scenarios.";
+           // Default Educational Chatbot Persona
+           response = "That's an interesting point! As your AI Tutor, I can help you with both the live lesson and general educational questions. Feel free to ask about Math, Science, History, or any other subject!";
         }
         
         setBotMessages(prev => [...prev, { role: 'ai', text: response }]);
