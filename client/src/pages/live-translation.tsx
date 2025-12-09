@@ -1051,7 +1051,9 @@ export default function LiveTranslation() {
             lowerInput.includes("define") || 
             lowerInput.includes("explain") ||
             lowerInput.includes("tell me about") ||
-            lowerInput.endsWith("?")
+            lowerInput.endsWith("?") ||
+            // Also check for math triggers if they didn't match specific math keywords earlier
+            /[0-9]/.test(lowerInput) 
         ) {
            // Extract the term to search (Improved Heuristic)
            // Remove common question phrases to isolate the subject
@@ -1061,7 +1063,7 @@ export default function LiveTranslation() {
               .replace(/\?/g, "")
               .trim();
               
-           if (term.length > 1) {
+           if (term.length > 0) { // Changed from > 1 to allow single digit math like "2+2"
               // Use unified knowledge fetcher
               const combinedKnowledge = await fetchKnowledge(term);
               
