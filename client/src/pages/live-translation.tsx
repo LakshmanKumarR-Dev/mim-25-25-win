@@ -69,6 +69,16 @@ const EDUCATIONAL_KNOWLEDGE_BASE = [
     topic: "Mitochondria",
     answer: "The mitochondrion is a double-membrane-bound organelle found in most eukaryotic organisms. It is often called the 'powerhouse of the cell' because it generates most of the cell's supply of adenosine triphosphate (ATP), used as a source of chemical energy."
   },
+  {
+    keywords: ["evolution", "darwin", "natural selection"],
+    topic: "Evolution",
+    answer: "Evolution is the process by which different kinds of living organisms are thought to have developed and diversified from earlier forms during the history of the earth. Charles Darwin proposed the theory of natural selection as the mechanism for evolution."
+  },
+  {
+    keywords: ["cell membrane", "plasma membrane"],
+    topic: "Cell Membrane",
+    answer: "The cell membrane is a biological membrane that separates the interior of all cells from the outside environment. It is selectively permeable, controlling the movement of substances in and out of cells."
+  },
 
   // --- SCIENCE: PHYSICS ---
   {
@@ -91,6 +101,21 @@ const EDUCATIONAL_KNOWLEDGE_BASE = [
     topic: "Theory of Relativity",
     answer: "Albert Einstein's theory of relativity encompasses two theories: special relativity and general relativity. Special relativity introduces the famous equation E=mc², showing mass and energy are interchangeable. General relativity explains gravity as the curvature of spacetime."
   },
+  {
+    keywords: ["quantum mechanics", "schrodinger", "heisenberg"],
+    topic: "Quantum Mechanics",
+    answer: "Quantum mechanics is a fundamental theory in physics that provides a description of the physical properties of nature at the scale of atoms and subatomic particles. Key concepts include wave-particle duality, the uncertainty principle, and superposition."
+  },
+  {
+    keywords: ["black hole", "event horizon"],
+    topic: "Black Hole",
+    answer: "A black hole is a region of spacetime where gravity is so strong that nothing—no particles or even electromagnetic radiation such as light—can escape from it. The boundary beyond which nothing can escape is called the event horizon."
+  },
+  {
+    keywords: ["thermodynamics", "entropy", "heat"],
+    topic: "Thermodynamics",
+    answer: "Thermodynamics is the branch of physics that deals with the relationships between heat and other forms of energy. The laws of thermodynamics govern how energy behaves in physical systems."
+  },
 
   // --- SCIENCE: CHEMISTRY ---
   {
@@ -102,6 +127,16 @@ const EDUCATIONAL_KNOWLEDGE_BASE = [
     keywords: ["atom", "proton", "neutron", "electron"],
     topic: "Atom Structure",
     answer: "An atom is the smallest unit of ordinary matter. It consists of a central nucleus containing protons (positive charge) and neutrons (no charge), surrounded by a cloud of electrons (negative charge)."
+  },
+  {
+    keywords: ["covalent bond", "ionic bond", "bonding"],
+    topic: "Chemical Bonding",
+    answer: "Chemical bonds hold atoms together in molecules. Covalent bonds involve the sharing of electron pairs between atoms. Ionic bonds involve the electrostatic attraction between oppositely charged ions."
+  },
+  {
+    keywords: ["ph scale", "acid", "base"],
+    topic: "pH Scale",
+    answer: "The pH scale measures how acidic or basic a substance is. It ranges from 0 to 14. A pH less than 7 is acidic, a pH of 7 is neutral, and a pH greater than 7 is basic (alkaline)."
   },
 
   // --- MATH CONCEPTS ---
@@ -120,6 +155,26 @@ const EDUCATIONAL_KNOWLEDGE_BASE = [
     topic: "Pi",
     answer: "Pi (π) is a mathematical constant that is the ratio of a circle's circumference to its diameter, approximately equal to 3.14159. It is an irrational number, meaning its decimal representation never ends and never settles into a permanently repeating pattern."
   },
+  {
+    keywords: ["derivative", "calculus", "rate of change"],
+    topic: "Derivative (Calculus)",
+    answer: "The derivative measures the instantaneous rate of change of a function with respect to one of its variables. Geometrically, it represents the slope of the tangent line to the function's graph at a point."
+  },
+  {
+    keywords: ["integral", "calculus", "area under curve"],
+    topic: "Integral (Calculus)",
+    answer: "An integral assigns numbers to functions in a way that describes displacement, area, volume, and other concepts that arise by combining infinitesimal data. Integration is the reverse process of differentiation."
+  },
+  {
+    keywords: ["matrix", "linear algebra"],
+    topic: "Matrix",
+    answer: "A matrix is a rectangular array or table of numbers, symbols, or expressions, arranged in rows and columns. Matrices are used to represent linear maps and allow explicit computations in linear algebra."
+  },
+  {
+    keywords: ["statistics", "mean", "median", "mode"],
+    topic: "Basic Statistics",
+    answer: "Statistics deals with data collection and analysis. The mean is the average of a set of numbers. The median is the middle value when the numbers are sorted. The mode is the value that appears most frequently."
+  },
 
   // --- HISTORY ---
   {
@@ -137,6 +192,16 @@ const EDUCATIONAL_KNOWLEDGE_BASE = [
     topic: "The Renaissance",
     answer: "The Renaissance was a fervent period of European cultural, artistic, political, and economic 'rebirth' following the Middle Ages. Generally described as taking place from the 14th century to the 17th century, it promoted the rediscovery of classical philosophy, literature, and art."
   },
+  {
+    keywords: ["cold war", "soviet union", "usa"],
+    topic: "The Cold War",
+    answer: "The Cold War was a period of geopolitical tension between the United States and the Soviet Union and their respective allies, the Western Bloc and the Eastern Bloc, which began following World War II."
+  },
+  {
+    keywords: ["french revolution", "bastille", "guillotine"],
+    topic: "French Revolution",
+    answer: "The French Revolution (1789–1799) was a period of radical political and societal change in France that began with the Estates General of 1789 and ended with the formation of the French Consulate in November 1799."
+  },
 
   // --- GEOGRAPHY ---
   {
@@ -149,8 +214,13 @@ const EDUCATIONAL_KNOWLEDGE_BASE = [
     topic: "Amazon River",
     answer: "The Amazon River in South America is the largest river by discharge volume of water in the world, and by some definitions it is the longest."
   },
+  {
+    keywords: ["tectonic plates", "earthquake"],
+    topic: "Plate Tectonics",
+    answer: "Plate tectonics is a scientific theory describing the large-scale motion of seven large plates and the movements of a larger number of smaller plates of the Earth's lithosphere."
+  },
 
-  // --- LITERATURE ---
+  // --- LITERATURE & PHILOSOPHY ---
   {
     keywords: ["shakespeare", "hamlet", "romeo"],
     topic: "William Shakespeare",
@@ -160,6 +230,50 @@ const EDUCATIONAL_KNOWLEDGE_BASE = [
     keywords: ["haiku", "poem structure"],
     topic: "Haiku",
     answer: "A Haiku is a type of short form poetry originally from Japan. Traditional Japanese haiku consist of three phrases that contain a kireji (cutting word), 17 on (phonetic units similar to syllables) in a 5, 7, 5 pattern."
+  },
+  {
+    keywords: ["stoicism", "marcus aurelius", "seneca"],
+    topic: "Stoicism",
+    answer: "Stoicism is a school of Hellenistic philosophy which teaches that virtue, the highest good, is based on knowledge, and that the wise live in harmony with the divine Reason that governs nature."
+  },
+  {
+    keywords: ["existentialism", "sartre", "camus"],
+    topic: "Existentialism",
+    answer: "Existentialism is a form of philosophical inquiry that explores the problem of human existence and centers on the experience of the thinking, feeling, and acting individual."
+  },
+
+  // --- COMPUTER SCIENCE ---
+  {
+    keywords: ["algorithm", "sorting"],
+    topic: "Algorithm",
+    answer: "An algorithm is a finite sequence of well-defined, computer-implementable instructions, typically to solve a class of problems or to perform a computation."
+  },
+  {
+    keywords: ["binary", "0 and 1"],
+    topic: "Binary System",
+    answer: "The binary numeral system represents numeric values using two different symbols: typically 0 (zero) and 1 (one). It is the base-2 numeral system and is the foundation of all modern computer architecture."
+  },
+  {
+    keywords: ["ai", "artificial intelligence", "machine learning"],
+    topic: "Artificial Intelligence",
+    answer: "Artificial intelligence (AI) is intelligence demonstrated by machines, as opposed to the natural intelligence displayed by animals including humans. Machine Learning is a subset of AI where computers learn from data."
+  },
+
+  // --- ECONOMICS ---
+  {
+    keywords: ["supply and demand", "market"],
+    topic: "Supply and Demand",
+    answer: "Supply and demand is an economic model of price determination in a market. It postulates that, holding all else equal, in a competitive market, the unit price for a particular good, or other traded item such as labor or liquid financial assets, will vary until it settles at a point where the quantity demanded (at the current price) will equal the quantity supplied (at the current price), resulting in an economic equilibrium for price and quantity transacted."
+  },
+  {
+    keywords: ["gdp", "gross domestic product"],
+    topic: "GDP",
+    answer: "Gross domestic product (GDP) is a monetary measure of the market value of all the final goods and services produced in a specific time period by countries."
+  },
+  {
+    keywords: ["inflation", "prices rising"],
+    topic: "Inflation",
+    answer: "Inflation is a general increase in the prices of goods and services in an economy. When the general price level rises, each unit of currency buys fewer goods and services."
   }
 ];
 
