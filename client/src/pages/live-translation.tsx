@@ -995,13 +995,39 @@ export default function LiveTranslation() {
     }, 600); 
   };
 
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [videoStream, setVideoStream] = useState<MediaStream | null>(null);
+
   // Recording Activation
   useEffect(() => {
     if (isRecording && !useSimulation) {
-      try {
-        recognitionRef.current?.start();
-      } catch (e) {}
+      // Start Video & Audio
+      navigator.mediaDevices.getUserMedia({ video: true, audio: true })
+        .then(stream => {
+          setVideoStream(stream);
+          if (videoRef.current) {
+            videoRef.current.srcObject = stream;
+          }
+          try {
+            recognitionRef.current?.start();
+          } catch (e) {}
+        })
+        .catch(err => {
+          console.error("Error accessing media devices:", err);
+          toast({
+            title: "Camera/Mic Error",
+            description: "Could not access camera or microphone.",
+            variant: "destructive"
+          });
+          setIsRecording(false);
+        });
+
     } else {
+      // Stop Video & Audio
+      if (videoStream) {
+        videoStream.getTracks().forEach(track => track.stop());
+        setVideoStream(null);
+      }
       try { recognitionRef.current?.stop(); } catch(e) {}
     }
   }, [isRecording, useSimulation]);
@@ -1105,45 +1131,63 @@ export default function LiveTranslation() {
 
         {/* Display Area */}
         <div className="flex-1 grid grid-cols-1 md:grid-cols-3 gap-6">
-          {/* Source */}
-          <div className="bg-white rounded-3xl p-6 shadow-sm border relative flex flex-col">
-            <div className="flex justify-between items-center mb-4">
-               <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Current Transcript</span>
+          {/* Source - Video Input */}
+          <div className="bg-black rounded-3xl overflow-hidden shadow-sm border relative flex flex-col aspect-[3/4] md:aspect-auto">
+            {/* Video Feed */}
+            {isRecording && !useSimulation ? (
+              <video 
+                ref={videoRef}
+                autoPlay 
+                playsInline 
+                muted 
+                className="absolute inset-0 w-full h-full object-cover transform scale-x-[-1]" 
+              />
+            ) : (
+              <div className="absolute inset-0 flex items-center justify-center bg-slate-900">
+                <div className="text-center text-slate-500">
+                   <div className="w-20 h-20 rounded-full bg-slate-800 flex items-center justify-center mx-auto mb-4">
+                     <Mic className="w-8 h-8 opacity-50" />
+                   </div>
+                   <p className="font-medium">Waiting for video input...</p>
+                </div>
+              </div>
+            )}
+
+            {/* Overlays */}
+            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/20 pointer-events-none" />
+            
+            <div className="absolute top-6 left-6 right-6 flex justify-between items-start z-10">
+               <span className="text-xs font-bold uppercase tracking-wider text-white/80 bg-black/40 px-3 py-1 rounded-full backdrop-blur-md border border-white/10">
+                 Video Input Source
+               </span>
                {isRecording && (
-                 <div className="flex items-end gap-0.5 h-4">
-                    {[1,2,3,4,5].map(i => (
-                      <motion.div 
-                        key={i}
-                        animate={{ height: isRecording ? Math.random() * 16 : 4 }}
-                        className="w-1 bg-primary rounded-full"
-                      />
-                    ))}
+                 <div className="flex items-center gap-2 text-xs font-bold bg-red-500 text-white px-3 py-1 rounded-full animate-pulse shadow-lg shadow-red-500/20">
+                    <Activity className="w-3 h-3" /> LIVE FEED
                  </div>
                )}
             </div>
-            <div className="flex-1 flex items-center justify-center text-center overflow-y-auto">
-              <AnimatePresence mode="wait">
-                <motion.p 
-                  key={transcript}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="text-2xl font-medium text-slate-800 leading-snug"
-                >
-                  {transcript}
-                </motion.p>
-              </AnimatePresence>
+
+            {/* Transcript Overlay (Subtitle Style) */}
+            <div className="absolute bottom-0 left-0 right-0 p-8 pt-24 z-10">
+              <div className="text-center">
+                <AnimatePresence mode="wait">
+                  <motion.p 
+                    key={transcript}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="text-2xl font-bold text-white leading-snug drop-shadow-md"
+                  >
+                    "{transcript}"
+                  </motion.p>
+                </AnimatePresence>
+                <p className="text-white/50 text-sm mt-2 font-medium">Detected Audio Transcript</p>
+              </div>
             </div>
+
             {isProcessing && (
-               <div className="absolute inset-0 bg-white/80 backdrop-blur-sm flex items-center justify-center rounded-3xl z-10">
-                  <div className="flex flex-col items-center gap-4">
-                     <div className="relative">
-                        <div className="w-16 h-16 border-4 border-primary/30 border-t-primary rounded-full animate-spin" />
-                        <BrainCircuit className="w-8 h-8 text-primary absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 animate-pulse" />
-                     </div>
-                     <div className="flex flex-col items-center">
-                        <span className="text-sm font-bold text-primary animate-pulse">{aiContext}</span>
-                     </div>
-                  </div>
+               <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 flex flex-col items-center gap-2 z-20">
+                  <div className="w-12 h-12 border-4 border-white/30 border-t-white rounded-full animate-spin" />
+                  <span className="text-xs font-bold text-white/80 tracking-widest uppercase">{aiContext}</span>
                </div>
             )}
           </div>
